@@ -42,3 +42,4 @@ slm_toolgate = "src/slm_toolgate"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+pythonpath = ["src", "scripts"]

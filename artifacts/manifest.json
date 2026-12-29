@@ -1,0 +1,2049 @@
+{
+  "manifest_version": "1.0",
+  "project": "SLM-ToolGate / ToolGuard",
+  "generated_at_utc": "2026-12-29T22:48:12Z",
+  "hash_algorithm": "sha256",
+  "entry_count": 253,
+  "categories": [
+    "application",
+    "application_code",
+    "configuration",
+    "documentation",
+    "frozen_phase_1_4",
+    "notebook",
+    "phase5_exploratory",
+    "reference_document",
+    "report_output",
+    "repository_metadata",
+    "script",
+    "test",
+    "weeks_7_8_comparison",
+    "weeks_7_8_replay"
+  ],
+  "artifacts": [
+    {
+      "path": ".gitattributes",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 233,
+      "sha256": "dad0b1c70f6e4c5271e6c6ddc9870b934fe21b9d56b4883cc22dd62fab449200"
+    },
+    {
+      "path": ".github/workflows/python-tests.yml",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 3402,
+      "sha256": "54788dd070f8c56285bef9f8e99a09362a3ab80881061d7f32661f8d85d9b759"
+    },
+    {
+      "path": ".gitignore",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 614,
+      "sha256": "a0ad687edb11c18d3d759cd7e9eb92edf44e5ff965869b724a3555c7d7413599"
+    },
+    {
+      "path": ".streamlit/config.toml",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 236,
+      "sha256": "c906888f3fbf2e5dadb9ff5d859049479128933f51b8c61044d25861319a148f"
+    },
+    {
+      "path": "DATA_CARD.md",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 9203,
+      "sha256": "f2b1480210e4751a2ffe6f03f12e83fcfef26f8fa732270bc42a239a20905e9d"
+    },
+    {
+      "path": "LICENSE",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 1459,
+      "sha256": "ddf2a42564ceeccb119ed56c9416ceea92f6e8d6c5eb3a8213273e0f4a8c3813"
+    },
+    {
+      "path": "README.md",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 15777,
+      "sha256": "17026781c4d169b172a0c8c20dd66d1ad9a98564c13083d5d7da69b4156cbc59"
+    },
+    {
+      "path": "REPRODUCIBILITY.md",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 10262,
+      "sha256": "9b3cf2fc6f2092dfe172759ef0719e1ea8d0191aefa9b52997898899037df7aa"
+    },
+    {
+      "path": "app.py",
+      "category": "application",
+      "description": "ToolGuard Streamlit application",
+      "frozen": false,
+      "size_bytes": 77819,
+      "sha256": "5fc7c87c62dbbfae06264e3ab6bd34ebafebbea9e1bc21acf515808b8f75cbb7"
+    },
+    {
+      "path": "configs/crc.yaml",
+      "category": "configuration",
+      "description": "Project configuration",
+      "frozen": false,
+      "size_bytes": 1820,
+      "sha256": "b579f64b26c1a8a7814b90c72d610e5b689d2e1ef1904b3403024e158e9bbba7"
+    },
+    {
+      "path": "configs/features.yaml",
+      "category": "configuration",
+      "description": "Project configuration",
+      "frozen": false,
+      "size_bytes": 2611,
+      "sha256": "a97848d675c75fd7f5c98136af370d14cb9696b7881e07196add5ed591c71081"
+    },
+    {
+      "path": "configs/model.yaml",
+      "category": "configuration",
+      "description": "Project configuration",
+      "frozen": false,
+      "size_bytes": 1471,
+      "sha256": "351fc8cb1a8f247240a73ebd5e9ccf320332589ab5fbede70f34b0aa54c7aeb7"
+    },
+    {
+      "path": "configs/project.yaml",
+      "category": "configuration",
+      "description": "Project configuration",
+      "frozen": false,
+      "size_bytes": 4299,
+      "sha256": "e2015db58a69e7b8f87ff65e760fdae4016b6bcd2f27d8bd80993c09a58894c8"
+    },
+    {
+      "path": "data/processed/phase2_ast_guard_sensitivity_v1.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 824058,
+      "sha256": "020e9777400549f64144dc351a504fa035af4494ab578787d89e5001379fc6dc"
+    },
+    {
+      "path": "data/processed/phase2_dataset_manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3934,
+      "sha256": "ac7060cfede1b9f636d2bb8ed5c5a28e14b76aeabafe05eb533c2aeff660bf25"
+    },
+    {
+      "path": "data/processed/phase2_integrity_guard_v1.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 12026,
+      "sha256": "bce22b5a7bfbc781d169347de4f6316fefece2527345e2e789071b22eb99e67c"
+    },
+    {
+      "path": "data/processed/phase2_official_ast_split_v1.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 105059,
+      "sha256": "787086867b9ff8f9ae34cb68d6a6416472c63e5741cc48bffd3fc5a83ddd25a1"
+    },
+    {
+      "path": "data/processed/phase2_official_ast_v1.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 812558,
+      "sha256": "8c9a838c3c285e4ce9ff858ceb1e52536a172e09a4b4cd3eb0c9c17a0fb86abd"
+    },
+    {
+      "path": "docs/00_DOCUMENTATION_INDEX.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 5151,
+      "sha256": "23892ff2cb05dfa230f6273dca4bce26f951c28e4792564d299f508cadf84c72"
+    },
+    {
+      "path": "docs/01_INSTALLATION_GUIDE.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 5197,
+      "sha256": "8a9165a6f7edc1bcb02a0f331349650aa111aa2eac66c5917a97c32b7a7471dc"
+    },
+    {
+      "path": "docs/02_TOOLGUARD_USER_GUIDE.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 9100,
+      "sha256": "9403646d4d9a5ece841aff4481b59ddf9a0011dc08cdb3a5edd62e38bf625f46"
+    },
+    {
+      "path": "docs/03_SYSTEM_GUIDE.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 8799,
+      "sha256": "c44f06ef68e94087fce0af9e5bfd28ed4c29691743a80c9718c628664a8e7aa3"
+    },
+    {
+      "path": "docs/04_DATA_AND_FEATURES.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 6983,
+      "sha256": "d9e255f4c89abf3ecc7b436435de889f0768a73aa68c7d11c94c29b180ddb6f8"
+    },
+    {
+      "path": "docs/05_REPRODUCIBILITY_AND_TESTING.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 6132,
+      "sha256": "1331d0896c3d496cacd63db1ff1288e162f789472d397251553a7426ba3db8b1"
+    },
+    {
+      "path": "docs/06_PRESENTATION_GUIDE.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 8652,
+      "sha256": "23d69a418ef5d5a2a0703c9ea5cbb31f5f0b4217724967a32cb0348371916057"
+    },
+    {
+      "path": "docs/07_TROUBLESHOOTING_AND_FAQ.md",
+      "category": "documentation",
+      "description": "Project documentation",
+      "frozen": false,
+      "size_bytes": 6238,
+      "sha256": "75c447a559e575d3d5b22114bd33440e3ed0bb365a992ab417a664bd4aff8d11"
+    },
+    {
+      "path": "docs/references/EDA_Extracted_Text.txt",
+      "category": "reference_document",
+      "description": "UTF-8 text extracted from the EDA PDF for accessibility/search",
+      "frozen": false,
+      "size_bytes": 6224,
+      "sha256": "5b5f752ae39c1b4ed27c51f261059b2700708f2c1b5d171dbc7ce47b8bef8a69"
+    },
+    {
+      "path": "docs/references/EDA_Original_Report.pdf",
+      "category": "reference_document",
+      "description": "Original supplied EDA PDF, preserved unmodified",
+      "frozen": false,
+      "size_bytes": 402119,
+      "sha256": "ad3f148451e44dd3cbab32e1b1615168f5d78cc8506e52c994563474bb28cd22"
+    },
+    {
+      "path": "models/lightgbm/A_lightgbm.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 99487,
+      "sha256": "4df040fb271776f5033592d1f96b580b4d748f62749c490b0e41cec98fd6d83c"
+    },
+    {
+      "path": "models/lightgbm/B_lightgbm.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 97759,
+      "sha256": "e979a472223ee58ec26dbdf1849e2cf56b1465cd9ffeba6d24bb0e2957e1741a"
+    },
+    {
+      "path": "models/lightgbm/C_lightgbm.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 96879,
+      "sha256": "53f178c177df94aae1e47a4bbe087394f058639d492f25e5787d8506930d88b5"
+    },
+    {
+      "path": "models/logistic_regression/A_logistic_regression.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3306,
+      "sha256": "44ee08cd20a466bd53da6ad95bbefae83514e5d4fc9e86a206f31bc7d5438593"
+    },
+    {
+      "path": "models/logistic_regression/B_logistic_regression.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3802,
+      "sha256": "71c229ba64f61b101ad8f141f194541bebbb2367a014288df1f2f3d107d17861"
+    },
+    {
+      "path": "models/logistic_regression/C_logistic_regression.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 4426,
+      "sha256": "d85dbcddaaff8aa289cd5a3b43403867f425355f5f917fbca3e5c29cf1ea7774"
+    },
+    {
+      "path": "models/phase3/isotonic_calibrator.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1402,
+      "sha256": "7b1af98692a803330c134281f682c263650967a2e13f3c2c90799b2ab5b7931b"
+    },
+    {
+      "path": "models/phase3/platt_calibrator.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1033,
+      "sha256": "922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829"
+    },
+    {
+      "path": "models/phase3/raw_calibrator.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 128,
+      "sha256": "af42ea5a89401cf577d76c6d48d44ab291bc125c6ad6f60eccf038199fb025b9"
+    },
+    {
+      "path": "models/phase3/selected_calibrator.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1033,
+      "sha256": "922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829"
+    },
+    {
+      "path": "models/random_forest/A_random_forest.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 4574619,
+      "sha256": "5a4586cba7b75f935ca5f3bf7590e93be296b2e5b9078cc6cc3a99f3668b6745"
+    },
+    {
+      "path": "models/random_forest/B_random_forest.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 4428907,
+      "sha256": "006fd3016b22d1836359a4a25b1ad70bd090cf46e79dcdb5394669e7c5ecd168"
+    },
+    {
+      "path": "models/random_forest/C_random_forest.joblib",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 8952331,
+      "sha256": "0095950b1f27dde25c9d957a1f2569928abdf2c5d0ea3081bd7768d436e3049e"
+    },
+    {
+      "path": "notebooks/01_toolguard_walkthrough.ipynb",
+      "category": "notebook",
+      "description": "Executable analysis notebook",
+      "frozen": false,
+      "size_bytes": 23092,
+      "sha256": "30a5484e19fa512fccde01a7c237a76d47ef7212fbecffc48b4a9ccf8a69b1d2"
+    },
+    {
+      "path": "notebooks/02_evaluation_evidence_review.ipynb",
+      "category": "notebook",
+      "description": "Executable analysis notebook",
+      "frozen": false,
+      "size_bytes": 39992,
+      "sha256": "545ff898692d512bc0c5ea4d87c2ea39a485ed8d0bd8e4bf8cf5badc1143b091"
+    },
+    {
+      "path": "pyproject.toml",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 942,
+      "sha256": "be9d7abe6d5618db49a80424a5f25171c30bcdfe4f4f75a7b6ab07d5ee887d62"
+    },
+    {
+      "path": "reports/00_REPOSITORY_AUDIT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 12665,
+      "sha256": "7d9109d2ea74c971698884e2255c6b5a153546c41230bab37587d5c50e2873c5"
+    },
+    {
+      "path": "reports/05_EDA_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 12039,
+      "sha256": "cc41fd30f38f89db6722a908e52a720f1c9667b4396f4ce474e5e872f96e202d"
+    },
+    {
+      "path": "reports/06_MODEL_PERFORMANCE_AND_VALIDATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 7754,
+      "sha256": "889e1270ba732f330c875c587ee8e44d0d5bdbd6281d275d6b1971a91ab095aa"
+    },
+    {
+      "path": "reports/DATASET_AUDIT_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 39545,
+      "sha256": "2f09548842ce7130659f91ec85e71abdf053be5924e5e2f4661c62842c261998"
+    },
+    {
+      "path": "reports/DATA_LEAKAGE_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 16171,
+      "sha256": "7f01f5ea7dc5951f03579556f5cb39d82e7944e5534017d517855b61f9cf756b"
+    },
+    {
+      "path": "reports/FEATURE_QUALITY_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 16475,
+      "sha256": "a93cde7158f2ac595ccbe5636a7380d00d955a35cf26581e8e346ac61862e623"
+    },
+    {
+      "path": "reports/FINAL_EXECUTION_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 18617,
+      "sha256": "a8a1aded1af8a4f2dcc69d8571c42b3ae23f835263176f5a82e0c6c84007c661"
+    },
+    {
+      "path": "reports/FINAL_PRESENTATION_OUTLINE.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 5424,
+      "sha256": "11625cedfbfb21f750508e413067bef8e46374907c49ca8ec9e5e8634ab9a19f"
+    },
+    {
+      "path": "reports/FINAL_PROJECT_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 56542,
+      "sha256": "8da6be84cb2ed5e585f3e6b5f8ff2b22cc798397fb76ecb0d500184f3421be4a"
+    },
+    {
+      "path": "reports/LABEL_QUALITY_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 7902,
+      "sha256": "fe66bdeee01a8b93c8dbefa939f94ff3fcaf4075615ced4f569ed90b334da76e"
+    },
+    {
+      "path": "reports/MANUAL_AUDIT_GUIDE.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 13647,
+      "sha256": "ca37bac3897bcf760644cb407cb5364c44d56c486d88e945a32de39bd5564f32"
+    },
+    {
+      "path": "reports/NEXT_STEPS.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 9962,
+      "sha256": "9ca7bb9e65473113c521908fd478e8395ee88bf5a537fddab42d716080a4e5d2"
+    },
+    {
+      "path": "reports/PROJECT_REPORT_DRAFT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 38245,
+      "sha256": "85e107b17244789810f6efd27fc7e7fe26e199541392f3d0276b285c5b2b0bdb"
+    },
+    {
+      "path": "reports/RESTRUCTURING_CHANGELOG.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 10476,
+      "sha256": "5eb326016ea356fb9e8402566e74c18e596b6ebfe95958a801aa838279989d3f"
+    },
+    {
+      "path": "reports/audits/AI_ASSISTED_MANUAL_LABEL_AUDIT_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 8503,
+      "sha256": "d923bf2ebf6df5de4d87b9acbbabf2f2f54311df1aa2e2a7318bb1b21aaed995"
+    },
+    {
+      "path": "reports/audits/AI_LABEL_AUDIT_VALIDATION_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 2746,
+      "sha256": "ad599d11f78060b22e49b56035026759a6a2fe3adbcc198bcf0cc8ffcc3bd389"
+    },
+    {
+      "path": "reports/audits/DATASET_VALIDATION_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 7923,
+      "sha256": "364d2ebacd1896590b74a66aec3baf34abf3c1b86f76d420abceb9e4c1a5a41c"
+    },
+    {
+      "path": "reports/audits/FEATURE_CONFIGURATIONS.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 7249,
+      "sha256": "03d4e224263d7bd82594ca08c6442d52f0e762ea94e36bd5a221e42b8fa0fc87"
+    },
+    {
+      "path": "reports/audits/LABEL_POLICY_DECISIONS.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 9303,
+      "sha256": "6d39bb14ce92740826746f91e27ae5a0cf6424b64b6bd6e00d4da14990c59997"
+    },
+    {
+      "path": "reports/audits/PHASE2_DATASET_FREEZE_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 9132,
+      "sha256": "c894416b020607495e91242a14e7ec16204a4ce2af193a314b7feaf66d72c8f8"
+    },
+    {
+      "path": "reports/audits/PHASE_2_READINESS_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 14578,
+      "sha256": "61485c88899903ac78cacd37d7775f195a19512422659c3468bc5df3637630b2"
+    },
+    {
+      "path": "reports/dataset_integrity_report.csv",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 921,
+      "sha256": "4e6813c7103efb379828d77eb72bb50d62cba204c8c8eef1f26b5bbd266ba51a"
+    },
+    {
+      "path": "reports/dataset_integrity_report.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 2263,
+      "sha256": "1679eef85a6a3d494b430bc00061c9e8420e89a01bf255163665ae606f17db0d"
+    },
+    {
+      "path": "reports/dataset_inventory_report.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 9026,
+      "sha256": "b36808257cd4b52f49de08285de25a9af617b8e2fdecd84e20097441ef65579e"
+    },
+    {
+      "path": "reports/feature_leakage_report.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 21626,
+      "sha256": "b5f9cb07cb94ae854ba946da84549119e90d49745e9fbd2fa2f8c29121688bd4"
+    },
+    {
+      "path": "reports/feature_quality_report.csv",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 13591,
+      "sha256": "ceb7c4f5daadb4ae6742c38a9340f44e5403bccee8bb55919e9289a2d00c7142"
+    },
+    {
+      "path": "reports/figures/calibration_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 114732,
+      "sha256": "fc2095bcf029240326400b290d1e3a635a472e844301b3597957b7cf98445407"
+    },
+    {
+      "path": "reports/figures/category_execution_coverage.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 114496,
+      "sha256": "21b313493b7b56e01a57ea0721fe34670f81d0d8b3a88ed189e7d651c476c495"
+    },
+    {
+      "path": "reports/figures/category_failure_rates.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 119073,
+      "sha256": "b5a54e8753d7c5ddb7a92da9ebefa3fa99470c21e11150fd863d1bc3d0805df3"
+    },
+    {
+      "path": "reports/figures/duplicate_group_sizes_ast_candidate.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 43109,
+      "sha256": "2651fcc4a7b905436db27ba3768273c603eaf4a8a11be6285e44ec20742a0690"
+    },
+    {
+      "path": "reports/figures/feature_missingness_ast.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 41540,
+      "sha256": "8143d575bdfe296a1156c04d222a49662758baefc3289426de18f0fa3fb8d773"
+    },
+    {
+      "path": "reports/figures/feature_target_correlation_ast.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 95296,
+      "sha256": "4c36db1c49ff1f01bb4ebeb0d168629dd31e127eb4a0fa8f5d0c4899d952c706"
+    },
+    {
+      "path": "reports/figures/leakage_ast_gate_rules.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 113570,
+      "sha256": "58b14812634d0c97de995de6b2f956686b381a8b420f9b3b943f5ed71ecb1a88"
+    },
+    {
+      "path": "reports/figures/model_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 116142,
+      "sha256": "d41658b2b3d49b09868600717e8e9188494967cb3d7eaaafef8d6be67486201d"
+    },
+    {
+      "path": "reports/figures/risk_coverage_curves.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 192537,
+      "sha256": "9b9fa31ec5b8c192555761805ab60d6986888fa7730a8c12327bbd46d31a5fc5"
+    },
+    {
+      "path": "reports/parser_audit_summary.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 5870,
+      "sha256": "fd84e827b9cf4d4121cc19fbb41dfd1324b31a48a84933725dd647f137c18e11"
+    },
+    {
+      "path": "reports/phase2/PHASE2_TREE_MODELS_COMPARISON.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 26326,
+      "sha256": "a0f87b89671a7c8129195cb0e93e76cb678251535f79934af540be978d28f08e"
+    },
+    {
+      "path": "reports/phase2/SPLIT_DISTRIBUTION_AUDIT.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 10142,
+      "sha256": "8056ce742091f2620984baf1501453172bb8249359cb265d2a07439fdce26266"
+    },
+    {
+      "path": "reports/phase2/logistic_regression/PHASE2_LOGISTIC_REGRESSION_REPORT.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 14359,
+      "sha256": "a6bf78d2dfa7bea6b3b9cf3a480af8d141ec53e2a11c65eedf2a1c51833d21aa"
+    },
+    {
+      "path": "reports/phase3/PHASE3_CALIBRATION_AND_CRC_REPORT.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 15594,
+      "sha256": "f7ec1493cc4615a3de334335198cc4849342b6c98744b0d9532d5e4bd5563c61"
+    },
+    {
+      "path": "reports/phase3/PHASE3_METHODOLOGY_READINESS.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 7206,
+      "sha256": "2a6d8654db824d69d69659e37e26969fb9a42c99794d4e4631bb5f011a12c271"
+    },
+    {
+      "path": "reports/phase3/calibration_reliability_diagram.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 110762,
+      "sha256": "0970dd1cd56cf59b0c919ed9d1fd541ef1983e033912477b115a9d40ee0ce964"
+    },
+    {
+      "path": "reports/phase4/PHASE4_FINAL_TEST_EVALUATION_REPORT.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 25559,
+      "sha256": "f150f1634c76c2bb1ebf11ed6c31060b6fd653aff4d2c54783f5a7d22a59af4a"
+    },
+    {
+      "path": "reports/phase4/PHASE4_FINAL_TEST_PREFLIGHT.md",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 4517,
+      "sha256": "969e4102f2bab34460b0154fbd41a6a28d09df7efdf3345593635baf5f6f24c2"
+    },
+    {
+      "path": "reports/phase4/figures/calibrated_reliability_diagram.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 83528,
+      "sha256": "dd155f126884579c8a87e7f0d25b357a173cad57efaf061a1a921e4c7aa08eed"
+    },
+    {
+      "path": "reports/phase4/figures/precision_recall_curve.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 56163,
+      "sha256": "45de1ade89bd64da62fbd60571c7930e40a6ab5d0644e118c2925d074c0d668d"
+    },
+    {
+      "path": "reports/phase4/figures/probability_distribution_comparison.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 61275,
+      "sha256": "b5095e2521438ba4e66b2d9addac29dfbe793736a2d41f5020bd9b26b57ce092"
+    },
+    {
+      "path": "reports/phase4/figures/raw_reliability_diagram.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 85019,
+      "sha256": "971c7621c69f352fa597d68241c57d5623e877d4e62f0ceb34bbe216cb46dbd2"
+    },
+    {
+      "path": "reports/phase4/figures/roc_curve.png",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 62183,
+      "sha256": "368fc88814927b9d7b029c16574bc1387215adfb5cd0c358cbb1e1d123b39890"
+    },
+    {
+      "path": "reports/phase5/CROSS_MODEL_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 1605,
+      "sha256": "2aaee3e317ee2308901b9888f437de3cdc1e5342e9ec06fe1a107202bab10ccf"
+    },
+    {
+      "path": "reports/phase5/PHASE5_EXECUTION_SUMMARY.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 9053,
+      "sha256": "be17eb71246c185e7fb68dcc0666feca860a3d75c14dd983d22f3c1a7983d595"
+    },
+    {
+      "path": "reports/phase5/PHASE5_READINESS_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 6961,
+      "sha256": "9ec1b2104d791eb66038527f246cc41b5d037b7647b35d914000bf5c1dd240a4"
+    },
+    {
+      "path": "reports/phase5/SCHEMA_DRIFT_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 5365,
+      "sha256": "52006b9130fa36076011fe60db6c37fef9f838b09a0aa5b8699c71da843e9d45"
+    },
+    {
+      "path": "reports/phase5/WINDOW_RECALIBRATION_REPORT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 4684,
+      "sha256": "57a8492f8a907bc2b815763653b9ddf59df51773966d11bd2334e9604df27096"
+    },
+    {
+      "path": "reports/phase5/figures/calibration_drift_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 127139,
+      "sha256": "faa1bede63e66db85696856dcf630faecd18ac94ee2f128aeeee64a28c7a0c24"
+    },
+    {
+      "path": "reports/phase5/figures/coverage_risk_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 91706,
+      "sha256": "571c57b169a2a817ad35ad575817a1554b75a413ca53ecd2ca019eecb232e80c"
+    },
+    {
+      "path": "reports/phase5/figures/schema_drift_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 75745,
+      "sha256": "bc0b46d3e31bb63028d8e958b2c3af946eac5a7b30d1cb7cdbb82fdbedef10ae"
+    },
+    {
+      "path": "reports/phase5/figures/window_recalibration_comparison.png",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 164339,
+      "sha256": "656d4189b01ae6c4966ad5f75100fd3839b8ceb17a605fb0a800c269d8897922"
+    },
+    {
+      "path": "requirements.txt",
+      "category": "repository_metadata",
+      "description": "Repository metadata or configuration",
+      "frozen": false,
+      "size_bytes": 432,
+      "sha256": "69cd849e9f36949812d9e99dc17124e27611f49334f668ffa2c68ea0e14ca9ba"
+    },
+    {
+      "path": "results/comparison/calibration_comparison.csv",
+      "category": "weeks_7_8_comparison",
+      "description": "Consolidated comparison output",
+      "frozen": false,
+      "size_bytes": 2348,
+      "sha256": "4813ca65d812eb1ae9b7cb54ff31b06263f834abf21a588d2ca7685b0279b370"
+    },
+    {
+      "path": "results/comparison/category_comparison.csv",
+      "category": "weeks_7_8_comparison",
+      "description": "Consolidated comparison output",
+      "frozen": false,
+      "size_bytes": 5672,
+      "sha256": "5620928025a9bc38f9c2a5c4b8964c11e7db3275b19d437b93d4d156143249d6"
+    },
+    {
+      "path": "results/comparison/comparative_analysis_summary.json",
+      "category": "weeks_7_8_comparison",
+      "description": "Consolidated comparison output",
+      "frozen": false,
+      "size_bytes": 4463,
+      "sha256": "3521e48b715f06253d37a10e1a503473ba8d21ec211508b00c26a2e5927481b3"
+    },
+    {
+      "path": "results/comparison/crc_comparison.csv",
+      "category": "weeks_7_8_comparison",
+      "description": "Consolidated comparison output",
+      "frozen": false,
+      "size_bytes": 6865,
+      "sha256": "cf30e8d518f8d63e6ee8b3c02c7f5aaab0de4de0a3db321e170f16d7fbe93b9a"
+    },
+    {
+      "path": "results/comparison/model_comparison.csv",
+      "category": "weeks_7_8_comparison",
+      "description": "Consolidated comparison output",
+      "frozen": false,
+      "size_bytes": 6793,
+      "sha256": "4e62515a5b2c01e626ecda6aa8eb1907636fd569c7d24aa4b7383267ea18bb22"
+    },
+    {
+      "path": "results/gate/offline_replay_results.csv",
+      "category": "weeks_7_8_replay",
+      "description": "Offline RiskGate replay output",
+      "frozen": false,
+      "size_bytes": 80422,
+      "sha256": "d78f9de65a9a5231c4e67f0a4c48aa07bc47fc6daeb79238d7301a32641b3ac6"
+    },
+    {
+      "path": "results/gate/offline_replay_summary.json",
+      "category": "weeks_7_8_replay",
+      "description": "Offline RiskGate replay output",
+      "frozen": false,
+      "size_bytes": 5251,
+      "sha256": "5d3d7b7126c875d8faf21974f6e9feccd51a8bf49d52ff34f125da588b97345a"
+    },
+    {
+      "path": "results/gate/offline_replay_summary.md",
+      "category": "weeks_7_8_replay",
+      "description": "Offline RiskGate replay output",
+      "frozen": false,
+      "size_bytes": 1803,
+      "sha256": "5fca3a96475e6632c120de3b2757eb8023afbf6d0cc623e2d2a76cce5dec18bd"
+    },
+    {
+      "path": "results/gate/project_pipeline_summary.json",
+      "category": "weeks_7_8_replay",
+      "description": "Offline RiskGate replay output",
+      "frozen": false,
+      "size_bytes": 7746,
+      "sha256": "5a774e25a26e24c4d51a46ad6a46216151c10fb236988650a625d8d07042d4ff"
+    },
+    {
+      "path": "results/phase2/lightgbm/calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 90346,
+      "sha256": "ea6566751234e563da7ae5d48adc5a896d1eb439ddfec542ef10d26c216da1f9"
+    },
+    {
+      "path": "results/phase2/lightgbm/category_wise_oof_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3670,
+      "sha256": "618d2570d38bb56b0e81d1f996f8c1d143e071a5e7b05a09c44b4d5d21bbc9ef"
+    },
+    {
+      "path": "results/phase2/lightgbm/cv_fold_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 98584,
+      "sha256": "68375d361caaee93e0ac324201542ff7131ce42219b64c3be0caf852abc93da6"
+    },
+    {
+      "path": "results/phase2/lightgbm/feature_lists.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 954,
+      "sha256": "20ca755fd602601971989f2a34adf20839bad0a0386b1c2ac67810a83aac4383"
+    },
+    {
+      "path": "results/phase2/lightgbm/fold_assignments.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 48639,
+      "sha256": "9f3e5ec1a6a48f9aa359022d8aa1be8f28e9d2fc0d625f3764f82d5f035daf27"
+    },
+    {
+      "path": "results/phase2/lightgbm/hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 2922,
+      "sha256": "92faba7e633c2900adf81561cdf0018a0391d631404b38cb4e63847bc6c2b2b7"
+    },
+    {
+      "path": "results/phase2/lightgbm/hyperparameter_search_results.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 54308,
+      "sha256": "7a847d6e026895bad00d7cf15cc83f2e731c1a54f0e954d5ea289199a2cdf6f3"
+    },
+    {
+      "path": "results/phase2/lightgbm/locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 89324,
+      "sha256": "1d7668f40608e9a5a7e61f7bd88922241ef29c29dcc2e24773fc689e710fcf3f"
+    },
+    {
+      "path": "results/phase2/lightgbm/manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 2849,
+      "sha256": "ac1b01977fd6a660a2f9fe3d62a504c005a1cffce920dfb09ca50a5e84cdf7c8"
+    },
+    {
+      "path": "results/phase2/lightgbm/model_metadata.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 40747,
+      "sha256": "0b37b9cba7f7173a1df57196d9395ee44b3895f356fe9893eb3cd6cbaed83570"
+    },
+    {
+      "path": "results/phase2/lightgbm/oof_training_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 192726,
+      "sha256": "861d5caeaccfb0ac12088aa7073fe647f3ef4fa0da32858f02da0bf521006fa1"
+    },
+    {
+      "path": "results/phase2/lightgbm/selected_hyperparameters.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 19282,
+      "sha256": "eac28e5e33163f08eaa6c20297b59f782d348279d9c988c328808633d7e38794"
+    },
+    {
+      "path": "results/phase2/logistic_regression/A_calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 37798,
+      "sha256": "429f84febcf0a29dc8a93c97760ab679bd6f9198dc3e2939e55a8119636ffdb4"
+    },
+    {
+      "path": "results/phase2/logistic_regression/A_locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39219,
+      "sha256": "0f22a2bc056b986a23d0c4b09a0a0ab1f5b08ddb7d3f413be8e2fdbf7e0108c9"
+    },
+    {
+      "path": "results/phase2/logistic_regression/A_training_oof_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 77023,
+      "sha256": "7cd77f6dce6b4cfc4e268282da0f9a011c17db27115fe329572b1eb879ad31fc"
+    },
+    {
+      "path": "results/phase2/logistic_regression/B_calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 38016,
+      "sha256": "9b64c9668ad495d77d63e09194d9d67697a0e857f8c1d2077d6947fea2ffe0d6"
+    },
+    {
+      "path": "results/phase2/logistic_regression/B_locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39382,
+      "sha256": "06250a4a56f8c64d865c3c26d333e92ba4d0baadfcb5f462ebe4dabbeff87db5"
+    },
+    {
+      "path": "results/phase2/logistic_regression/B_training_oof_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 77388,
+      "sha256": "305b238c7bac5a703654254d8dbbca1c7f75ca9bc858bc0b30cb56d588efe62e"
+    },
+    {
+      "path": "results/phase2/logistic_regression/C_calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 37811,
+      "sha256": "2dcf2474a8e3aa8c587a9e1625b61e2e083a38c33bbd757de68386dc665c498e"
+    },
+    {
+      "path": "results/phase2/logistic_regression/C_locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39216,
+      "sha256": "222dab2440fe0d1f4b339554823d4dde425eeab6a0ec6d7e0fd1ca63491c887f"
+    },
+    {
+      "path": "results/phase2/logistic_regression/C_training_oof_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 77001,
+      "sha256": "9ee58a213c106e3dd7ccfd46b913fd99540ff6d446ba396603ed8b35d1226e35"
+    },
+    {
+      "path": "results/phase2/logistic_regression/cv_fold_assignments.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 48639,
+      "sha256": "9f3e5ec1a6a48f9aa359022d8aa1be8f28e9d2fc0d625f3764f82d5f035daf27"
+    },
+    {
+      "path": "results/phase2/logistic_regression/cv_fold_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 26855,
+      "sha256": "cef4d7ccd12fe9966e61455f2774bb27440a1621a67f1e5967855a5240a5706f"
+    },
+    {
+      "path": "results/phase2/logistic_regression/cv_hyperparameter_results.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 10121,
+      "sha256": "b3ab93f94904c34b8cff822dfa2f5ee0778791ef69110c12c02e6df0c6f06f06"
+    },
+    {
+      "path": "results/phase2/logistic_regression/cv_search_results.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 120066,
+      "sha256": "8bf2d329cdaf1072000a480ed092c1fcbdfb7c4e5c5900c1666e3e81236a552f"
+    },
+    {
+      "path": "results/phase2/logistic_regression/dataset_and_split_hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1172,
+      "sha256": "836297a546ea834414b265ae75061e2fdb95a8dcf6bf37eab9a3f2fad5e5ab86"
+    },
+    {
+      "path": "results/phase2/logistic_regression/experiment_summary.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 11609,
+      "sha256": "3d231e41b3a4273e076ada45451d7d7602cc32584565df37e0f2048cf5240fba"
+    },
+    {
+      "path": "results/phase2/logistic_regression/feature_lists.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 954,
+      "sha256": "20ca755fd602601971989f2a34adf20839bad0a0386b1c2ac67810a83aac4383"
+    },
+    {
+      "path": "results/phase2/logistic_regression/model_metadata.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 24615,
+      "sha256": "0f773066d3b212cd8ddb9925ca9a3278397ed27370ee4577b7dbb736836818ed"
+    },
+    {
+      "path": "results/phase2/logistic_regression/pytest_results.txt",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 206,
+      "sha256": "88b42acaf52d81171bf087aad584aaa181f32b377d06f4f820513143ccca9126"
+    },
+    {
+      "path": "results/phase2/logistic_regression/run_manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 4776,
+      "sha256": "165b36495da4a751f9b995ee792bd61c001f3d6eba4f64428858319d0c489f2a"
+    },
+    {
+      "path": "results/phase2/logistic_regression/selected_hyperparameters.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3713,
+      "sha256": "289763b4705ea26afed11947e3a2a25d6c057d947e0b1fe40609ea24ec987495"
+    },
+    {
+      "path": "results/phase2/logistic_regression/split_hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 712,
+      "sha256": "6655fff6501b3ae730ef7edf9df44bad2893a22e5fefcba309e6365278dd3db6"
+    },
+    {
+      "path": "results/phase2/random_forest/calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 99814,
+      "sha256": "2e54ab7ae7d9ff5aab6bec010ff295e52eda3b29ecc605e73b04439faf6c3f0a"
+    },
+    {
+      "path": "results/phase2/random_forest/category_wise_oof_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3970,
+      "sha256": "c5854a5ab32f0ba01a7a88c1200bdf8e1aa91a426fdf74547fad38cfc0034db2"
+    },
+    {
+      "path": "results/phase2/random_forest/cv_fold_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 79733,
+      "sha256": "edba00f1c285f7f5fcfb45308c41af8eebf567b6b0e9be5ddbfeba99b33c75b8"
+    },
+    {
+      "path": "results/phase2/random_forest/feature_lists.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 954,
+      "sha256": "20ca755fd602601971989f2a34adf20839bad0a0386b1c2ac67810a83aac4383"
+    },
+    {
+      "path": "results/phase2/random_forest/fold_assignments.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 48639,
+      "sha256": "9f3e5ec1a6a48f9aa359022d8aa1be8f28e9d2fc0d625f3764f82d5f035daf27"
+    },
+    {
+      "path": "results/phase2/random_forest/hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 2927,
+      "sha256": "1d067610fc5ccace7426883cf6b0ea1716fb4494b2d79c73945c9c6ce1cbe725"
+    },
+    {
+      "path": "results/phase2/random_forest/hyperparameter_search_results.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 41136,
+      "sha256": "fb24f19cc40fa8cd4a3899ee54897f2585815fb22c03fd3141e7f76e2156b41e"
+    },
+    {
+      "path": "results/phase2/random_forest/locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 98825,
+      "sha256": "3df5a43f4993dbb2da5e7e721f1e8e84cdaa54743a96ec63d9660b8abb479b06"
+    },
+    {
+      "path": "results/phase2/random_forest/manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 2955,
+      "sha256": "67cdb79e0d7b4603f8fc402eeab235b25b245a2fd8e5223d7278b816b407d29e"
+    },
+    {
+      "path": "results/phase2/random_forest/model_metadata.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39033,
+      "sha256": "f7d541a2448543c6640a626aefb91eaefbb3e7ee37f4d010ec7957c4b216447e"
+    },
+    {
+      "path": "results/phase2/random_forest/oof_training_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 211498,
+      "sha256": "1555e5f528465f3261ba33fe1b4786190ecf14b98194442caa5f9d1b6df09b43"
+    },
+    {
+      "path": "results/phase2/random_forest/selected_hyperparameters.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 17906,
+      "sha256": "096db7897f71936dc9751d961edb1dc52531f56cbf7380306ecddd4a0ce22d99"
+    },
+    {
+      "path": "results/phase2/split_category_distribution.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3026,
+      "sha256": "c13139babb2557fa8ccb0089de5f511454b956dd5b14a879e9bd5f3eb07d6cf8"
+    },
+    {
+      "path": "results/phase2/split_distribution_audit.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5097,
+      "sha256": "415ea5f012729e92e72085a005d25a1e25479bff7073ab8ac9dbc0797caca22a"
+    },
+    {
+      "path": "results/phase2/split_metadata.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3553,
+      "sha256": "eda205cb7b9384a9a8f97caa5fef5dd71032a8812df2aa2d7c68f7d51a66b2e2"
+    },
+    {
+      "path": "results/phase2/tree_models_category_counts.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 900,
+      "sha256": "1fd6bec92f3e76568a160e07013968cf2927af5148e59c787c49f0da83006df2"
+    },
+    {
+      "path": "results/phase2/tree_models_category_oof_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 11492,
+      "sha256": "56c2335a18090cfa02bcc9192fdea2be4823537af1ac30d43b0a6be9f1a9ecc5"
+    },
+    {
+      "path": "results/phase2/tree_models_comparison.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5272,
+      "sha256": "fd42a824cdf7a4e4686f77b568cce681227840388c55dc1c53d0c50b1200275d"
+    },
+    {
+      "path": "results/phase2/tree_models_fold_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 8737,
+      "sha256": "86b840a008db5f4104ca9ff6a4b3193b67b5125af43aecf51365d3fe1b5ca6f9"
+    },
+    {
+      "path": "results/phase2_cohort_validation.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 20399,
+      "sha256": "bf6545a5ffe03f7bf73619529a2cbf6d07061e6df5aeb00c83a6a4caa58e968b"
+    },
+    {
+      "path": "results/phase2_feature_configurations.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 7728,
+      "sha256": "733ba6818c43b4c438788b95ecda3fa047178da49f73640930d9a63d4f27f5fc"
+    },
+    {
+      "path": "results/phase3/calibrated_calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39812,
+      "sha256": "f1b920b6dae02ea0978aed108f1e3fcc808c3a32ea7155d0673140e954778691"
+    },
+    {
+      "path": "results/phase3/calibrated_locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 39487,
+      "sha256": "4b39faccd38c4645eb33bfe0c80a47597ce5aaacc035a4221d5a96fa7fbd795b"
+    },
+    {
+      "path": "results/phase3/calibration_cv_fold_assignments.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 43098,
+      "sha256": "d8b3ed46d63c032892c05b7754560efc20762a769e9c7f051627b32d7fc81db9"
+    },
+    {
+      "path": "results/phase3/calibration_cv_fold_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1544,
+      "sha256": "c4f49a06b7900b59ef3d5195b466097579c34118e686c2657beb5ef66d491c56"
+    },
+    {
+      "path": "results/phase3/calibration_cv_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 393922,
+      "sha256": "d678a8aca23f2da5d7555284ee1e08e31fe6540f89e95b1da9b619d90dc54331"
+    },
+    {
+      "path": "results/phase3/calibration_group_summary.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 105698,
+      "sha256": "2ddb7d323f622828ecbae35bbad219efbe9568ec79e38eb5f2417f180ba7eb0a"
+    },
+    {
+      "path": "results/phase3/calibration_method_comparison.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 906,
+      "sha256": "6cc17f587bdf0007aa6f18c82ce293a6299e6805730d6aae91d42e550e71a1dc"
+    },
+    {
+      "path": "results/phase3/calibration_multi_member_groups.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 8424,
+      "sha256": "51f809f41b45ae06bc88375ba338cdc6fb669dc71dc0f4c5a27bbef1a8d97e85"
+    },
+    {
+      "path": "results/phase3/calibration_reliability_curves.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 6427,
+      "sha256": "8aaac522a7a88ed5389fab426067a1dce7606b491e139b22dad463c776e0bd4b"
+    },
+    {
+      "path": "results/phase3/category_wise_descriptive_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3139,
+      "sha256": "f63a9c9aff2a44f0f3da4ba365613c98b4ea6bb949d6471ea6f20dc971acb3dc"
+    },
+    {
+      "path": "results/phase3/crc_execution_risk_metrics.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 17571,
+      "sha256": "a897602d5a8c64130ed7d2afcbe0c8e39fcce6565b5300bdc6d9530799ba8292"
+    },
+    {
+      "path": "results/phase3/crc_threshold_results.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5650,
+      "sha256": "5768a655df58c834975ff2c0891e0a4d7616d7bfa41777c7e35ff6197e7e2426"
+    },
+    {
+      "path": "results/phase3/group_exchangeability_audit.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 6340,
+      "sha256": "af88a911bd9828f9438b1d4fe38315d0d71814239f0c09aa45d2dd41feb3ca18"
+    },
+    {
+      "path": "results/phase3/hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5029,
+      "sha256": "bc94488ce3bf882ba6d110d83a73dd997f28e732c64c90c5caa25b3ee6cb5898"
+    },
+    {
+      "path": "results/phase3/manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 8470,
+      "sha256": "22cfe7b4af588e14ed60a4465a861eb9f177b11a34ec77f94bb26c3d420d69fb"
+    },
+    {
+      "path": "results/phase3/phase2_artifact_snapshot.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 12337,
+      "sha256": "2f8b896228ab5160738fa189bd3efa38eed0888a22d80fb5045113d41caa6517"
+    },
+    {
+      "path": "results/phase3/preflight_audit.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 16693,
+      "sha256": "500d32f8230128b4a1909b0415e3b5a8de25c01a2612d34018707832111713fb"
+    },
+    {
+      "path": "results/phase3/raw_calibration_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 23799,
+      "sha256": "d611ead273b98a5ab0358420471572aee0af8dcb857f589ac2fb585bb0eb45ab"
+    },
+    {
+      "path": "results/phase3/raw_locked_test_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 23455,
+      "sha256": "5b0651f5966aff505e51ba236f38aaa96aee3a90fbad8928237d39b527c7172b"
+    },
+    {
+      "path": "results/phase3/score_distribution_histogram.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 2712,
+      "sha256": "a39e37b7774defe08de79ee15e80304caeed39b5f5fd80b9c3d7d4e6ceb8545b"
+    },
+    {
+      "path": "results/phase3/score_distribution_summary.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 626,
+      "sha256": "d50c8a37a14af4754595c85ebd255d6ec8304e091b7f9af62d4fbbc3d7d33678"
+    },
+    {
+      "path": "results/phase3/selected_calibrator_metadata.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 7894,
+      "sha256": "8ad684c2b8b687123e207081bf7cdf1ec274ca30abbb72284b9fa7455e593042"
+    },
+    {
+      "path": "results/phase4/test_calibration_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 742,
+      "sha256": "045f4f25e25953b163199cae59baf9a55884625431f0e74992f2d178faad38ea"
+    },
+    {
+      "path": "results/phase4/test_category_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5224,
+      "sha256": "fa488127a27c846ad7aa1061371b3d0af97d0c35313a1d52cf4f7ed7d5170d16"
+    },
+    {
+      "path": "results/phase4/test_confusion_matrix.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 490,
+      "sha256": "a38abf6ac5347b05898faf527dc6665f33f98ab8d2ad758d722b23ce33a3b7b2"
+    },
+    {
+      "path": "results/phase4/test_crc_sensitivity.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3803,
+      "sha256": "d6030a356e44e12ffe6852aa70330cf1b0412427feda3ed4e606fb3ecd138cfa"
+    },
+    {
+      "path": "results/phase4/test_evaluation_predictions.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 116439,
+      "sha256": "c4eba81fa65f8c950e1e981acac13725f4d252f94185fa024200fd6469f99a3c"
+    },
+    {
+      "path": "results/phase4/test_group_diagnostics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 132511,
+      "sha256": "f6e2f67faae3e23b38c44342523284c5c46da6bbc8668559e523b5d898eb05d1"
+    },
+    {
+      "path": "results/phase4/test_hashes.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 6023,
+      "sha256": "7189f88c3ae3e61809bb0f26de65e020e640c698a94a857fd60f8baec435e936"
+    },
+    {
+      "path": "results/phase4/test_manifest.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 10163,
+      "sha256": "bb2fe211685fc664b4ec5ca4cf4efbc73d25d2d206a989e159172a0481416876"
+    },
+    {
+      "path": "results/phase4/test_model_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1028,
+      "sha256": "b5252875c4eae79749fcadae5f90ab8e53371a4b2b522610158a98208f67b3ad"
+    },
+    {
+      "path": "results/phase4/test_preflight_verification.json",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 5392,
+      "sha256": "ba279e77d2e9b234b68f6cf1d1b84b3f7674ecf5e5d1f5a72eae760d3589b233"
+    },
+    {
+      "path": "results/phase4/test_reliability_bins.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 3841,
+      "sha256": "fb4df26535170d38312c14052eab10fab1d8a36992ceeddd7b5e487aab82a4c8"
+    },
+    {
+      "path": "results/phase4/test_selective_execution_metrics.csv",
+      "category": "frozen_phase_1_4",
+      "description": "Frozen Phase 1-4 research artifact",
+      "frozen": true,
+      "size_bytes": 1245,
+      "sha256": "60ee6b86336428087ae452ad8ac80428941580ed7f36748b9919fef8daa611b7"
+    },
+    {
+      "path": "results/phase5/cross_model/cross_model_feasibility.json",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 3921,
+      "sha256": "478a5a13c1df4217cd4f5a913454c0032a6563e90a32833597ad262807b95b91"
+    },
+    {
+      "path": "results/phase5/cross_model/cross_model_status.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 472,
+      "sha256": "43a7af7283b092ec01c57f67c76c131c80fe74ac7188bd20f2a9849bc3782ced"
+    },
+    {
+      "path": "results/phase5/phase5_comparison.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 5984,
+      "sha256": "9d73e0a999b874202b5ccf6254e7d53d1ccf30985299b407fe7c2e524cce0a0a"
+    },
+    {
+      "path": "results/phase5/phase5_comparison_summary.json",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 29841,
+      "sha256": "2c70ed094c5b5df633e49d53444fe3f740b58b78874d7654332ffbe3c9f8ef9a"
+    },
+    {
+      "path": "results/phase5/phase5_pipeline_summary.json",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 7111,
+      "sha256": "cf842dc015e69b1eebefc9cfc7db4d6977d6f2ce5c06c5fa27a6adb1d75d1c40"
+    },
+    {
+      "path": "results/phase5/schema_drift/parameter_rename_mapping.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 40220,
+      "sha256": "21a660ed40faff884524471824d68197712e814b47e06e64a983ea1963c8d067"
+    },
+    {
+      "path": "results/phase5/schema_drift/parameter_rename_mapping.json",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 9786,
+      "sha256": "842daa0419b5def44ab9f49fd57f6dbd96fabbcff471e6363e48743dcb4311b8"
+    },
+    {
+      "path": "results/phase5/schema_drift/schema_drift_metrics.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 3182,
+      "sha256": "69702bee8479d7f64f34ebe8cad2c25d82b68bde330e8b6db53bc8ec24e1e736"
+    },
+    {
+      "path": "results/phase5/schema_drift/schema_drift_predictions.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 100423,
+      "sha256": "e314e6627b451cdcc784977c44c186de22fd2fc6dbee30e2118d895284e92ef3"
+    },
+    {
+      "path": "results/phase5/schema_drift/schema_drift_test_rows.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 296019,
+      "sha256": "986536dc15f0c90e9d8e0b64e56904c199381c91a4aaa95c3e4b12afd26e7299"
+    },
+    {
+      "path": "results/phase5/schema_drift/transformed_schemas_test.jsonl",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 2595700,
+      "sha256": "5cbb8b9158fe498a4c02be092e04eb75afcfa72a7ad33017398244c164d5d4bb"
+    },
+    {
+      "path": "results/phase5/window_recalibration/window_policy_runs.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 747270,
+      "sha256": "eb05ad6ed2d5b3821302996e35601336335ca3b68fa45a156a63a717297e8e1a"
+    },
+    {
+      "path": "results/phase5/window_recalibration/window_recalibration_summary.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 6516,
+      "sha256": "aa3241d98878d86cf5d0a14cb1eb2abf1e804fe6ae41f4790ef34dc7464ace3e"
+    },
+    {
+      "path": "results/phase5/window_recalibration/window_recalibration_summary.json",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 28763,
+      "sha256": "175bdddb6e78e68e24a76204444e60b8282db3d78b055d0af79cfe7d214258c1"
+    },
+    {
+      "path": "results/phase5/window_recalibration/window_threshold_stability.csv",
+      "category": "phase5_exploratory",
+      "description": "Phase 5 exploratory output",
+      "frozen": false,
+      "size_bytes": 1250,
+      "sha256": "aecee06766911e6f371545222301903f43033d493dba737b335274285271f306"
+    },
+    {
+      "path": "scripts/build_artifact_manifest.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 6536,
+      "sha256": "c5b8c223b5667607eaaa3b614e8848adb867b3a74085c2be0a51252e6520d519"
+    },
+    {
+      "path": "scripts/check_repository.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 1314,
+      "sha256": "26f8bdf036d9fc9f1c05da47bcc2a1112a2a19188c5bda8ea06dd93ad1f3ff34"
+    },
+    {
+      "path": "scripts/repo_checks.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 8818,
+      "sha256": "daa1eabdce829c633284733a9ecda358ff88657c81419f4572dfaf2cff223579"
+    },
+    {
+      "path": "scripts/run_notebooks.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 2347,
+      "sha256": "e6fe4032aa362fc344a2a47253112710a007a9428258796d389bef1d49f804ed"
+    },
+    {
+      "path": "scripts/run_tests.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 585,
+      "sha256": "1ccf8d69a74986d3bfa608ca2eda7fe82549912b768b3fcc76ea41989223b9e5"
+    },
+    {
+      "path": "scripts/smoke_test_streamlit.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 2670,
+      "sha256": "6fc3568e33211a92b616609e3ea9aed71abd17576efc34d61164875870244bd6"
+    },
+    {
+      "path": "scripts/verify_artifacts.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 1538,
+      "sha256": "66ccf17c231e06c25124a9661d6ccddc50739f4e3df13315a829af12c0cd8319"
+    },
+    {
+      "path": "scripts/verify_fresh_inference.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 1300,
+      "sha256": "cd374162da91ee3043754ad85a92190e744843160210c60ec95d455346cbca5b"
+    },
+    {
+      "path": "src/gate/__init__.py",
+      "category": "application_code",
+      "description": "Frozen RiskGate implementation",
+      "frozen": false,
+      "size_bytes": 855,
+      "sha256": "058e6c22039d2362c9c273d1d916629d77287db2aef1914d16747292d56b5095"
+    },
+    {
+      "path": "src/gate/gate_config.py",
+      "category": "application_code",
+      "description": "Frozen RiskGate implementation",
+      "frozen": false,
+      "size_bytes": 12984,
+      "sha256": "90494b6cb8a053b17d118e0a0a552531644c34b13cf558b33c2a2056393eac9d"
+    },
+    {
+      "path": "src/gate/risk_gate.py",
+      "category": "application_code",
+      "description": "Frozen RiskGate implementation",
+      "frozen": false,
+      "size_bytes": 9382,
+      "sha256": "a4a5d481be19a64567f5cd9902f9b0dbbdc85d0a478600af8618dd2367237d4d"
+    },
+    {
+      "path": "src/gate/schemas.py",
+      "category": "application_code",
+      "description": "Frozen RiskGate implementation",
+      "frozen": false,
+      "size_bytes": 2487,
+      "sha256": "5aaa827fd1b80806a857aa60d6a64c6c04d112af4a992049beb6be925cc17bdd"
+    },
+    {
+      "path": "src/slm_toolgate/__init__.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 521,
+      "sha256": "8214c5065ee7bcd22256bf886ee35d24fe34928c1195a12eeb24eeb375937c79"
+    },
+    {
+      "path": "src/slm_toolgate/config.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 4166,
+      "sha256": "72e4d61493b970cc57064a90088a109510ac12fe840540241ce1d3c1e8f254ec"
+    },
+    {
+      "path": "src/slm_toolgate/data.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 13502,
+      "sha256": "8f32c480e11ddcf573c19c3e17a1950ec26d6fd695fbfa2b1465dfc621d0a696"
+    },
+    {
+      "path": "src/slm_toolgate/integrity.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 5303,
+      "sha256": "b5bdc24c72882d5f05d300fbee7a238857a19ef1dafd01eae1c843a52304cdef"
+    },
+    {
+      "path": "src/slm_toolgate/metrics.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 10353,
+      "sha256": "3e0b4d94e4b09c86c559e61c029b087437400e05c1001936fa41a14379a26ef9"
+    },
+    {
+      "path": "src/slm_toolgate/model.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 9258,
+      "sha256": "776fa50c193981ee6d73a52b616da2f90f0fec44f675fd6c246f18ee0da519d6"
+    },
+    {
+      "path": "src/slm_toolgate/paths.py",
+      "category": "application_code",
+      "description": "ToolGuard service module",
+      "frozen": false,
+      "size_bytes": 1284,
+      "sha256": "5084f4e0c4afb0f081b08543d4d38c042c4b1ae0a7163b1cf7d44175e4c6a96d"
+    },
+    {
+      "path": "tests/test_ai_label_audit.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 11292,
+      "sha256": "92c68f851d63ea85bf949018f269efccd44c337facb23d92e8cb0b2a86e3c5ca"
+    },
+    {
+      "path": "tests/test_comparative_analysis.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 25776,
+      "sha256": "36e33d48a308da741160edf7cdc6509113f56f18eb3cff85905a86ee04f29970"
+    },
+    {
+      "path": "tests/test_dataset_audit.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 29934,
+      "sha256": "085ca555a1339d5994c8ef18d423d195d9ca205f0279fa8e3f7ff3d306f6de3f"
+    },
+    {
+      "path": "tests/test_offline_replay.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 11029,
+      "sha256": "8951a4cb393f473314e85cb10fb5b92b2c2808787547761455efe68617d79f92"
+    },
+    {
+      "path": "tests/test_phase2_cohorts.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 16304,
+      "sha256": "a42315f4460d8de04ae9478cb8a7391d9b319f1abacfed7f72e5ff498d585af3"
+    },
+    {
+      "path": "tests/test_phase2_lightgbm.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 42469,
+      "sha256": "094ae47eda4e207dce8048a92ef8722d9725c05d1b029661b4cad141c6bea411"
+    },
+    {
+      "path": "tests/test_phase2_logistic_regression.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 24364,
+      "sha256": "5843f2d0d97b0254bab21e399c87bbd64e58297e5cbf16cd4ca7a8ce7ca16a18"
+    },
+    {
+      "path": "tests/test_phase2_random_forest.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 42770,
+      "sha256": "ee366d8dbd283c2ffd47569dfa55180ee2afd3971f40cd6677f56cd0493bd382"
+    },
+    {
+      "path": "tests/test_phase3_conformal_risk_control.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 39956,
+      "sha256": "7955d36a21e7247f2d1926059ca98eb3e87610d2a2889dc42ddb74e964f5d60c"
+    },
+    {
+      "path": "tests/test_phase3_probability_calibration.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 32728,
+      "sha256": "4767e32b507881846be4963e4dc6f37bc8aaf4adf563b0f9a2b1a65336f34c6e"
+    },
+    {
+      "path": "tests/test_phase4_final_test_evaluation.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 21562,
+      "sha256": "b220ab014991787f0e30ce19a366ce89137d53f6b6bac6c5f5e37ae725bf36db"
+    },
+    {
+      "path": "tests/test_phase5_comparison_and_reporting.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 13723,
+      "sha256": "132ecf7654d727396095e2ba0ced81746d1cc14a072167bfbcce5d4e1c5835d6"
+    },
+    {
+      "path": "tests/test_phase5_schema_drift.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 12435,
+      "sha256": "75cbebec00b0ac275da93e3b2b58658cc449eb99c6083e561aabd95631957958"
+    },
+    {
+      "path": "tests/test_phase5_window_recalibration.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 13006,
+      "sha256": "d07fa62fefbc0a0d0b618d37a92329f82b2fdd33a2303e997527e9750305c1c7"
+    },
+    {
+      "path": "tests/test_risk_gate.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 13823,
+      "sha256": "b76a2188829791d82e3e18d86fa418c2ad1ebb3ea702a8e0965e064ab88b84be"
+    },
+    {
+      "path": "tests/test_toolguard_app.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 6142,
+      "sha256": "8fe2d92903c3c2d716336fdf458f9e8d36971a4a2b2613ea9256b6f397a3a243"
+    },
+    {
+      "path": "tests/test_toolguard_artifacts_manifest.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 2531,
+      "sha256": "eae2ca103af91fdbf09f6a81a169e2a44803b88aac927036c82f9f3fb887c23b"
+    },
+    {
+      "path": "tests/test_toolguard_repository_static.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 5380,
+      "sha256": "856376c25f73041025a940ff39df0c66c14621c58d935aae58f6342e71734950"
+    },
+    {
+      "path": "tests/test_toolguard_services_and_inference.py",
+      "category": "test",
+      "description": "Pytest test module",
+      "frozen": false,
+      "size_bytes": 9967,
+      "sha256": "222acff5e7f0ccc60f145af6aa312838121d0ad3308535816a85596da9428672"
+    }
+  ]
+}

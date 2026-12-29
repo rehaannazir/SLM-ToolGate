@@ -1,0 +1,89 @@
+name: Python tests (CPU-only, honest local/CI checks)
+
+on:
+  push:
+    branches: [main, "restructure/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lightweight:
+    name: Structure, docs, configs, static tests (no restricted artifacts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile check
+        run: python -m compileall -q app.py src/slm_toolgate scripts
+
+      - name: Detect whether authorized frozen artifacts are present
+        id: artifacts
+        run: |
+          if [ -f data/processed/phase2_official_ast_v1.csv ] && \
+             [ -f models/lightgbm/C_lightgbm.joblib ] && \
+             [ -f results/phase4/test_evaluation_predictions.csv ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Repository static checks (artifact hash checks skipped when absent)
+        run: |
+          if [ "${{ steps.artifacts.outputs.present }}" = "true" ]; then
+            python scripts/check_repository.py
+          else
+            echo "Frozen benchmark/model/result artifacts are absent (expected: data/, models/, results/ are ignored for licensing caution)."
+            echo "Running lightweight repository checks only; artifact hash checks are NOT being reported as passed."
+            python scripts/check_repository.py --skip-artifact-checks
+          fi
+
+      - name: Static ToolGuard tests
+        run: |
+          python -m pytest -q tests/test_toolguard_repository_static.py
+
+      - name: Notebook syntax/JSON check
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat
+          for path in sorted(Path("notebooks").glob("*.ipynb")):
+              nb = nbformat.read(path, as_version=4)
+              errors = [
+                  output
+                  for cell in nb.cells
+                  if cell.cell_type == "code"
+                  for output in cell.get("outputs", [])
+                  if output.get("output_type") == "error"
+              ]
+              assert not errors, f"{path} has stored error outputs"
+              print(f"OK {path} ({len(nb.cells)} cells, no stored errors)")
+          PY
+
+      - name: Artifact-dependent tests (only with authorized local artifacts)
+        if: steps.artifacts.outputs.present == 'true'
+        run: |
+          python scripts/run_tests.py
+          python scripts/verify_artifacts.py
+          python scripts/verify_fresh_inference.py
+          python scripts/smoke_test_streamlit.py
+
+      - name: Explicit skip notice for artifact-dependent checks
+        if: steps.artifacts.outputs.present != 'true'
+        run: |
+          echo "NOT RUN: full pytest suite, artifact manifest verification, 608-row fresh inference verification, Streamlit smoke test."
+          echo "Reason: restricted benchmark-derived artifacts (data/, models/, results/) are not present in this checkout."
+          echo "This workflow does not claim those live app/inference checks passed without the authorized local artifacts."

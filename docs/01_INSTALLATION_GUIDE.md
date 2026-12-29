@@ -1,0 +1,132 @@
+# 01 · Installation Guide
+
+This guide walks a beginner through running **ToolGuard** and the validation scripts locally on Windows, macOS, or Linux. The project is CPU-only and offline; it requires no API keys, no GPU, and no remote Git or cloud services.
+
+## 1. Prerequisites
+
+| Requirement | Recommendation |
+|---|---|
+| Python | 3.11–3.13; project validated locally with Python 3.13 |
+| Operating system | Tested on Windows PowerShell; Python commands are portable |
+| Disk | Enough local space for the supplied project directory (~174 MB) |
+| Browser | Any modern browser for the Streamlit UI |
+| Network | Not required at runtime after dependencies are installed |
+
+The following local frozen artifacts must already exist in the project directory (they are delivered with the authorized local workspace):
+
+- `data/processed/phase2_official_ast_v1.csv`
+- `data/processed/phase2_official_ast_split_v1.csv`
+- `data/raw/BFCL_ML_Project_V5_2/BFCL_Qwen25_V5_2_ALL_3975_COMPLETE.csv`
+- `models/lightgbm/C_lightgbm.joblib`
+- `models/phase3/selected_calibrator.joblib`
+- `results/phase3/crc_threshold_results.csv`
+- frozen Phase 2/3/4 manifests and results referenced by `src/gate/gate_config.py`
+
+> **Do not** download or regenerate these files from scratch for this deliverable. ToolGuard verifies their SHA-256 hashes and fails loudly if they are missing or changed.
+
+## 2. Open the project directory
+
+PowerShell example:
+
+```powershell
+cd "C:\Users\User\Desktop\Semester 5\SLM-ToolGate"
+$env:PYTHONIOENCODING = "utf-8"
+```
+
+macOS/Linux example:
+
+```bash
+cd "/path/to/SLM-ToolGate"
+export PYTHONIOENCODING=utf-8
+```
+
+## 3. Optional virtual environment
+
+Using a virtual environment is recommended but not required if the current Python environment already has the dependencies.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+macOS/Linux activation:
+
+```bash
+source .venv/bin/activate
+```
+
+## 4. Install Python dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Key pinned packages include NumPy, pandas, scikit-learn, LightGBM, joblib, matplotlib, scipy, Streamlit, PyYAML, pytest, requests, and notebook execution libraries (`nbformat`, `nbclient`, `nbconvert`).
+
+Optional: `PyMuPDF` is only needed if you want to re-extract text from the preserved EDA PDF. The repository already includes `docs/references/EDA_Extracted_Text.txt`, so installation of PyMuPDF is not required to run ToolGuard.
+
+## 5. Verify the installation
+
+Run the fast environment/configuration checks first:
+
+```powershell
+python scripts\check_repository.py
+python scripts\verify_artifacts.py
+python scripts\verify_fresh_inference.py
+```
+
+Expected behavior:
+
+- `check_repository.py` checks required structure, forbidden frameworks, docs links, config consistency, frozen integrity, and artifact manifest.
+- `verify_artifacts.py` verifies every entry in `artifacts/manifest.json` against SHA-256 and byte size.
+- `verify_fresh_inference.py` runs fresh inference on all 608 locked-test records and expects **0 decision mismatches** and **0 probability mismatches**.
+
+## 6. Launch ToolGuard
+
+```powershell
+streamlit run app.py
+```
+
+If the `streamlit` command is not on your PATH:
+
+```powershell
+python -m streamlit run app.py
+```
+
+Streamlit prints a local URL, normally `http://localhost:8501`. Open it in your browser. To stop the server, press `Ctrl+C` in the terminal.
+
+## 7. First successful run checklist
+
+1. The app opens on **System Overview** without an error banner.
+2. The sidebar shows all seven ToolGuard pages.
+3. Go to **Live Risk Assessment** and click the verified preset `Verified EXECUTE example (java_10)`.
+4. The selected record is `java_10`; its label is **not** visible yet.
+5. Click **Run fresh inference**. You should see:
+   - raw probability ≈ `0.150114`
+   - calibrated `p_fail` ≈ `0.067227`
+   - frozen threshold `λ = 0.175017`
+   - decision **EXECUTE**
+   - integrity verified, fresh/frozen comparison matched, and only then the recorded outcome (`y_loss = 0`, success) revealed.
+6. Go to **System Information** and confirm frozen integrity checks report `PASSED`. Optionally click **Run 608-row fresh inference verification** and confirm 0 mismatches.
+
+## 8. Optional validation commands
+
+```powershell
+python scripts\run_tests.py
+python -m compileall -q app.py src\slm_toolgate scripts
+python scripts\smoke_test_streamlit.py
+python scripts\run_notebooks.py
+```
+
+See [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) for details and expected runtimes.
+
+## 9. Data/licensing caution
+
+The `data/`, `models/`, and `results/` directories are intentionally ignored by default in Git because benchmark-derived material may be restricted. Do not publish them remotely without checking upstream BFCL/Gorilla licensing and institutional policy. See [DATA_CARD.md](../DATA_CARD.md) and [04 · Data and Features](04_DATA_AND_FEATURES.md).
+
+## 10. Next steps
+
+- Learn every page in [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md).
+- Understand the method in [03 · System Guide](03_SYSTEM_GUIDE.md).
+- If something fails, check [07 · Troubleshooting and FAQ](07_TROUBLESHOOTING_AND_FAQ.md).

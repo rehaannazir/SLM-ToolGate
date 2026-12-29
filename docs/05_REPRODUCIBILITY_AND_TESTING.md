@@ -1,0 +1,108 @@
+# 05 · Reproducibility and Testing Guide
+
+This guide lists the local commands that verify ToolGuard, the frozen artifacts, documentation, notebooks, and the Streamlit application. All commands run from the project root and require no network.
+
+## 1. Environment setup
+
+```powershell
+cd "C:\Users\User\Desktop\Semester 5\SLM-ToolGate"
+$env:PYTHONIOENCODING = "utf-8"
+python -m pip install -r requirements.txt
+```
+
+See [01 · Installation Guide](01_INSTALLATION_GUIDE.md) for virtual environment details.
+
+## 2. Primary validation commands
+
+| Command | What it checks |
+|---|---|
+| `python scripts\run_tests.py` | Full pytest suite (existing 158 research tests + new ToolGuard/service/docs/app/notebook tests) |
+| `python scripts\check_repository.py` | Required structure, forbidden frameworks, docs links, secrets, config consistency, frozen integrity, artifact manifest |
+| `python scripts\verify_artifacts.py` | Every entry in `artifacts/manifest.json` matches SHA-256 and size |
+| `python scripts\verify_fresh_inference.py` | Fresh RiskGate inference on all 608 locked-test records vs frozen Phase 4 (expects 0 mismatches) |
+| `python scripts\smoke_test_streamlit.py` | Starts real Streamlit server headless, checks `/_stcore/health = ok` and root HTTP 200, then stops it |
+| `python scripts\run_notebooks.py` | Executes both notebooks with `nbclient` and confirms no cell errors |
+| `python -m compileall -q app.py src\slm_toolgate scripts` | Syntax/compile check |
+
+## 3. Manifest workflow
+
+`artifacts/manifest.json` records hashes and sizes for frozen Phase 1–4 outputs, Weeks 7–8/Phase 5 outputs, existing reports/figures, the preserved EDA PDF/text, app/config/docs/notebooks/scripts/tests, and repository metadata.
+
+> One non-deterministic Phase 5A file, `results/phase5/schema_drift/schema_drift_summary.json`, is intentionally excluded from the manifest: the frozen script embeds host-specific `disk_free_gb` there and the existing reproducibility test rewrites that field. Deterministic Phase 5A outputs remain covered; the original summary is restored byte-for-byte after validation. Frozen Phase 1–4 snapshot verification (119 files) remains authoritative.
+
+Rebuild only when deliverable files intentionally change:
+
+```powershell
+python scripts\build_artifact_manifest.py
+python scripts\verify_artifacts.py
+```
+
+**Do not** rebuild the manifest to hide an unintended change to frozen artifacts. If a frozen artifact hash mismatches, investigate and restore it; the frozen verification in `src/gate/gate_config.py` is authoritative.
+
+## 4. Fresh inference verification details
+
+`python scripts\verify_fresh_inference.py`:
+- verifies frozen integrity once before inference;
+- iterates all 608 locked-test IDs in frozen order;
+- calls `slm_toolgate.model.run_fresh_inference()` which delegates to `RiskGate.evaluate()`;
+- compares raw probability, calibrated probability (tolerance `1e-6`; current results are exact), and decision with `results/phase4/test_evaluation_predictions.csv`;
+- exits nonzero if any mismatch or integrity failure occurs.
+
+This same verification is available in the app under **System Information → Full 608-row verification**.
+
+## 5. Artifact preservation rules
+
+- Frozen Phase 1–4 files: 119 files verified unchanged by `verify_all_frozen_artifacts()`.
+- Frozen key hashes:
+  - cohort `8c9a838c3c285e4ce99ff858ceb1e52536a172e09a4b4cd3eb0c9c17a0fb86abd`
+  - split `787086867b9ff8f9ae34cb68d6a6416472c63e5741cc48bffd3fc5a83ddd25a1`
+  - LightGBM C `53f178c177df94aae1e47a4bbe087394f058639d492f25e5787d8506930d88b5`
+  - Platt `922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829`
+  - Phase 3 manifest `22cfe7b4af588e14ed60a4465a861eb9f177b11a34ec77f94bb26c3d420d69fb`
+  - Phase 4 manifest `bb2fe211685fc664b4ec5ca4cf4efbc73d25d2d206a989e159172a0481416876`
+  - CRC results `5768a655df58c834975ff2c0891e0a4d7616d7bfa41777c7e35ff6197e7e2426`
+- No script in ToolGuard retrains models, refits calibrators, changes thresholds, regenerates splits, or edits frozen datasets/results.
+
+## 6. Existing research reproduction commands
+
+These are preserved from the frozen project (see [REPRODUCIBILITY.md](../REPRODUCIBILITY.md)):
+
+```powershell
+python -m pytest -q
+python src\run_project_pipeline.py
+python src\run_phase5_pipeline.py
+```
+
+ToolGuard validation does **not** require re-running Phase 5 generation; it reads the frozen outputs.
+
+## 7. Notebooks
+
+- `notebooks/01_toolguard_walkthrough.ipynb` — loads services, verifies config/integrity, demonstrates one fresh inference and compares it with frozen Phase 4.
+- `notebooks/02_evaluation_evidence_review.ipynb` — reviews model/calibration/CRC/locked-test/Phase 5 summary tables without modifying artifacts.
+
+Execute and validate with:
+
+```powershell
+python scripts\run_notebooks.py
+```
+
+## 8. CI workflow (honest scope)
+
+`.github/workflows/python-tests.yml` runs CPU-only checks with no secrets and no live Qwen/Llama inference. Because benchmark-derived `data/`, `models/`, and `results/` are ignored by default for licensing caution:
+
+- Lightweight structural/config/docs/static tests run in all cases.
+- Frozen-artifact tests and 608-row inference verification run only when authorized local artifacts are present in the checkout; otherwise the workflow prints an explicit skip notice.
+- The workflow never pretends that missing artifact integration tests passed live inference.
+
+## 9. Determinism notes
+
+- Frozen split/CV seeds and model/calibrator artifacts are fixed.
+- Phase 5A seed `20261230`; Phase 5B seeds `20261230 + 10000*k + 2*repeat + stream`; details in `REPRODUCIBILITY.md`.
+- Fresh inference in ToolGuard is deterministic: repeated clicks produce identical probabilities/decisions; only measured latency varies slightly.
+
+## 10. Definition of done for local release
+
+1. Full pytest suite passes (baseline 158 + new tests).
+2. `check_repository.py`, `verify_artifacts.py`, `verify_fresh_inference.py`, `smoke_test_streamlit.py`, compile/import checks, and notebook execution pass.
+3. All frozen hashes still match.
+4. Documentation links and final execution report are complete and honest about limitations.

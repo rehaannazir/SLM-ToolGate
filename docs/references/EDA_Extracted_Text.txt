@@ -1,0 +1,309 @@
+===== PAGE 1 =====
+AST loss EDA in simple English
+This report looks at phase2_official_ast_v1.csv. Main points: 24% of rows failed. The model being unsure is the
+strongest warning sign. Some categories are much harder than others.
+1. Is the data clean?
+The file has 2,431 rows and 32 columns. No row is repeated. The row numbers go up to 2464, so 34 numbers are not
+in the file. The file does not say why.
+These columns have the same value in every row, so they do not help: evaluation_type, label_status,
+is_integrity_guard.
+Some values are empty:
+column
+missing
+schema_complexity
+6
+argument_count_ratio
+6
+query_tool_cosine
+6
+The 6 rows with empty values all used a wrong function name, and all of them failed.
+2. What are we predicting?
+The column y_loss says if the model failed. 1 means failed, 0 means passed. 593 rows failed (24.4%) and 1838 passed.
+Some categories are much harder than others java and javascript fail about 67 to 69% of the time simple fails only
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+1/6
+
+===== PAGE 2 =====
+Some categories are much harder than others. java and javascript fail about 67 to 69% of the time. simple fails only
+5%. The two smallest groups have very few rows, so do not trust their numbers too much.
+3. Which columns help to predict failure?
+AUC shows how well one column separates failed rows from passed rows. 0.5 is like guessing. A value near 1 or near 0
+is strong. The best columns measure how unsure the model was, for example entropy.
+feature
+AUC
+AUC within category
+median pass
+median loss
+skew
+mean_entropy
+0.819
+0.829
+0.0048
+0.027
+9.834
+max_entropy
+0.815
+0.825
+0.125
+0.684
+2.991
+mean_log_prob
+0.190
+0.180
+-0.00077
+-0.012
+-9.413
+mean_margin
+0.193
+0.181
+0.999
+0.981
+-6.969
+min_token_prob
+0.197
+0.187
+0.976
+0.668
+-1.202
+args_mean_log_prob
+0.213
+0.201
+-0.001
+-0.017
+-3.440
+gen_token_len
+0.620
+0.654
+39.000
+47.000
+6.320
+arg_grounding_frac
+0.387
+0.388
+1.000
+1.000
+-2.367
+prompt_token_len
+0.582
+0.575
+456.000
+596.000
+1.956
+name_mean_log_prob
+0.430
+0.436
+-3e-06
+-4.1e-06
+-20.942
+query_tool_cosine
+0.433
+0.422
+0.476
+0.431
+-0.062
+schema_complexity
+0.538
+0.548
+2.303
+2.398
+-0.419
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+2/6
+
+===== PAGE 3 =====
+p
+y
+unknown_param_frac
+0.533
+0.530
+0.000
+0.000
+12.204
+num_available_tools
+0.525
+0.500
+2.000
+2.000
+3.879
+required_coverage
+0.487
+0.487
+1.000
+1.000
+-16.991
+name_in_schema_frac
+0.488
+0.488
+1.000
+1.000
+-17.377
+num_pred_calls
+0.507
+0.532
+1.000
+1.000
+4.298
+argument_count_ratio
+0.506
+0.501
+1.000
+1.000
+-1.663
+4. Passed and failed rows compared
+Blue is passed, red is failed. Where the two colors sit in different places, that column helps. For example, failed rows
+usually have higher entropy.
+5. Which columns say the same thing?
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+3/6
+
+===== PAGE 4 =====
+Dark red or dark blue means two columns move together. The confidence columns are very closely linked, so they
+carry almost the same information. You can keep just one or two of them.
+6. Clear mistakes
+problem
+rows
+failure rate (with it)
+failure rate (without it)
+Function name not in the tool list
+14
+1.000
+0.240
+Required input missing
+16
+1.000
+0.239
+Unknown input added
+39
+1.000
+0.232
+Some inputs not found in the question
+511
+0.436
+0.193
+Most inputs not found in the question
+75
+0.653
+0.231
+More than one call
+426
+0.256
+0.241
+41 rows have a wrong name, a missing input or an unknown input. All of them failed. But they are only 6.9% of all
+failures.
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+4/6
+
+===== PAGE 5 =====
+7. Does the model know when it is wrong?
+When the model is least sure, it fails 71% of the time. Even when it is most sure, it still fails 9% of the time. So
+confidence alone does not catch every mistake.
+8. A risk when testing
+127 groups of very similar examples exist (262 rows). If one copy is used for training and another for testing, the score
+can look better than it really is. This is called leakage.
+To avoid it, keep each group_id fully in training or fully in testing.
+9. First test models
+features
+model
+ROC AUC
+AUC std
+avg precision
+category only
+LogReg
+0.679
+0.014
+0.384
+category only
+RandomForest
+0.679
+0.014
+0.384
+category only
+HistGB
+0.681
+0.014
+0.380
+confidence only
+LogReg
+0.819
+0.019
+0.651
+confidence only
+RandomForest
+0.831
+0.022
+0.675
+confidence only
+HistGB
+0.837
+0.020
+0.680
+input checks only
+LogReg
+0.652
+0.026
+0.471
+input checks only
+RandomForest
+0.687
+0.024
+0.494
+input checks only
+HistGB
+0.678
+0.027
+0.489
+all number columns
+LogReg
+0.844
+0.017
+0.714
+all number columns
+RandomForest
+0.855
+0.022
+0.719
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+5/6
+
+===== PAGE 6 =====
+all number columns
+HistGB
+0.857
+0.018
+0.735
+numbers + category
+LogReg
+0.884
+0.019
+0.754
+numbers + category
+RandomForest
+0.882
+0.023
+0.749
+numbers + category
+HistGB
+0.885
+0.019
+0.765
+We trained three simple models and tested them on rows they had not seen. A higher ROC AUC is better. Using all
+number columns gives about 0.86. Adding the category gives about 0.88. The models were not tuned.
+10. What to do next
+Always split the data by group_id.
+Check the results for each category separately.
+Remove some of the columns that repeat the same information.
+Test on a category the model has never seen.
+29/12/2026, 20:58
+AST loss EDA in simple English
+https://claude.ai/chat/39829361-5ca2-3ad6-9441-72d6c008b871?artifact=ca8305f6-c574-4499-8829-6a26535458b5
+6/6

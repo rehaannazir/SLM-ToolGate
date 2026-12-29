@@ -1,0 +1,161 @@
+# 02 · ToolGuard User Guide
+
+ToolGuard is the local Streamlit application for **SLM-ToolGate**. It demonstrates the frozen selective-execution policy on real locked-test records and explains the frozen research evidence.
+
+**Launch command**
+
+```powershell
+streamlit run app.py
+```
+
+> **Fundamental scope:** ToolGuard performs fresh inference on **recorded benchmark feature vectors**. It does not generate new Qwen responses for arbitrary prompts and does not execute external tools. It is a transparent evaluation/demo interface over the frozen model, calibrator, and CRC policy.
+
+## Sidebar
+
+The sidebar provides navigation across seven pages and displays the frozen primary policy:
+
+- `group_crc_alpha_0.05`
+- `alpha = 0.05`
+- `lambda = 0.175017`
+- execute iff calibrated `p_fail <= lambda`
+
+## 1. System Overview
+
+What you see:
+
+- Project title and scope banner.
+- Four headline cards from frozen locked-test results: coverage `57.6%`, empirical joint risk `0.0395`, 124 failures avoided vs all-execute, and calibrated test ECE `0.0499`.
+- Explanation of what ToolGuard does and a five-step pipeline diagram.
+- Evaluation-at-a-glance table with separate evidence scopes.
+- Buttons to jump to **Live Risk Assessment** and **Model Performance**.
+
+Use it as the landing page for demos and presentations.
+
+## 2. Live Risk Assessment
+
+This is the main interactive page.
+
+### Step-by-step
+
+1. **Choose a verified preset or any of the 608 locked-test records.**
+   - Presets:
+     - `java_10` — verified **EXECUTE** example; recorded outcome revealed only after inference (`y_loss = 0`, success).
+     - `java_14` — verified **ABSTAIN** example; recorded failure (`y_loss = 1`).
+     - `live_multiple_226-100-0` — additional verified **ABSTAIN** example with approved structural missingness; recorded failure (`y_loss = 1`).
+2. **Inspect the record before inference.**
+   - Record ID, category, near-duplicate group, raw-field count.
+   - User question, offered tool schema JSON, recorded candidate call(s), raw response.
+   - Raw field inventory where sensitive label/ground-truth fields are marked protected and not displayed.
+   - Exact 18-feature configuration vector with feature family, formatted value, and missingness status.
+   - Ground-truth label is **hidden** at this stage.
+3. **Click “▶ Run fresh inference”.**
+   - ToolGuard verifies frozen artifact integrity.
+   - It calls the existing `RiskGate.evaluate()` with the exact feature vector.
+   - It measures inference latency.
+   - It displays raw LightGBM probability, calibrated `p_fail`, frozen `lambda`, decision, and policy reason.
+   - It compares fresh output with the frozen Phase 4 prediction (raw probability, calibrated probability, decision).
+   - Only after inference completes does it reveal the recorded ground truth, AST error type, and policy outcome interpretation (e.g., failure avoided vs over-abstention).
+
+### What the numbers mean
+
+- **Raw probability:** LightGBM C's uncalibrated output.
+- **Calibrated `p_fail`:** Platt-calibrated failure probability used by the policy.
+- **Frozen threshold `λ`:** `0.17501723653727247`; the policy executes when `p_fail <= λ`.
+- **Decision:** `EXECUTE` (green) or `ABSTAIN` (orange).
+- **Inference duration:** wall-clock time for validation + model + calibrator + decision on the local CPU.
+- **Integrity:** hash/manifest verification status.
+- **Fresh vs frozen:** comparison confirms the app runs the real frozen system rather than a cached/mock output.
+
+### Expected preset values (rounded)
+
+| Record | Decision | Raw probability | Calibrated `p_fail` | Revealed outcome |
+|---|---|---:|---:|---|
+| `java_10` | EXECUTE | 0.150114 | 0.067227 | `y_loss = 0` (success) |
+| `java_14` | ABSTAIN | 0.586894 | 0.346912 | `y_loss = 1` (failure) |
+| `live_multiple_226-100-0` | ABSTAIN | 0.558250 | 0.321954 | `y_loss = 1` (failure) |
+
+`live_multiple_226-100-0` also demonstrates approved structural missingness: the frozen pipeline's fitted median imputer handles `schema_complexity`, `argument_count_ratio`, and `query_tool_cosine`. Any other missing feature is rejected.
+
+### Important notes
+
+- Switching records clears the current inference result so labels remain hidden until you run inference on the new record.
+- The outcome panel is descriptive: one executed failure is possible even when overall joint risk is controlled; one abstention of a successful call is a coverage cost.
+- CRC does **not** guarantee a low conditional failure rate among executed calls.
+
+## 3. Model Performance
+
+Tabs:
+
+1. **Locked-test evaluation**
+   - Headline cards for coverage, executed failures, joint risk, group bounded loss, and conditional failure rate.
+   - Model metrics table at fixed 0.5 threshold (AP, ROC-AUC, Brier, log loss, ECE, precision, recall, F1, accuracy).
+   - Selective-execution policy table comparing frozen group CRC with all-execute baseline.
+   - Calibration metrics and confusion matrices (secondary fixed-threshold views).
+2. **Model & calibration selection**
+   - Training grouped 5-fold CV table for 9 model/configuration combinations.
+   - Calibration method comparison table (raw, Platt, isotonic) with CV and retrospective locked-test columns clearly separated.
+   - Existing figures `model_comparison.png` and `calibration_comparison.png`.
+   - CRC comparator table.
+3. **Category diagnostics**
+   - Per-category locked-test counts, coverage, failures, joint risk, conditional rate, and suppression flags.
+   - Sparse/small-sample categories are suppressed rather than over-interpreted.
+4. **Evidence figures**
+   - Risk-coverage curves, reliability diagrams, precision-recall, ROC, and probability distributions.
+
+Remember: training CV, calibration-stage CRC, locked-test evaluation, and Phase 5 diagnostics are distinct evidence scopes.
+
+## 4. Dataset Explorer
+
+Tabs:
+
+1. **Cohort & split overview** — cohort size, failure rate, groups, categories, zero group overlap, split summary table, split metadata/audit values, and data-governance callout.
+2. **Category explorer** — category counts/failure rates table, interactive category filter, failure-rate bar chart, and existing category figures.
+3. **Feature & missingness explorer** — approved structural missingness table, feature selector with pass/fail statistics, approximate decile chart, and EDA figures.
+4. **EDA figures** — duplicate group sizes, leakage rules, feature-target association, and missingness.
+
+The explorer is read-only. It never edits the frozen cohort or split.
+
+## 5. How the System Works
+
+A plain-language and technical explanation of:
+
+- selective execution problem framing;
+- exact 18-feature input schema;
+- validation contract (exact names, finite bounds, approved missingness, no label leakage);
+- frozen model and calibrator metadata;
+- `EXECUTE`/`ABSTAIN` rule and what CRC does/does not control;
+- evidence-scopes table;
+- explicit limitations (no new Qwen generation, no tool execution, no Llama result, synthetic drift scope, deferred repeated-split analysis, data-governance issues).
+
+## 6. Research Experiments
+
+Tabs for:
+
+- **Phase 5A · Schema drift** — synthetic feature-level parameter renaming; frozen baseline vs drifted policy metrics; explicit warning that this is not actual Qwen re-inference.
+- **Phase 5B · Window recalibration** — 250 deterministic windows for each of k = 50, 100, 200, 400; coverage, risk, violation rates, threshold stability; explicit finite-sample and non-guarantee warnings.
+- **Phase 5C · Cross-model check** — `BLOCKED` status, blockers, zero Llama predictions generated.
+- **Consolidated comparison** — 13-row Phase 5 comparison table.
+
+Weeks 7–8 replay metrics show 608 records and 0 decision mismatches with Phase 4.
+
+## 7. System Information
+
+Tabs:
+
+1. **Integrity & artifacts** — live checks for gate inputs, Phase 2 snapshot, Phase 3 manifest, Phase 4 manifest; artifact manifest verification result; key SHA-256 table.
+2. **Environment & policy** — runtime versions, frozen policy constants, artifact paths, project version/status.
+3. **Full 608-row verification** — button to run fresh inference on all 608 locked-test records and compare with Phase 4. Result should show 0 decision and 0 probability mismatches.
+4. **Documentation map** — links to docs, reports, and limitations summary.
+
+## Interpreting decisions responsibly
+
+| App output | Correct interpretation |
+|---|---|
+| `EXECUTE` + revealed `y_loss = 0` | Correctly executed success on this record |
+| `EXECUTE` + revealed `y_loss = 1` | Executed failure; expected to happen occasionally under a risk bound |
+| `ABSTAIN` + revealed `y_loss = 1` | Failure avoided / escalated for review |
+| `ABSTAIN` + revealed `y_loss = 0` | Over-abstention / coverage cost; not a safety failure |
+| `Integrity verified` | Frozen hashes/manifests match; not a deployment certification |
+| `Fresh matches frozen Phase 4` | Real model/calibrator/CRC reproduces the recorded prediction |
+
+For conceptual details see [03 · System Guide](03_SYSTEM_GUIDE.md); for questions see [07 · Troubleshooting and FAQ](07_TROUBLESHOOTING_AND_FAQ.md).
