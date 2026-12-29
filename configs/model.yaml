@@ -1,0 +1,37 @@
+# Frozen model configuration. These values mirror the existing Phase 2/3
+# artifacts and are verified at runtime; this file does not define a new model.
+model:
+  model_name: LightGBM Configuration C
+  model_type: lightgbm_pipeline
+  feature_configuration: C
+  feature_count: 18
+  origin_phase: Phase 2 training grouped cross-validation
+  selected_in_phase: Phase 4 locked-test evaluation (selected before lock)
+  artifact_path: models/lightgbm/C_lightgbm.joblib
+  sha256: 53f178c177df94aae1e47a4bbe087394f058639d492f25e5787d8506930d88b5
+  feature_list_path: results/phase2/lightgbm/feature_lists.json
+  metadata_path: results/phase2/lightgbm/model_metadata.json
+  selection_metric: mean grouped-CV Average Precision
+  mean_cv_average_precision: 0.685749
+  mean_cv_roc_auc: 0.831904
+  training_protocol: grouped 5-fold CV on training partition only
+  retrained_after_freeze: false
+
+calibrator:
+  method: Platt Scaling
+  method_key: platt
+  artifact_path: models/phase3/selected_calibrator.joblib
+  sha256: 922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829
+  metadata_path: results/phase3/selected_calibrator_metadata.json
+  origin_phase: Phase 3
+  fit_data: training OOF predictions only
+  refit_after_freeze: false
+
+integrity:
+  require_hash_verification_before_inference: true
+  reject_unapproved_missingness: true
+  require_exact_feature_order: true
+  approved_missing_features:
+    - schema_complexity
+    - argument_count_ratio
+    - query_tool_cosine

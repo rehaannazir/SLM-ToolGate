@@ -1,0 +1,53 @@
+# Frozen conformal risk control (CRC) policy. Values mirror
+# results/phase3/crc_threshold_results.csv and src/gate/gate_config.py.
+policy:
+  id: group_crc_alpha_0.05
+  policy_type: frozen_group_crc
+  alpha: 0.05
+  lambda: 0.17501723653727247
+  loss_unit: near_duplicate_groups
+  grouping_column: group_id_near_0.9
+  rule: "execute iff calibrated p_fail <= frozen lambda; otherwise abstain/escalate"
+  threshold_source: results/phase3/crc_threshold_results.csv
+  calibration_corrected_bound: 0.04965156794425087
+  calibration_partition:
+    rows: 608
+    groups: 573
+    failures: 158
+  locked_test_reference:
+    rows: 608
+    groups: 578
+    executed: 350
+    abstained: 258
+    executed_failures: 24
+    coverage: 0.575658
+    empirical_joint_risk: 0.039474
+    conditional_failure_rate: 0.068571
+    group_mean_bounded_loss: 0.041522
+
+guarantee_scope:
+  target: >
+    Expected bounded joint/group-level execution-failure loss under stated
+    exchangeability assumptions for the frozen model and calibrator.
+  does_not_control:
+    - conditional failure rate among executed calls
+    - deployment safety without exchangeability
+    - tool execution correctness beyond the labeled loss
+  non_claims:
+    - "A single locked test split does not prove a distribution-free deployment guarantee."
+    - "CRC does not control the conditional failure rate among executed calls."
+    - "Phase 5 window diagnostics are exploratory and finite-sample limited."
+
+policies_in_phase4_reference:
+  - policy_id: group_crc_alpha_0.01
+    alpha: 0.01
+    lambda: 0.0601242551539541
+  - policy_id: group_crc_alpha_0.025
+    alpha: 0.025
+    lambda: 0.08173550105716777
+  - policy_id: group_crc_alpha_0.05
+    alpha: 0.05
+    lambda: 0.17501723653727247
+  - policy_id: group_crc_alpha_0.10
+    alpha: 0.10
+    lambda: 0.3527215431272501

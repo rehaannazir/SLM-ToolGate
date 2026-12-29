@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slm-toolgate"
+version = "1.0.0"
+description = "Conformal risk control for selective tool execution in small language model agents"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { file = "LICENSE" }
+authors = [
+  { name = "SLM-ToolGate contributors" },
+]
+dependencies = [
+  "numpy==2.3.4",
+  "pandas==2.3.3",
+  "scikit-learn==1.8.0",
+  "lightgbm==4.7.0",
+  "joblib==1.5.3",
+  "matplotlib==3.10.8",
+  "scipy==1.16.3",
+  "streamlit==1.52.2",
+  "PyYAML==6.0.3",
+  "requests==2.32.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.1.0",
+  "nbformat==5.10.4",
+  "nbclient==0.10.2",
+  "nbconvert==7.16.6",
+]
+
+[tool.setuptools]
+packages = ["slm_toolgate"]
+
+[tool.setuptools.package-dir]
+slm_toolgate = "src/slm_toolgate"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

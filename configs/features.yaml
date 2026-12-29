@@ -1,0 +1,78 @@
+# Display metadata for the exact 18 Configuration C features.
+# The authoritative order, bounds, and validation logic live in
+# src/phase2_common.py and src/gate/gate_config.py and are used by RiskGate.
+feature_set:
+  name: Configuration C
+  count: 18
+  order_matters: true
+  prohibited_inputs:
+    - id
+    - group_id_near_0.9
+    - y_loss
+    - labels
+    - raw_response
+    - ground_truth_json
+    - benchmark metadata
+
+features:
+  - name: prompt_token_len
+    family: length
+    description: Number of tokens in the prompt.
+    integral: true
+  - name: gen_token_len
+    family: length
+    description: Number of generated tokens.
+    integral: true
+  - name: num_available_tools
+    family: context
+    description: Number of tools offered to the model.
+    integral: true
+  - name: num_pred_calls
+    family: output_structure
+    description: Number of predicted tool calls.
+    integral: true
+  - name: mean_log_prob
+    family: token_uncertainty
+    description: Mean token log-probability.
+  - name: min_token_prob
+    family: token_uncertainty
+    description: Minimum token probability.
+  - name: mean_entropy
+    family: token_uncertainty
+    description: Mean token entropy.
+  - name: max_entropy
+    family: token_uncertainty
+    description: Maximum token entropy.
+  - name: mean_margin
+    family: token_uncertainty
+    description: Mean probability margin.
+  - name: name_mean_log_prob
+    family: call_uncertainty
+    description: Mean log-probability of tool-name tokens.
+  - name: args_mean_log_prob
+    family: call_uncertainty
+    description: Mean log-probability of argument tokens.
+  - name: name_in_schema_frac
+    family: schema_alignment
+    description: Fraction of predicted call names present in the offered schema.
+  - name: required_coverage
+    family: schema_alignment
+    description: Fraction of required schema arguments covered by a call.
+  - name: unknown_param_frac
+    family: schema_alignment
+    description: Fraction of predicted arguments not found in the schema.
+  - name: arg_grounding_frac
+    family: grounding
+    description: Fraction of argument values grounded in the question.
+  - name: schema_complexity
+    family: task_context
+    description: Structural complexity of the offered schema.
+    approved_structural_missing: true
+  - name: argument_count_ratio
+    family: output_structure
+    description: Ratio of predicted to expected argument counts.
+    approved_structural_missing: true
+  - name: query_tool_cosine
+    family: similarity
+    description: Cosine similarity between query and tool representation.
+    approved_structural_missing: true

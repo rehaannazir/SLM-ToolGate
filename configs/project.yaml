@@ -1,0 +1,83 @@
+# Project-level configuration for SLM-ToolGate / ToolGuard.
+# Paths are relative to the repository root. Existing frozen artifacts remain
+# in their original Phase 2-4 locations; the demo reads them through the
+# existing RiskGate implementation and never retrains/refits anything.
+project:
+  name: SLM-ToolGate
+  title: Conformal Risk Control for Selective Tool Execution in SLM Agents
+  app_name: ToolGuard
+  subtitle: ML-Powered Risk Assessment for SLM Tool Calls
+  version: "1.0.0"
+  experiment_execution_date: "2026-12-30"
+  documentation_updated: "2026-12-30"
+  status: "local validated release candidate"
+  license_note: "Original project code, documentation, and figures are released under the MIT LICENSE; third-party benchmark-derived data, model artifacts, and derived result files are not relicensed."
+  description: >
+    Offline ML risk-scoring and selective-execution middleware for small
+    language model tool calls. A frozen LightGBM Configuration C model,
+    frozen Platt calibrator, and frozen group-level conformal risk control
+    threshold decide EXECUTE or ABSTAIN for recorded tool-call feature vectors.
+
+paths:
+  model: models/lightgbm/C_lightgbm.joblib
+  calibrator: models/phase3/selected_calibrator.joblib
+  crc_results: results/phase3/crc_threshold_results.csv
+  cohort: data/processed/phase2_official_ast_v1.csv
+  split: data/processed/phase2_official_ast_split_v1.csv
+  raw_master: data/raw/BFCL_ML_Project_V5_2/BFCL_Qwen25_V5_2_ALL_3975_COMPLETE.csv
+  phase4_predictions: results/phase4/test_evaluation_predictions.csv
+  phase4_selective_metrics: results/phase4/test_selective_execution_metrics.csv
+  phase4_model_metrics: results/phase4/test_model_metrics.csv
+  phase4_calibration_metrics: results/phase4/test_calibration_metrics.csv
+  phase4_category_diagnostics: results/phase4/test_category_diagnostics.csv
+  phase4_confusion_matrix: results/phase4/test_confusion_matrix.csv
+  model_comparison: results/comparison/model_comparison.csv
+  calibration_comparison: results/comparison/calibration_comparison.csv
+  crc_comparison: results/comparison/crc_comparison.csv
+  category_comparison: results/comparison/category_comparison.csv
+  phase5_comparison: results/phase5/phase5_comparison.csv
+  phase5_window_summary: results/phase5/window_recalibration/window_recalibration_summary.csv
+  phase5_window_stability: results/phase5/window_recalibration/window_threshold_stability.csv
+  phase5_schema_metrics: results/phase5/schema_drift/schema_drift_metrics.csv
+  phase5_cross_model: results/phase5/cross_model/cross_model_feasibility.json
+  offline_replay_results: results/gate/offline_replay_results.csv
+  offline_replay_summary: results/gate/offline_replay_summary.json
+  artifact_manifest: artifacts/manifest.json
+  eda_pdf: docs/references/EDA_Original_Report.pdf
+
+demo:
+  default_presets:
+    - id: java_10
+      expected_decision: EXECUTE
+      label: "Verified EXECUTE example (java_10)"
+    - id: java_14
+      expected_decision: ABSTAIN
+      label: "Verified ABSTAIN / failure example (java_14)"
+    - id: live_multiple_226-100-0
+      expected_decision: ABSTAIN
+      label: "Additional ABSTAIN example (live_multiple_226-100-0)"
+  cached_resources:
+    index: true
+    model: true
+    metrics: true
+  license_notice: >
+    Recorded benchmark examples are shown only from the authorized local
+    dataset. Do not redistribute raw or derived benchmark records without
+    confirming upstream BFCL terms. See DATA_CARD.md.
+
+evidence_scopes:
+  - name: Training grouped CV
+    source: "results/phase2/ and results/phase3/ calibration CV"
+    use: "Model and calibrator selection on the training partition only"
+  - name: Calibration-partition CRC
+    source: "results/phase3/crc_threshold_results.csv"
+    use: "Frozen threshold selection and corrected calibration bound"
+  - name: Locked-test evaluation
+    source: "results/phase4/"
+    use: "Single-split descriptive evaluation; not proof of deployment safety"
+  - name: Weeks 7-8 offline replay and comparison
+    source: "results/gate/ and results/comparison/"
+    use: "Exact replay verification and consolidated tables/figures"
+  - name: Phase 5 exploratory diagnostics
+    source: "results/phase5/"
+    use: "Synthetic schema drift, window recalibration, optional cross-model blocker; no new guarantee"

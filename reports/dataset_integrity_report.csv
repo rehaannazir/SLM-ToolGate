@@ -1,0 +1,12 @@
+comparison,master_rows,export_rows,common_ids,missing_ids,extra_ids,duplicate_ids,raw_mismatch_cells,semantic_mismatch_cells,max_abs_float_diff,semantic_consistent
+json,3975,3975,3975,0,0,0,33294,0,4.999908075336846e-11,True
+jsonl,3975,3975,3975,0,0,0,33849,0,4.999908075336846e-11,True
+parquet,3975,3975,3975,0,0,0,15780,0,8.881784197001252e-16,True
+xlsx,3975,3975,3975,0,0,0,16060,0,1.7763568394002505e-15,True
+xlsx_patches_combined,3975,3975,3975,0,0,0,16060,0,1.7763568394002505e-15,True
+derived:ast_only_candidate_calls,3975,2465,2465,1510,0,0,0,0,0.0,True
+derived:primary_candidate_calls,3975,2850,2850,1125,0,0,0,0,0.0,True
+derived:relevance_rule_rows,3975,1135,1135,2840,0,0,0,0,0.0,True
+derived:pending_execution_sql,3975,340,340,3635,0,0,0,0,0.0,True
+derived:inference_errors_or_not_run,3975,0,0,3975,0,0,0,0,0.0,True
+inference_progress_log,3975,3975,3975,0,0,0,26214,0,1.7763568394002505e-15,False
