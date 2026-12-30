@@ -18,6 +18,12 @@ retrained, refit, relabeled, or overwritten.
   recording `BLOCKED` status with zero fabricated predictions.
 - Exact 18-feature extractor (`src/slm_toolgate/features/`) with verification
   statuses; 16 `COMPLETE`, `arg_grounding_frac` and `query_tool_cosine` `PARTIAL`.
+  Full-row verification (`scripts/verify_v3_features.py --cosine-limit 0`):
+  structural counts `3,975/3,975` exact, schema alignment `3,175/3,175` exact,
+  `schema_complexity`/`argument_count_ratio` `3,134/3,134` exact,
+  `arg_grounding_frac` `2,704/3,175` exact (MAE `0.060968`), `query_tool_cosine`
+  `0/3,134` exact (MAE `0.117568`, max abs error `0.446000`); recorded-value
+  identity replay `71,550` cell checks, `0` mismatches.
 - Local-only Hugging Face adapter (`src/slm_toolgate/adapters/`) with per-token
   log-probability, entropy, and margin computation and no network downloads.
 - Human adjudication infrastructure (`src/slm_toolgate/adjudication/`,
@@ -37,6 +43,30 @@ retrained, refit, relabeled, or overwritten.
 - Docker assets (`Dockerfile`, `docker-compose.yml`, `.dockerignore`,
   `scripts/healthcheck.py`), `scripts/validate_project.py`, new pytest modules,
   and V3 completion/readiness reports.
+
+### Final audit sprint (2026-12-30)
+
+- **Fail-closed live feature gating:** `ProductionInferenceService` now requires
+  every frozen 18-feature name to have extraction status `COMPLETE` before
+  calling `RiskGate.evaluate`. Live extraction therefore returns `BLOCKED`
+  (`partial_or_unverified_features_blocked`) because `arg_grounding_frac` and
+  `query_tool_cosine` remain `PARTIAL`; approximate values are never silently
+  scored. Precomputed frozen-vector replay remains exact (608/608).
+- **Execution policy fix:** `validate_arguments` now enforces the active
+  `ExecutionPolicy.max_string_length` recursively on top-level, nested, and key
+  string leaves instead of a hard-coded 4096 limit; regression tests added.
+- **Adapter cache fix:** `LocalHFAdapter.availability()` now requires locally
+  cached model weight files (`>= 100 MiB`); tokenizer/config-only caches are
+  rejected. Regression test added.
+- **Verification reports:** added `reports/V3_FINAL_GAP_AUDIT.md` and six reports
+  under `reports/v3/`: `FEATURE_EXTRACTION_VERIFICATION.md`,
+  `END_TO_END_INTEGRATION.md`, `SLM_RUNTIME_VERIFICATION.md`,
+  `TOOL_EXECUTION_SECURITY_VERIFICATION.md`, `RESEARCH_COMPLETION_AUDIT.md`,
+  `PRODUCTION_ENGINEERING_VERIFICATION.md`; added
+  `scripts/verify_v3_features.py` and updated repository checks/docs links.
+- **Thread timeout honesty:** execution timeout is documented as `PARTIAL`
+  isolation (a running Python thread cannot be forcibly killed; not an OS
+  sandbox); execution remains disabled by default and allowlist-only.
 
 ### Preserved
 

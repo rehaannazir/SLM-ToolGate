@@ -7,7 +7,7 @@ validated commits:
 |---|---|---|---|---|
 | **V1.0.0** | `v1.0.0` | `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585` (`bc5c9c1`) | Research foundation: frozen Phase 1–5 research plus the first ToolGuard application, service layer, documentation, notebooks, tests, manifest, and validation reports | [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) |
 | **V2.0.0** | `v2.0.0` | `bf304f3459b956eddd368ab7584287604f7a1e0a` (`bf304f3`) | Engineering and ToolGuard refinement: modular architecture, redesigned dark UI, label-safe interaction flow, real diagnostics, browser QA, screenshots, and expanded tests over the same frozen research | [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) |
-| **V3.0.0** | local commit (no new remote tag) | `main` after V3 local commit | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact/partial feature extraction, local-only adapter, adjudication infrastructure/UI, controlled allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V3.0.0** | local commits (no new remote tag) | `86b4e96` plus final audit commit on `main` | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact/partial feature extraction, local-only adapter, adjudication infrastructure/UI, controlled allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests; final audit added fail-closed partial-feature gating, recursive execution string-limit enforcement, adapter weight-file availability check, full-row feature verification, and six verification reports | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/V3_FINAL_GAP_AUDIT.md`](reports/V3_FINAL_GAP_AUDIT.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release-by-release changes, and the
 prepared GitHub release descriptions in
@@ -22,7 +22,11 @@ Local source lineage:
 5022cb7  Baseline: frozen Phase 5 research repository and local configuration
    └── bc5c9c1  Add ToolGuard Streamlit app, service layer, docs, tests, manifest, and validation reports  [v1.0.0]
           └── bf304f3  Redesign ToolGuard UI and modularize application layer  [v2.0.0]
-                 └── publication commit  Add V1/V2 docs, release audit, packaging fix, and final manifest  [main]
+                 └── publication commit  Add V1/V2 docs, release audit, packaging fix, and final manifest
+                        └── 4a75967  chore: publish complete SLM-ToolGate V2 project architecture
+                               └── fad7af7  docs: record verified direct main replacement and remote state
+                                      └── 86b4e96  release: implement SLM-ToolGate V3 operational ML system
+                                             └── final audit commit  Fix V3 gaps, add verification reports and manifest
 ```
 
 The previous GitHub `main` branch had an **unrelated** two-commit history:
@@ -60,8 +64,16 @@ the final tree, and the repository itself is not deleted.
   `results/v3/stage3_repeated_splits/`; live Stage 4/5 inference and real human
   adjudication labels remain honestly `BLOCKED`; controlled execution is
   disabled by default; Docker image build is unverified because the local
-  Docker daemon is unavailable. V3 is a local commit only; no GitHub operations
+  Docker daemon is unavailable. V3 is local-commit-only; no GitHub operations
   were performed and existing `v1.0.0`/`v2.0.0` tags were not moved.
+- **V3 final audit** made the live extraction path fail closed on the two
+  `PARTIAL` features (`partial_or_unverified_features_blocked`), fixed recursive
+  `ExecutionPolicy.max_string_length` enforcement, required real local weight
+  files for adapter availability, measured all 18 feature statuses over the
+  frozen raw master, and added the gap audit plus six verification reports
+  under `reports/v3/`. Stage 4/5 live model runs remain `BLOCKED` with 0
+  predictions; Docker build remains unverified; human adjudication remains
+  `BLOCKED`.
 
 ## Frozen invariants across both releases
 

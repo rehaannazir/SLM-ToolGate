@@ -126,6 +126,10 @@ python scripts\build_v3_registry.py
 python scripts\init_adjudication_templates.py
 python scripts\adjudication_agreement.py
 
+# Full-row feature verification against the frozen raw master (read-only;
+# writes only results/v3/feature_verification/feature_verification_summary.json)
+python scripts\verify_v3_features.py --cosine-limit 0
+
 # Integrated validation (compile, imports, repo checks, registry, Stage 3,
 # adjudication, feature extractor, profiles, Docker syntax, 608-row inference)
 python scripts\validate_project.py

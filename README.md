@@ -100,10 +100,15 @@ retrained, refit, relabeled, or rewritten.
   predictions.
 - **Feature extraction:** exact 18-feature extractor with per-feature
   verification status; 16 features `COMPLETE`, `arg_grounding_frac` and
-  `query_tool_cosine` documented `PARTIAL` reconstructions.
+  `query_tool_cosine` documented `PARTIAL` reconstructions. Live extraction is
+  **fail-closed**: any feature whose status is not `COMPLETE` blocks the frozen
+  `RiskGate` with `partial_or_unverified_features_blocked` instead of silently
+  scoring approximate values. The frozen 608-row precomputed-vector replay path
+  remains exact and unchanged.
 - **Adapters and inference:** local-only Transformers adapter (no silent
-  downloads) and a production inference service that combines extraction, the
-  frozen `RiskGate`, monitoring, and optional controlled execution.
+  downloads; local cache availability requires real weight files) and a
+  production inference service that combines extraction, the frozen `RiskGate`,
+  monitoring, and optional controlled execution.
 - **Operations:** append-only frozen model registry, privacy-preserving
   monitoring store, PSI/KS/schema-signature drift detection, allowlist-only
   controlled tool execution with redacted audit logs, runtime security profiles,
@@ -120,7 +125,9 @@ environment (weights absent), does **not** execute external tools by default
 (controlled execution is disabled in every shipped profile), and adds no new
 web framework. See [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md)
 and [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md)
-for the six-status readiness matrix and exact validation evidence.
+for the six-status readiness matrix and exact validation evidence. The final
+audit evidence is in [`reports/V3_FINAL_GAP_AUDIT.md`](reports/V3_FINAL_GAP_AUDIT.md)
+and the six verification reports under [`reports/v3/`](reports/v3/).
 
 ## V2 ToolGuard features
 

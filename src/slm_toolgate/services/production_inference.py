@@ -172,6 +172,15 @@ class ProductionInferenceService:
         gate_result = None
         error: Optional[str] = None
         approved_missing = set(self._gate.config.approved_missing_features)
+        # Fail closed: approximate or unverified extraction features must never
+        # be passed silently into the frozen RiskGate. Every feature in the
+        # frozen 18-feature schema must carry an explicit COMPLETE verification
+        # status before the frozen model/calibrator/CRC policy is consulted.
+        non_complete = sorted(
+            name
+            for name in self._gate.config.feature_names
+            if extraction_status.get(name, "MISSING_STATUS") != "COMPLETE"
+        )
         missing_required = [
             name
             for name in self._gate.config.feature_names
@@ -186,6 +195,19 @@ class ProductionInferenceService:
         ]
         if not self._integrity_ok:
             error = f"frozen_integrity_failed: {self._integrity_error}"
+        elif non_complete:
+            rejected = list(non_complete)
+            details = ", ".join(
+                f"{name}={extraction_status.get(name, 'MISSING_STATUS')}"
+                for name in non_complete
+            )
+            error = (
+                "partial_or_unverified_features_blocked: "
+                + details
+                + "; frozen RiskGate requires independently verified COMPLETE "
+                "feature extraction (original feature-generation source absent; "
+                "approximate values are never fed silently)"
+            )
         elif missing_required:
             rejected = list(missing_required)
             error = (
@@ -271,9 +293,18 @@ class ProductionInferenceService:
             features=features,
             source="precomputed_feature_vector",
             request_id=request_id,
-            extraction_status=dict(FEATURE_EXTRACTION_STATUS),
+            # The caller supplies the full vector directly (frozen replay or an
+            # external verified pipeline); none of the approximate extractor
+            # implementations are used on this path. Record that provenance
+            # explicitly instead of claiming extractor approximations.
+            extraction_status={
+                name: "COMPLETE" for name in self._gate.config.feature_names
+            },
             warnings=[
-                "Feature vector was supplied precomputed; extraction was not re-run."
+                "Feature vector was supplied precomputed; extraction was not "
+                "re-run. Extractor approximation statuses "
+                f"({ {k: v for k, v in FEATURE_EXTRACTION_STATUS.items() if v != 'COMPLETE'} }) "
+                "do not apply to caller-supplied values."
             ],
             metadata=metadata,
         )

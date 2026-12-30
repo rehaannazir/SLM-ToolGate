@@ -128,21 +128,21 @@ class LocalHFAdapter(ModelAdapter):
                 }
         else:
             try:
-                from huggingface_hub import try_to_load_from_cache
+                from ..research.feasibility import inspect_local_model
 
-                resolved = try_to_load_from_cache(
-                    self.model_id,
-                    "config.json",
-                    revision=self.model_revision,
+                info = inspect_local_model(
+                    self.model_id, revision=self.model_revision
                 )
-                if not isinstance(resolved, str):
+                if not info["weights_available"]:
                     return {
                         "available": False,
                         "reason": (
-                            f"model {self.model_id} is not present in the local Hugging Face "
-                            "cache; network downloads are disabled"
+                            f"model {self.model_id} has no local weight files >= 100 MiB "
+                            "in the Hugging Face cache; tokenizer/config alone are "
+                            "insufficient and network downloads are disabled"
                         ),
                         "source": source.as_posix(),
+                        "weight_file_count": info["weight_file_count"],
                     }
             except Exception as exc:  # pragma: no cover - hub version dependent
                 return {

@@ -9,7 +9,15 @@
 ## Overall classification
 
 **Classification: `PARTIAL` — locally validated operational reference system;
-not cleared for production deployment.**
+live SLM tool-gate system NOT verified; not cleared for production deployment.**
+
+The three classifications are kept distinct:
+
+| Classification | Result |
+|---|---|
+| **ACADEMIC RESEARCH PROJECT COMPLETE** | `PARTIAL` for the full V3 research extension: frozen V1/V2 Phase 1–5 corpus preserved and Stage 3 repeated-split audit `COMPLETE`; Stage 4/5 live experiments `BLOCKED` (0 predictions); human adjudication labels `BLOCKED`. |
+| **LIVE SLM TOOL-GATE SYSTEM VERIFIED** | **NO (`BLOCKED`)**: no live Qwen/Llama predictions; live extraction fails closed on two `PARTIAL` features. |
+| **PRODUCTION READY** | **NO (`PARTIAL` local reference system)**: local controls pass; live SLM execution, human adjudication, Docker runtime, load testing, and licensing gates remain open. |
 
 The frozen research pipeline, local inference integration, security guardrails,
 monitoring, registry, controlled-execution boundary, tests, and documentation
@@ -18,7 +26,9 @@ the following remain blocked or unverified: real human adjudication labels,
 live local Qwen/Llama generation (missing weights/GPU), Docker image build
 (daemon unavailable), and benchmark licensing/provenance for public
 redistribution. The service has not been load-tested under sustained live
-traffic or deployed to a production environment.
+traffic or deployed to a production environment. See
+[`V3_FINAL_GAP_AUDIT.md`](V3_FINAL_GAP_AUDIT.md) and the six verification
+reports under `reports/v3/` for final-audit evidence.
 
 ## Capability matrix
 
@@ -27,13 +37,14 @@ traffic or deployed to a production environment.
 | Frozen model, calibrator, and CRC policy preserved | `COMPLETE` | `src/gate/gate_config.py` frozen snapshot; 119/119 frozen files verified; 608/608 locked-test predictions reproduced exactly with 0 decision/probability mismatches. | None. |
 | Reproducible validation and packaging metadata | `COMPLETE` | `pyproject.toml` 3.0.0; `scripts/validate_project.py`, `scripts/check_repository.py`, `scripts/verify_artifacts.py`, `scripts/verify_fresh_inference.py`; full pytest and wheel clean-install results in `reports/FINAL_V3_EXECUTION_REPORT.md`. | None. |
 | Stage 3 repeated-split sensitivity audit | `COMPLETE` | 1,000 group-disjoint splits; `results/v3/stage3_repeated_splits/`; `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`. | Descriptive research only; not a new deployment guarantee. |
-| Exact 18-feature extraction | `PARTIAL` | 16/18 `COMPLETE`; `schema_complexity` and `argument_count_ratio` exact on 3,134/3,134 non-missing raw rows; `arg_grounding_frac` and `query_tool_cosine` documented `PARTIAL` reconstructions. | Original feature-generation source not present; exact row-level reproduction not claimed for the two partial features. |
+| Exact 18-feature extraction | `PARTIAL` | 16/18 `COMPLETE`; structural counts exact `3,975/3,975`; schema alignment exact `3,175/3,175`; `schema_complexity` and `argument_count_ratio` exact on `3,134/3,134` non-missing raw rows; full-row verification measured `arg_grounding_frac` `2,704/3,175` exact (MAE `0.060968`) and `query_tool_cosine` `0/3,134` exact (MAE `0.117568`). See `reports/v3/FEATURE_EXTRACTION_VERIFICATION.md`. | Original feature-generation source not present; exact row-level reproduction not claimed for the two partial features. Live extraction is fail-closed on both. |
 | Live Qwen schema-drift inference | `BLOCKED` | `results/v3/stage4_qwen_schema_drift/status.json`; 0 predictions generated; runner and local-only adapter implemented. | Qwen weights absent locally (tokenizer/config only), CPU-only host; would need authorized weights and controlled runtime. |
 | Live Llama cross-model inference | `BLOCKED` | `results/v3/stage5_llama_cross_model/status.json`; 0 predictions generated. | No Llama weights; no optimized runtime (`vllm`/`llama_cpp`/`bitsandbytes`); CPU-only host. |
 | Human adjudication results | `BLOCKED` | `reports/v3/ADJUDICATION_STATUS.md`: 0 labels, 0 reviewers, 0 items. | Real independent reviewers must label the 40-item pilot; no labels may be invented. |
 | Adjudication infrastructure and review interface | `COMPLETE` | `src/slm_toolgate/adjudication/`, `adjudication/`, agreement CLI, Streamlit **V3 – Adjudication review** tab; validation/agreement/UI tested. | Operational use depends on human reviewer participation. |
-| Production inference service | `COMPLETE` (local) | `src/slm_toolgate/services/production_inference.py`; precomputed replay and annotated-trace integration tested; missing token statistics return explicit `BLOCKED`. | Live generation path requires model weights/runtime; no sustained production traffic validation. |
-| Controlled tool execution | `COMPLETE` (disabled by default) | `src/slm_toolgate/execution/`; allowlist-only pure handlers, `EXECUTE` gating, schema validation, timeout/error handling, redacted JSONL audit; tested. | Only local pure handlers; no external side-effecting tools; execution disabled in all shipped profiles pending explicit authorization. |
+| Production inference service | `COMPLETE` (local; live path fail-closed) | `src/slm_toolgate/services/production_inference.py`; precomputed replay and annotated-trace integration tested; missing token statistics return explicit `BLOCKED`; any non-`COMPLETE` extraction status now blocks frozen `RiskGate` with `partial_or_unverified_features_blocked`. | Live SLM generation requires model weights/runtime; live scoring intentionally blocked until partial features are resolved or explicitly reviewed; no sustained production traffic validation. |
+| Controlled tool execution | `COMPLETE` (disabled by default) | `src/slm_toolgate/execution/`; allowlist-only pure handlers, `EXECUTE` gating, schema validation, recursive `max_string_length` enforcement from active policy (fixed in final audit sprint), timeout/error handling, redacted JSONL audit; tested. | Only local pure handlers; no external side-effecting tools; execution disabled in all shipped profiles pending explicit authorization. |
+| Execution timeout isolation | `PARTIAL` | Handler timeout via `ThreadPoolExecutor` future marks `TIMEOUT`; documented limitation: running Python threads cannot be forcibly killed. | Not an OS/process sandbox; requires process/container isolation before any side-effecting handler is authorized. |
 | Runtime security profiles and input guards | `COMPLETE` | `configs/runtime_profiles.yaml`, `src/slm_toolgate/security/`; API-key auth, rate limits, payload depth/size/string limits, log sanitization; tested. | Production secrets management and external identity integration are outside local scope. |
 | Immutable model registry | `COMPLETE` | `artifacts/model_registry/registry.json`; 1/1 frozen release entry verified; append-only/idempotent registration and tamper detection tested. | New releases require explicit new registry entries and governance approval. |
 | Monitoring and alerting | `COMPLETE` | `src/slm_toolgate/monitoring/`; privacy-preserving JSONL store, summaries, alert thresholds; tested. | Local file store only; production aggregation/retention is out of scope. |
@@ -50,7 +61,7 @@ traffic or deployed to a production environment.
 | Gate | Status | Requirement |
 |---|---|---|
 | G1 Frozen policy integrity | `COMPLETE` | Verified by frozen snapshot and exact 608-row replay. |
-| G2 Extractor verification | `PARTIAL` | Resolve or explicitly accept the two `PARTIAL` features with documented risk review. |
+| G2 Extractor verification | `PARTIAL` | Live path fails closed on the two `PARTIAL` features; resolve (recover original feature-generation source or verify exact definitions) or explicitly review before enabling live scoring. |
 | G3 Real model execution | `BLOCKED` | Provide authorized local Qwen/Llama weights and runtime; run Stage 4/5 without fabricating outputs. |
 | G4 Human adjudication | `BLOCKED` | Obtain independent reviewer labels and compute agreement. |
 | G5 Container build/run | `PARTIAL` | Build and run image on a host with a reachable Docker daemon; verify healthcheck and read-only mounts. |

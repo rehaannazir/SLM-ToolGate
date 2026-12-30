@@ -1,9 +1,9 @@
 {
   "manifest_version": "1.0",
   "project": "SLM-ToolGate / ToolGuard",
-  "generated_at_utc": "2026-12-30T11:51:30Z",
+  "generated_at_utc": "2026-12-30T12:54:15Z",
   "hash_algorithm": "sha256",
-  "entry_count": 362,
+  "entry_count": 371,
   "categories": [
     "application",
     "application_code",
@@ -69,8 +69,8 @@
       "category": "repository_metadata",
       "description": "Repository metadata or configuration",
       "frozen": false,
-      "size_bytes": 7809,
-      "sha256": "081dc0cd8d00b2b93b39d67dcb4ebec7ae724aad9ab387c5fe3c9be77a2b0ede"
+      "size_bytes": 9783,
+      "sha256": "c760d4880cd3099fa8b114332ac1c6000a37beb8d20fa9863286932e01f91154"
     },
     {
       "path": "DATA_CARD.md",
@@ -101,8 +101,8 @@
       "category": "repository_metadata",
       "description": "Repository metadata or configuration",
       "frozen": false,
-      "size_bytes": 26977,
-      "sha256": "c93aca28d76ef12099a360c833320813515d6e7c6ebb9b9890275b16b77db7fc"
+      "size_bytes": 27486,
+      "sha256": "4f2bf3496c192bf9dc0df9e4adea49b94a96e606bca4cf068fccce4bcc16b698"
     },
     {
       "path": "REPRODUCIBILITY.md",
@@ -117,16 +117,16 @@
       "category": "repository_metadata",
       "description": "Repository metadata or configuration",
       "frozen": false,
-      "size_bytes": 10877,
-      "sha256": "638d8d39fff44352992101ca2becddecfceb9639e51ad3182ce0839249658b46"
+      "size_bytes": 13592,
+      "sha256": "365e8feedb1c96adfbbb723ea176ebc34ab0dffc7e8f7c199c1978e8d08177a3"
     },
     {
       "path": "VERSION_HISTORY.md",
       "category": "repository_metadata",
       "description": "Repository metadata or configuration",
       "frozen": false,
-      "size_bytes": 6641,
-      "sha256": "0e2dcef5ce9f32600f7d8b1c57ea952316662ce4fc23c099d28f2b5cb4b4f8c8"
+      "size_bytes": 7918,
+      "sha256": "b16dc5c7cf03124f4c4a34da3827312a40ee99828e3224edac844cfb147fa01c"
     },
     {
       "path": "adjudication/README.md",
@@ -285,8 +285,8 @@
       "category": "documentation",
       "description": "Project documentation or artifact inventory",
       "frozen": false,
-      "size_bytes": 11101,
-      "sha256": "512f065c91051fecc6249e7c910733b03a7bd4c329201466b297b9da85c99549"
+      "size_bytes": 12841,
+      "sha256": "1dd3a34214308c9354121dd38e623be4845a4e2c77c84e7c8bb4823848696595"
     },
     {
       "path": "docs/01_INSTALLATION_GUIDE.md",
@@ -325,8 +325,8 @@
       "category": "documentation",
       "description": "Project documentation or artifact inventory",
       "frozen": false,
-      "size_bytes": 7558,
-      "sha256": "9938bd838e5d9c6d4eaa0325e59786e84c4bd3f70c1f25b403c14ec8913f7573"
+      "size_bytes": 7768,
+      "sha256": "205b1b1f6dfe9d098d2555a51c66fb69960435309153cb4de7394236d43846b9"
     },
     {
       "path": "docs/06_PRESENTATION_GUIDE.md",
@@ -629,8 +629,8 @@
       "category": "report_output",
       "description": "Research report, table, or figure",
       "frozen": false,
-      "size_bytes": 12649,
-      "sha256": "de80ad89df547a96d8d3a18ca8b94aee939f060f0048a30de4539cdd9e81c24a"
+      "size_bytes": 15450,
+      "sha256": "344d2b180fa18da604e33c3890413651d1013626b44ccc59052a0980fb1d9bd4"
     },
     {
       "path": "reports/GITHUB_PUBLICATION_REPORT.md",
@@ -713,12 +713,20 @@
       "sha256": "334986a249b0a3e5a1f7dd7d871150b9fb04252600ebec7be24d15ee39722aa9"
     },
     {
+      "path": "reports/V3_FINAL_GAP_AUDIT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 5702,
+      "sha256": "ff5e74c712dfc45c1a0985f3874fd1203b37d1184f333ccb269ade29c718452c"
+    },
+    {
       "path": "reports/V3_PRODUCTION_READINESS_MATRIX.md",
       "category": "report_output",
       "description": "Research report, table, or figure",
       "frozen": false,
-      "size_bytes": 7917,
-      "sha256": "0009f5a11e63f219547ec05b5c65d49a5ad9ce7aad39a0a406c9ca0695567b4c"
+      "size_bytes": 9748,
+      "sha256": "a4304518e185574a0344e41f9afd9d8782afb5feed1dfa4f5539af78fc02e2ce"
     },
     {
       "path": "reports/audits/AI_ASSISTED_MANUAL_LABEL_AUDIT_REPORT.md",
@@ -1081,6 +1089,46 @@
       "sha256": "dac4318640a26aa6c4ede008506d3a1b9317af17c0b90545ba7c453d32346963"
     },
     {
+      "path": "reports/v3/END_TO_END_INTEGRATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 6536,
+      "sha256": "c27fadfe0d2a0b274f4f8770b86ddf6dfc0cbe53b2bbc1f92efacfe8411d4eda"
+    },
+    {
+      "path": "reports/v3/FEATURE_EXTRACTION_VERIFICATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 15288,
+      "sha256": "eedea49233f2d6fa46ca61584644a2a96f14fff588a32c6680afdae2a750411e"
+    },
+    {
+      "path": "reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 6371,
+      "sha256": "a6bbd0a1b1a4e19588d572a971615ceba29f2915d4080b9b80a471c69cfa50bd"
+    },
+    {
+      "path": "reports/v3/RESEARCH_COMPLETION_AUDIT.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 6767,
+      "sha256": "b8be8e6b215094ff091a92597a3d4ccf0c90c1f99bb96040e23e056b9e3e7d0a"
+    },
+    {
+      "path": "reports/v3/SLM_RUNTIME_VERIFICATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 5488,
+      "sha256": "6440e504d2470718aa330188adb69468c48524a7559c8556d221d52d296b20b3"
+    },
+    {
       "path": "reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md",
       "category": "report_output",
       "description": "Research report, table, or figure",
@@ -1095,6 +1143,14 @@
       "frozen": false,
       "size_bytes": 1355,
       "sha256": "09a82d2236170b47d2c199a75530cb681e3ef2d1c8a6e8c5f8f56cfe73a23d44"
+    },
+    {
+      "path": "reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 6096,
+      "sha256": "84d245a636ae9276adb1f4a2c2946a727be8ed504480cdddd0db4f56b2e88520"
     },
     {
       "path": "requirements.txt",
@@ -2001,6 +2057,14 @@
       "sha256": "aecee06766911e6f371545222301903f43033d493dba737b335274285271f306"
     },
     {
+      "path": "results/v3/feature_verification/feature_verification_summary.json",
+      "category": "v3_isolated_output",
+      "description": "Isolated V3 research or operational output",
+      "frozen": false,
+      "size_bytes": 8918,
+      "sha256": "2e3ad515364c4943346cacea2c2f048d50b50e18f680847005cd0abab6d45bec"
+    },
+    {
       "path": "results/v3/stage3_repeated_splits/hashes.json",
       "category": "v3_isolated_output",
       "description": "Isolated V3 research or operational output",
@@ -2101,8 +2165,8 @@
       "category": "script",
       "description": "Validation, manifest, or test helper script",
       "frozen": false,
-      "size_bytes": 15608,
-      "sha256": "7028bc19dfc500401d30b68dcf3b118e4b1dcbc692efcd4177b68370034382b8"
+      "size_bytes": 16020,
+      "sha256": "8b2d1e0c61d25d02c2c1d4b527769ec52b8bb228dec9ebd5a392f6b25f9e3a35"
     },
     {
       "path": "scripts/run_notebooks.py",
@@ -2151,6 +2215,14 @@
       "frozen": false,
       "size_bytes": 1300,
       "sha256": "cd374162da91ee3043754ad85a92190e744843160210c60ec95d455346cbca5b"
+    },
+    {
+      "path": "scripts/verify_v3_features.py",
+      "category": "script",
+      "description": "Validation, manifest, or test helper script",
+      "frozen": false,
+      "size_bytes": 14594,
+      "sha256": "c02f838258671b3d06c2bfb2e53a81ca0799ae5851d3486b43b058f039d57e8b"
     },
     {
       "path": "src/gate/__init__.py",
@@ -2213,8 +2285,8 @@
       "category": "application_code",
       "description": "ToolGuard service module",
       "frozen": false,
-      "size_bytes": 11833,
-      "sha256": "7fd2bccd994df1b8e8d226b5a57327550b4414ab94c52c3d291cdf5a0d000c38"
+      "size_bytes": 11937,
+      "sha256": "b5fac0493fcbaa49a88dd0461171cb353a21f6a642ad0e960025406242e8c949"
     },
     {
       "path": "src/slm_toolgate/adjudication/__init__.py",
@@ -2357,8 +2429,8 @@
       "category": "application_code",
       "description": "ToolGuard service module",
       "frozen": false,
-      "size_bytes": 18811,
-      "sha256": "fd9b9c89af3e332efaed6cb04a178d9cc02b22d14ebdd9a9e6b9b2da1581d62e"
+      "size_bytes": 20649,
+      "sha256": "a3de48258318e495fe5234b32becd43d5588ca900635846f5d4f07f5084d3786"
     },
     {
       "path": "src/slm_toolgate/features/__init__.py",
@@ -2533,8 +2605,8 @@
       "category": "application_code",
       "description": "ToolGuard service module",
       "frozen": false,
-      "size_bytes": 19142,
-      "sha256": "1828fca765922806a02ac86eb3231da59d41236b16ee2b5e7b5e009e70bf1ee7"
+      "size_bytes": 20793,
+      "sha256": "9257eabb7cab583e6db992418350f8306041a526eef3c96f59534e6e5a3e6e26"
     },
     {
       "path": "src/slm_toolgate/services/system_service.py",
@@ -2893,8 +2965,8 @@
       "category": "test",
       "description": "Pytest test module",
       "frozen": false,
-      "size_bytes": 10679,
-      "sha256": "81db550a9c091065b33940ffb602547f75e41bf64c84560cafcbd74ae65ce1d0"
+      "size_bytes": 11467,
+      "sha256": "7b31e0bb348e81900554fd26c684ccbd43476779facf0bdde017569239e06565"
     },
     {
       "path": "tests/test_v3_operations.py",
@@ -2909,16 +2981,16 @@
       "category": "test",
       "description": "Pytest test module",
       "frozen": false,
-      "size_bytes": 15909,
-      "sha256": "c6080c06d8d017349b73397d65291255efc1f08986bef367aa5a43b87c881b3b"
+      "size_bytes": 16468,
+      "sha256": "933c42818b1ba4c8b1bf41b78fa9e11c0ef271f3e93046c7516bdbfaa67c4db1"
     },
     {
       "path": "tests/test_v3_research_and_features.py",
       "category": "test",
       "description": "Pytest test module",
       "frozen": false,
-      "size_bytes": 14426,
-      "sha256": "205a2356834c5bbed8d39c74e715ccca28d37e131b64a1731f36911ba6a50b1a"
+      "size_bytes": 15131,
+      "sha256": "896a1ebaa106d93736cf9f1beaecda6a587c2feb125054517824d5614b9b17f0"
     }
   ]
 }

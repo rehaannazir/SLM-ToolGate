@@ -20,6 +20,7 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | Read the prepared GitHub release descriptions | [V1 release notes](releases/V1_RELEASE_NOTES.md) · [V2 release notes](releases/V2_RELEASE_NOTES.md) |
 | Review V3 research completion and production readiness | [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) · [V3 readiness matrix](../reports/V3_PRODUCTION_READINESS_MATRIX.md) · [Final V3 execution report](../reports/FINAL_V3_EXECUTION_REPORT.md) |
 | Review V3 research evidence | [Repeated-split analysis](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) · [Stage 4 Qwen schema drift](../reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md) · [Stage 5 Llama cross-model](../reports/v3/STAGE5_LLAMA_CROSS_MODEL.md) · [Adjudication status](../reports/v3/ADJUDICATION_STATUS.md) |
+| Review the V3 final audit and verification reports | [Final gap audit](../reports/V3_FINAL_GAP_AUDIT.md) · [Feature extraction verification](../reports/v3/FEATURE_EXTRACTION_VERIFICATION.md) · [End-to-end integration](../reports/v3/END_TO_END_INTEGRATION.md) · [SLM runtime](../reports/v3/SLM_RUNTIME_VERIFICATION.md) · [Tool execution and security](../reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md) · [Research completion audit](../reports/v3/RESEARCH_COMPLETION_AUDIT.md) · [Production engineering](../reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md) |
 
 ## Project-level documents
 
@@ -46,6 +47,13 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 - [reports/REPEATED_SPLIT_ANALYSIS_REPORT.md](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) — V3 Stage 3 1,000-split audit.
 - [reports/V3_PRODUCTION_READINESS_MATRIX.md](../reports/V3_PRODUCTION_READINESS_MATRIX.md) — V3 production-readiness classification and blockers.
 - [reports/FINAL_V3_EXECUTION_REPORT.md](../reports/FINAL_V3_EXECUTION_REPORT.md) — V3 integrated execution and validation report.
+- [reports/V3_FINAL_GAP_AUDIT.md](../reports/V3_FINAL_GAP_AUDIT.md) — final V3 gap audit, fixes, blockers, and distinct classifications.
+- [reports/v3/FEATURE_EXTRACTION_VERIFICATION.md](../reports/v3/FEATURE_EXTRACTION_VERIFICATION.md) — formula/source/status verification for all 18 features.
+- [reports/v3/END_TO_END_INTEGRATION.md](../reports/v3/END_TO_END_INTEGRATION.md) — local integration chain and fail-closed live path.
+- [reports/v3/SLM_RUNTIME_VERIFICATION.md](../reports/v3/SLM_RUNTIME_VERIFICATION.md) — local adapter, resource evidence, and Stage 4/5 blockers.
+- [reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md](../reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md) — security controls, execution validation, and residual risks.
+- [reports/v3/RESEARCH_COMPLETION_AUDIT.md](../reports/v3/RESEARCH_COMPLETION_AUDIT.md) — Stage 3–7 research, adjudication, and licensing audit.
+- [reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md](../reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md) — registry, monitoring, drift, profiles, Docker, packaging, and QA.
 - [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) – six-status summary of outstanding research tasks and feature-extraction verification statuses.
 - [adjudication/README.md](../adjudication/README.md) — human adjudication workflow and rubric.
 - [docs/references/EDA_Original_Report.pdf](references/EDA_Original_Report.pdf) — preserved supplied EDA PDF.
@@ -130,6 +138,7 @@ reports/
   REPEATED_SPLIT_ANALYSIS_REPORT.md  V3 Stage 3 1,000-split audit
   V3_PRODUCTION_READINESS_MATRIX.md  V3 readiness classification
   FINAL_V3_EXECUTION_REPORT.md    V3 integrated validation report
-  v3/                             Stage 4/5 and adjudication status reports
+  V3_FINAL_GAP_AUDIT.md           Final V3 gap audit and fix statuses
+  v3/                             Stage 4/5, adjudication, and final verification reports
   phase2/, phase3/, phase4/, phase5/, figures/   Existing research outputs
 ```

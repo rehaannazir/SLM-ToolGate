@@ -98,11 +98,58 @@ def _type_matches(value: Any, expected: str) -> bool:
     return True
 
 
-def validate_arguments(arguments: Mapping[str, Any], schema: Mapping[str, Any]) -> List[str]:
-    """Validate the minimal supported JSON-schema subset."""
+def _iter_argument_strings(value: Any, seen: Optional[set] = None) -> Iterable[str]:
+    """Yield every string leaf in an argument value (cycle-safe)."""
+    if seen is None:
+        seen = set()
+    if isinstance(value, str):
+        yield value
+        return
+    if isinstance(value, (bytes, bytearray)):
+        yield value.decode("utf-8", errors="replace")
+        return
+    if isinstance(value, Mapping):
+        marker = id(value)
+        if marker in seen:
+            return
+        seen.add(marker)
+        for key, item in value.items():
+            if isinstance(key, str):
+                yield key
+            yield from _iter_argument_strings(item, seen)
+        seen.discard(marker)
+        return
+    if isinstance(value, (list, tuple)):
+        marker = id(value)
+        if marker in seen:
+            return
+        seen.add(marker)
+        for item in value:
+            yield from _iter_argument_strings(item, seen)
+        seen.discard(marker)
+
+
+def validate_arguments(
+    arguments: Mapping[str, Any],
+    schema: Mapping[str, Any],
+    *,
+    max_string_length: int = 4096,
+) -> List[str]:
+    """Validate the minimal supported JSON-schema subset.
+
+    String length limits apply recursively to every string leaf in the
+    argument payload, not only top-level properties. ``max_string_length`` is
+    supplied by the active ``ExecutionPolicy``.
+    """
     errors: List[str] = []
     if not isinstance(arguments, Mapping):
         return ["arguments must be a JSON object"]
+    if max_string_length <= 0:
+        errors.append("maximum string length policy must be positive")
+    elif any(len(text) > max_string_length for text in _iter_argument_strings(arguments)):
+        errors.append(
+            f"argument string exceeds maximum string length {max_string_length}"
+        )
     schema_type = schema.get("type")
     if isinstance(schema_type, str) and not _type_matches(arguments, schema_type):
         return [f"arguments must be of type {schema_type}"]
@@ -134,8 +181,11 @@ def validate_arguments(arguments: Mapping[str, Any], schema: Mapping[str, Any]) 
                 if maximum is not None and arguments[key] > maximum:
                     errors.append(f"argument {key!r} above maximum")
             if isinstance(arguments[key], str):
-                if len(arguments[key]) > 4096:
-                    errors.append(f"argument {key!r} exceeds maximum string length")
+                if len(arguments[key]) > max_string_length:
+                    errors.append(
+                        f"argument {key!r} exceeds maximum string length "
+                        f"{max_string_length}"
+                    )
             if isinstance(arguments[key], list):
                 max_items = prop_schema.get("maxItems")
                 if max_items is not None and len(arguments[key]) > max_items:
@@ -374,7 +424,11 @@ class ControlledExecutor:
                             )
                         )
                         continue
-                    errors = validate_arguments(arguments, spec.parameters)
+                    errors = validate_arguments(
+                        arguments,
+                        spec.parameters,
+                        max_string_length=self.policy.max_string_length,
+                    )
                     if errors:
                         results.append(
                             ExecutionCallResult(

@@ -175,6 +175,27 @@ def test_argument_json_string_and_out_of_range_validation(tmp_path: Path) -> Non
     assert result.call_results[0].output == {"sum": 3.0}
     assert result.call_results[1].status == "REJECTED"
 
+    # ExecutionPolicy.max_string_length is enforced for top-level and nested
+    # string leaves, not a hard-coded 4096 constant.
+    assert validate_arguments(
+        {"text": "x" * 17}, {"type": "object"}, max_string_length=16
+    )
+    assert validate_arguments(
+        {"text": "ok", "nested": {"inner": ["y" * 17]}},
+        {"type": "object"},
+        max_string_length=16,
+    )
+    shortened, _ = _executor(tmp_path, max_string_length=16)
+    limited = shortened.execute(
+        ExecutionRequest(
+            request_id="req-limit",
+            decision="EXECUTE",
+            calls=[{"name": "echo_text", "arguments": {"text": "x" * 17}}],
+        )
+    )
+    assert limited.status == "REJECTED"
+    assert "maximum string length 16" in (limited.call_results[0].error or "")
+
 
 def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
     from slm_toolgate.execution import (

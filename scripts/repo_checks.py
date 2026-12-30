@@ -99,9 +99,16 @@ REQUIRED_PATHS = [
     "reports/FINAL_V3_EXECUTION_REPORT.md",
     "reports/ADVANCEMENT_BASELINE_AUDIT.md",
     "reports/REPEATED_SPLIT_ANALYSIS_REPORT.md",
+    "reports/V3_FINAL_GAP_AUDIT.md",
     "reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md",
     "reports/v3/STAGE5_LLAMA_CROSS_MODEL.md",
     "reports/v3/ADJUDICATION_STATUS.md",
+    "reports/v3/FEATURE_EXTRACTION_VERIFICATION.md",
+    "reports/v3/END_TO_END_INTEGRATION.md",
+    "reports/v3/SLM_RUNTIME_VERIFICATION.md",
+    "reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md",
+    "reports/v3/RESEARCH_COMPLETION_AUDIT.md",
+    "reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md",
     "configs/runtime_profiles.yaml",
     "src/slm_toolgate/features/__init__.py",
     "src/slm_toolgate/features/extractor.py",
@@ -133,6 +140,7 @@ REQUIRED_PATHS = [
     "scripts/build_v3_registry.py",
     "scripts/init_adjudication_templates.py",
     "scripts/adjudication_agreement.py",
+    "scripts/verify_v3_features.py",
 ]
 
 FORBIDDEN_NAMES = {
@@ -209,6 +217,7 @@ def _markdown_files_for_link_check(root: Path) -> List[Path]:
         "REPEATED_SPLIT_ANALYSIS_REPORT.md",
         "V3_PRODUCTION_READINESS_MATRIX.md",
         "FINAL_V3_EXECUTION_REPORT.md",
+        "V3_FINAL_GAP_AUDIT.md",
     ):
         path = root / "reports" / name
         if path.exists():

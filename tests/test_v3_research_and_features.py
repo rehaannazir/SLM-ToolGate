@@ -355,6 +355,22 @@ def test_local_hf_adapter_refuses_missing_weights_without_network(tmp_path: Path
         adapter.generate(GenerationRequest(messages=[{"role": "user", "content": "hi"}]))
 
 
+def test_local_hf_adapter_refuses_cache_without_weights(tmp_path: Path, monkeypatch) -> None:
+    from slm_toolgate.adapters import LocalHFAdapter
+
+    snapshot = tmp_path / "hub" / "models--org--config-only" / "snapshots" / "rev1"
+    snapshot.mkdir(parents=True)
+    (snapshot / "config.json").write_text("{}", encoding="utf-8")
+    (snapshot / "tokenizer.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("HF_HOME", str(tmp_path))
+    adapter = LocalHFAdapter("org/config-only", revision="rev1")
+    status = adapter.availability()
+    assert status["available"] is False
+    assert "no local weight files" in status["reason"]
+    with pytest.raises(Exception):
+        adapter.load()
+
+
 def test_local_hf_token_kind_annotation_is_best_effort() -> None:
     from slm_toolgate.adapters.local_hf import _classify_token_kinds
 
