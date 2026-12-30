@@ -5,9 +5,10 @@
 **Replacement method:** direct `main` replacement with verified
 `--force-with-lease` after fetch; no PR; no merge of old remote folders.
 
-This report records the 12 required final-report items. Remote status is
-updated only after confirmation from Git and GitHub API responses; final
-push/verification results are recorded in the follow-up report commit.
+This report records the 12 required final-report items. Remote status was
+updated only after confirmation from Git and GitHub API responses. The direct
+replacement commit is `4a75967daf71f95743d560e24b81349264beff64`; this report
+is synchronized in a documentation-only follow-up commit on `main`.
 
 ## 1. Previous GitHub structure
 
@@ -101,12 +102,13 @@ No restricted artifact is force-added.
 
 ## 5. New local commit SHA
 
-**Pending direct replacement commit.** The complete publication commit is
-created locally on the clean V1→V2 lineage and its exact SHA is recorded here
-by the follow-up report update after the direct push. It includes the V1/V2
-documentation, README, release audit, publication report, packaging correction
-(tracking `src/slm_toolgate/data/` and anchoring ignore rules to
-`/data/`, `/models/`, `/results/`), and rebuilt manifest.
+`4a75967daf71f95743d560e24b81349264beff64` — **`chore: publish complete
+SLM-ToolGate V2 project architecture`**. It is a linear descendant of the V2
+candidate `bf304f3` and includes the V1/V2 documentation, README, release
+audit, publication report, packaging correction (tracking
+`src/slm_toolgate/data/` and anchoring ignore rules to `/data/`, `/models/`,
+`/results/`), and rebuilt manifest. The synchronized report is committed in a
+documentation-only follow-up on `main`.
 
 ## 6. V1 and V2 tag SHAs
 
@@ -129,21 +131,44 @@ replacement), saved locally as
 
 ## 8. New remote HEAD
 
-**Pending direct replacement push.** After fetch verification, the new `main`
-will be force-with-lease pushed to the local publication commit, replacing the
-old tree entirely. Exact new SHA and the follow-up report update verification
-are recorded after remote confirmation.
+`4a75967daf71f95743d560e24b81349264beff64` on `refs/heads/main`, replacing
+`d83ad2d74927632be3ced40477b365b706aa6193` entirely. The follow-up commit
+containing this report-sync update is a documentation-only descendant on
+`main`; it changes no source, tag, or research artifact.
 
 ## 9. Push result
 
-**Pending direct replacement push.**
+**Success.** `git push --force-with-lease=refs/heads/main:d83ad2d74927632be3ced40477b365b706aa6193 origin HEAD:refs/heads/main` exited 0 and reported `d83ad2d...4a75967 HEAD -> main (forced update)`. No branch protection or repository setting was changed or bypassed. No allowed old remote contents were merged into the new tree.
 
 ## 10. Remote verification result
 
-**Pending direct replacement push.** Verification will check remote `main` SHA
-and commit message, remote root/folder tree against local
-`git ls-tree -r --name-only HEAD`, annotated V1/V2 tags, release existence, and
-a separate temporary clone inspected without touching the working project.
+Confirmed from `git ls-remote`, a fresh fetch, authenticated GitHub API, and a
+separate temporary clone under `%TEMP%/SLM-ToolGate_remote_verify_20261230`:
+
+- Remote repository remains **private**; default branch is `main`.
+- Remote `main` commit is `4a75967daf71f95743d560e24b81349264beff64`, message
+  `chore: publish complete SLM-ToolGate V2 project architecture`.
+- Local and remote tree hashes both equal
+  `2d0c4d91d6f8a22bf7dc7d7ad957ea223e821287`; `git ls-tree -r --name-only HEAD`
+  and `origin/main` both contain **218 files** with no `papers/`, `archive/`,
+  `data/`, `models/`, or `results/` legacy/restricted artifacts.
+- The separate clone checked out `4a75967`, has no nested `SLM-ToolGate/`
+  directory, has 218 tracked files, and has a clean working tree.
+- Remote annotated tags verified: `v1.0.0` tag object
+  `c9a3cdaab10059115d6df8a80648598adedacda1` peels to
+  `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585`; `v2.0.0` tag object
+  `cb840a46a463e064bbdb40dd44df28dfc126c7a4` peels to
+  `bf304f3459b956eddd368ab7584287604f7a1e0a`.
+- GitHub Releases exist and are non-draft/non-prerelease with exact em-dash
+  titles: **SLM-ToolGate V1 — Research Foundation**
+  (https://github.com/rehaannazir/SLM-ToolGate/releases/tag/v1.0.0) and
+  **SLM-ToolGate V2 — Engineering and ToolGuard Refinement**
+  (https://github.com/rehaannazir/SLM-ToolGate/releases/tag/v2.0.0); latest is
+  `v2.0.0`. Release notes bodies were synchronized with the current
+  `docs/releases/` files.
+- Cleanup from the earlier publication attempt: obsolete PR **#1** was closed
+  and obsolete remote branch `release/v2.0.0-publication` was deleted; no new
+  PR was created. Remote now has only `main` and the two release tags.
 
 ## 11. GitHub repository URL
 
