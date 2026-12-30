@@ -131,9 +131,11 @@ def build_default_record(root: Path = ROOT) -> RegistryRecord:
         extraction_status=dict(FEATURE_EXTRACTION_STATUS),
         model_adapter_status="BLOCKED_QWEN_WEIGHTS_MISSING_LOCALLY",
         notes=(
-            "Frozen research release registered read-only for V3 production packaging. "
-            "No retraining, refitting, or threshold changes. Live Qwen schema-drift "
-            "re-inference remains blocked because local model weights are absent."
+            "Frozen research release registered read-only for V3 packaging under the "
+            "single-model Qwen/Qwen2.5-3B-Instruct scope. No retraining, refitting, or "
+            "threshold changes. All 18 Configuration C feature definitions are COMPLETE. "
+            "Live Qwen schema-drift re-inference remains blocked because local model "
+            "weights are absent; Llama cross-model work is deferred for this release."
         ),
     )
 

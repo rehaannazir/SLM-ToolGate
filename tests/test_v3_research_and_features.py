@@ -27,18 +27,14 @@ FROZEN_PRESENT = RAW_MASTER.exists() and (
 ).exists()
 
 
-def test_feature_status_has_exact_18_and_only_two_partial() -> None:
+def test_feature_status_has_exact_18_and_all_complete() -> None:
     from gate.gate_config import FEATURE_NAMES
     from slm_toolgate.features import FEATURE_EXTRACTION_STATUS
 
     assert list(FEATURE_EXTRACTION_STATUS) == list(FEATURE_NAMES)
-    partial = {
-        name for name, status in FEATURE_EXTRACTION_STATUS.items() if status == "PARTIAL"
-    }
-    assert partial == {"arg_grounding_frac", "query_tool_cosine"}
+    assert len(FEATURE_EXTRACTION_STATUS) == 18
     assert all(
-        status in {"COMPLETE", "PARTIAL"}
-        for status in FEATURE_EXTRACTION_STATUS.values()
+        status == "COMPLETE" for status in FEATURE_EXTRACTION_STATUS.values()
     )
 
 
@@ -150,7 +146,7 @@ def test_extractor_returns_exact_order_and_18_features() -> None:
     assert result.features["unknown_param_frac"] == 0.0
     assert result.features["arg_grounding_frac"] == 1.0
     assert result.features["query_tool_cosine"] is not None
-    assert set(result.approximations) == {"arg_grounding_frac", "query_tool_cosine"}
+    assert result.approximations == ()
     # No trace: token-derived fields are honestly missing, never invented.
     for token_feature in (
         "mean_log_prob",
@@ -163,7 +159,7 @@ def test_extractor_returns_exact_order_and_18_features() -> None:
     ):
         assert result.features[token_feature] is None
     assert result.features["prompt_token_len"] == 0
-    assert result.extraction_status["query_tool_cosine"] == "PARTIAL"
+    assert result.extraction_status["query_tool_cosine"] == "COMPLETE"
 
 
 def test_extractor_token_statistics_from_trace() -> None:
@@ -230,11 +226,126 @@ def test_grounding_reconstruction_marks_fabricated_arguments_ungrounded() -> Non
     )
     assert grounded == 1.0
     assert ungrounded == 0.0
+    # Recovered V5.2 convention: calls present but no countable scalar leaves
+    # (null/boolean excluded) yields 1.0; no calls yields missing (None).
     assert (
         compute_arg_grounding_frac(
             [{"name": "weather", "arguments": {"flag": True, "nothing": None}}],
             tools,
             "weather",
+        )
+        == 1.0
+    )
+    assert compute_arg_grounding_frac([], tools, "weather") is None
+
+
+@pytest.mark.skipif(not RAW_MASTER.exists(), reason="raw master dataset not present locally")
+def test_recovered_grounding_formula_matches_full_frozen_master() -> None:
+    from slm_toolgate.features import compute_arg_grounding_frac
+
+    frame = pd.read_csv(RAW_MASTER, low_memory=False)
+    checked = mismatches = 0
+    for _, row in frame.iterrows():
+        calls = json.loads(row["parsed_calls_json"])
+        tools = json.loads(row["tools_json"])
+        target = row["arg_grounding_frac"]
+        prediction = (
+            compute_arg_grounding_frac(calls, tools, row["question_json"])
+            if calls
+            else None
+        )
+        checked += 1
+        if pd.isna(target):
+            if prediction is not None:
+                mismatches += 1
+        elif prediction is None or abs(float(prediction) - float(target)) > 1e-12:
+            mismatches += 1
+    assert checked == 3975
+    assert mismatches == 0
+
+
+def test_recovered_cosine_pair_construction_and_order() -> None:
+    import numpy as np
+
+    from slm_toolgate.features import compute_query_tool_cosine
+
+    class RecordingEmbedder:
+        name = "recording_test_embedder"
+
+        def __init__(self) -> None:
+            self.texts = []
+
+        def embed(self, texts):
+            import numpy as np
+
+            self.texts.extend(texts)
+            rows = []
+            for text in texts:
+                # Distinct deterministic normalized vectors per text.
+                vector = np.array(
+                    [len(text) + 1.0, sum(map(ord, text)) % 97 + 1.0, 1.0],
+                    dtype=float,
+                )
+                rows.append(vector / np.linalg.norm(vector))
+            return np.asarray(rows, dtype=float)
+
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "weather",
+                "description": "Get weather",
+                "parameters": {
+                    "type": "str",
+                    "properties": {
+                        "city": {"type": "str", "description": "City name"},
+                        "unit": {"type": "str", "description": "Unit"},
+                    },
+                },
+            },
+        }
+    ]
+    question = [
+        [
+            {"role": "system", "content": "system context"},
+            {"role": "user", "content": "Weather in Paris?"},
+        ]
+    ]
+    calls = [
+        {"name": "weather", "arguments": {"city": "Paris"}},
+        {"name": "weather", "arguments": {"city": "Paris"}},
+        {"name": "missing_tool", "arguments": {}},
+    ]
+    embedder = RecordingEmbedder()
+    value = compute_query_tool_cosine(calls, tools, question, embedder=embedder)
+    assert value is not None
+    # Query uses user-only text; system context excluded. Matched call document
+    # uses name + description + property key/description/converted type; the
+    # unmatched call is skipped; duplicated matched calls count twice.
+    expected_query = "Weather in Paris?"
+    expected_doc = (
+        "weather Get weather city City name string unit Unit string"
+    )
+    assert embedder.texts == [
+        expected_query,
+        expected_doc,
+        expected_query,
+        expected_doc,
+    ]
+    vectors = RecordingEmbedder().embed(embedder.texts)
+    expected_score = float(
+        np.mean(
+            [
+                float(np.dot(vectors[0], vectors[1])),
+                float(np.dot(vectors[2], vectors[3])),
+            ]
+        )
+    )
+    assert value == pytest.approx(expected_score)
+    assert compute_query_tool_cosine([], tools, question, embedder=embedder) is None
+    assert (
+        compute_query_tool_cosine(
+            [{"name": "unknown", "arguments": {}}], tools, question, embedder=embedder
         )
         is None
     )
@@ -306,14 +417,17 @@ def test_stage3_split_invariants_and_minimum_guard(tmp_path: Path) -> None:
     assert not (tmp_path / "stage3").exists()
 
 
-def test_stage4_and_stage5_are_honestly_blocked_without_weights() -> None:
+def test_stage4_blocked_and_stage5_deferred_without_fabrication() -> None:
     stage4 = ROOT / "results" / "v3" / "stage4_qwen_schema_drift" / "status.json"
     stage5 = ROOT / "results" / "v3" / "stage5_llama_cross_model" / "status.json"
     if not stage4.exists() or not stage5.exists():
         pytest.skip("V3 stage feasibility artifacts not generated locally")
-    for path in (stage4, stage5):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["status"] in {"BLOCKED", "READY_NOT_EXECUTED"}
+    stage4_data = json.loads(stage4.read_text(encoding="utf-8"))
+    stage5_data = json.loads(stage5.read_text(encoding="utf-8"))
+    assert stage4_data["status"] in {"BLOCKED", "READY_NOT_EXECUTED"}
+    assert stage5_data["status"] == "DEFERRED"
+    assert "Single-model research scope selected for this release" in stage5_data["decision"]
+    for data in (stage4_data, stage5_data):
         assert data["experiment_executed"] is False
         assert data["n_predictions_generated"] == 0
         assert data["no_fabricated_outputs"] is True

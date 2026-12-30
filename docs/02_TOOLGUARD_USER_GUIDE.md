@@ -135,7 +135,7 @@ A plain-language and technical explanation of:
 - validation contract (exact names, finite bounds, approved missingness, no label leakage);
 - calibration formula and `EXECUTE`/`ABSTAIN` rule with what CRC does and does not control;
 - evidence-scopes table;
-- explicit limitations (no new Qwen generation in the UI, no tool execution by default, no Llama result, synthetic drift scope, V3 isolated repeated-split audit, partial feature reconstructions, and data-governance issues).
+- explicit limitations (no new Qwen generation in the UI, no tool execution by default, Stage 5 Llama deferred for single-model scope, synthetic drift scope, V3 isolated repeated-split audit, trace-aggregate verification boundary, and data-governance issues).
 
 ## 6. Research Experiments
 
@@ -148,7 +148,7 @@ Tabs for:
 
 - **V3 – Research completion** — Stage 3 repeated-split summary (1,000
   group-disjoint splits), Stage 4 Qwen schema-drift `BLOCKED` status and
-  blockers, Stage 5 Llama `BLOCKED` status, adjudication infrastructure status
+  blockers, Stage 5 Llama `DEFERRED` status (single-model scope), adjudication infrastructure status
   (no invented labels), and the 18-feature extraction verification table.
 - **V3 – Adjudication review** — local review of the 40-item blank pilot
   template with rubric/instructions, reviewer ID entry, editable label
@@ -173,7 +173,7 @@ Tabs:
 ### V3 operational layer
 
 The Streamlit app remains the same seven-page ToolGuard interface. V3 adds
-local modules and service entry points under `src/slm_toolgate/`: exact/partial
+local modules and service entry points under `src/slm_toolgate/`: exact
 18-feature extraction, local-only HF adapter (blocked without weights), human
 adjudication infrastructure, allowlist-only controlled execution, immutable
 model registry, privacy-preserving monitoring, drift detection, security

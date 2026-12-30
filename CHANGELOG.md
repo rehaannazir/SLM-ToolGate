@@ -14,15 +14,18 @@ retrained, refit, relabeled, or overwritten.
   `src/run_repeated_split_analysis.py`, isolated `results/v3/stage3_repeated_splits/`,
   and `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`.
 - Feasibility-checked Stage 4/5 runners (`src/run_qwen_schema_drift.py`,
-  `src/run_llama_cross_model.py`, `src/slm_toolgate/research/feasibility.py`)
-  recording `BLOCKED` status with zero fabricated predictions.
-- Exact 18-feature extractor (`src/slm_toolgate/features/`) with verification
-  statuses; 16 `COMPLETE`, `arg_grounding_frac` and `query_tool_cosine` `PARTIAL`.
-  Full-row verification (`scripts/verify_v3_features.py --cosine-limit 0`):
+  `src/run_llama_cross_model.py`, `src/slm_toolgate/research/feasibility.py`):
+  Stage 4 records `BLOCKED` (no local Qwen weights, CPU-only host) and Stage 5
+  records `DEFERRED — Single-model research scope selected for this release.`;
+  both with zero fabricated predictions.
+- Exact 18-feature extractor (`src/slm_toolgate/features/`); all 18 statuses
+  `COMPLETE`. Full-row verification (`scripts/verify_v3_features.py --cosine-limit 0`)
+  against the frozen raw master after recovering the original V5.2 notebook:
   structural counts `3,975/3,975` exact, schema alignment `3,175/3,175` exact,
-  `schema_complexity`/`argument_count_ratio` `3,134/3,134` exact,
-  `arg_grounding_frac` `2,704/3,175` exact (MAE `0.060968`), `query_tool_cosine`
-  `0/3,134` exact (MAE `0.117568`, max abs error `0.446000`); recorded-value
+  `schema_complexity`/`argument_count_ratio` `3,134/3,134` beyond `1e-12`,
+  `arg_grounding_frac` `3,175/3,175` present exact with 0 missing-pattern
+  mismatches, `query_tool_cosine` `3,134/3,134` within `1e-6` (MAE `8.05e-8`,
+  max abs error `5.30e-7`) with 0 missing-pattern mismatches; recorded-value
   identity replay `71,550` cell checks, `0` mismatches.
 - Local-only Hugging Face adapter (`src/slm_toolgate/adapters/`) with per-token
   log-probability, entropy, and margin computation and no network downloads.
@@ -68,6 +71,32 @@ retrained, refit, relabeled, or overwritten.
   isolation (a running Python thread cannot be forcibly killed; not an OS
   sandbox); execution remains disabled by default and allowlist-only.
 
+### Single-model Qwen scope completion sprint (2026-12-30)
+
+- **Exact feature recovery:** recovered original V5.2 feature-generation
+  notebook definitions for `arg_grounding_frac` and `query_tool_cosine`
+  (offline pinned `all-MiniLM-L6-v2` revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`
+  with 256-token mean pooling and L2 normalization); all 18 extraction statuses
+  now `COMPLETE`; registry metadata updated to match.
+- **Fail-closed gate preserved:** live pipeline stops before `RiskGate` scoring
+  with `BLOCKED` on any non-`COMPLETE` feature status, with no probability, no
+  tool execution, and no monitoring success event; traced requests with all 18
+  features `COMPLETE` complete through the frozen gate.
+- **Process-isolated tool execution:** allowlisted handlers now run in a fresh
+  killable worker subprocess (`src/slm_toolgate/execution/worker.py`) with
+  minimal child environment, temp cwd, killable timeout, `max_output_bytes`
+  bound (`65536` staging / `16384` production), fail-closed rejection of
+  lambda/local-closure/`__main__` handlers (`handler_not_isolatable`), and audit
+  `isolation: process`. Residual boundary remains: not an OS/container
+  namespace sandbox.
+- **Single-model scope:** Stage 5 Llama status changed to `DEFERRED` with exact
+  decision `DEFERRED — Single-model research scope selected for this release.`;
+  no Llama implementation, download, or run.
+- **Final reports and audit:** added `reports/FINAL_COMPLETION_AUDIT.md` and all
+  twelve required `reports/v3/*` verification reports, reconciled older report
+  paths, updated README/status/matrix/guides, required-path checks, and the
+  artifact manifest.
+
 ### Preserved
 
 - Frozen policy unchanged: `LightGBM Configuration C` → `Platt` →
@@ -79,8 +108,9 @@ retrained, refit, relabeled, or overwritten.
 
 ### Explicit limitations
 
-- Live Qwen schema-drift re-inference and Llama cross-model inference remain
-  `BLOCKED` (local weights absent; CPU-only host).
+- Live Qwen schema-drift re-inference remains `BLOCKED` (local Qwen weights
+  absent; CPU-only host; 0 live predictions). Llama cross-model inference is
+  `DEFERRED` for this single-model release (0 predictions).
 - Human adjudication labels/agreement remain `BLOCKED` until real reviewers
   label items; infrastructure is ready and tested.
 - Docker image build is unverified because the local Docker daemon is

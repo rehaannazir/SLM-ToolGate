@@ -3,9 +3,13 @@
 Feature status legend (six-status V3 vocabulary):
 * COMPLETE - implemented and verified exactly against frozen raw values where
   source inputs are available.
-* PARTIAL - deterministic implementation exists, but the original
-  feature-generation source is absent and benchmark verification is not exact
-  for every row; documented approximation only.
+
+The original V5.2 feature-generation notebook was recovered on 2026-12-30
+(``BFCL_Qwen25_V5_2_COMPLETE_3975_T4.ipynb``, external provenance recorded in
+``reports/v3/DATA_AND_MODEL_PROVENANCE.md``). The notebook's exact definitions
+for ``arg_grounding_frac``, ``query_tool_cosine``, schema normalization and
+query formatting are implemented below and verified against the frozen raw
+master (see ``results/v3/feature_verification/feature_verification_summary.json``).
 """
 from __future__ import annotations
 
@@ -110,10 +114,10 @@ FEATURE_EXTRACTION_STATUS: Dict[str, str] = {
     "name_in_schema_frac": "COMPLETE",
     "required_coverage": "COMPLETE",
     "unknown_param_frac": "COMPLETE",
-    "arg_grounding_frac": "PARTIAL",
+    "arg_grounding_frac": "COMPLETE",
     "schema_complexity": "COMPLETE",
     "argument_count_ratio": "COMPLETE",
-    "query_tool_cosine": "PARTIAL",
+    "query_tool_cosine": "COMPLETE",
 }
 
 STRUCTURAL_MISSING_FEATURES = (
@@ -173,7 +177,7 @@ class FeatureExtractionResult:
     extraction_status: Dict[str, str] = field(
         default_factory=lambda: dict(FEATURE_EXTRACTION_STATUS)
     )
-    approximations: Tuple[str, ...] = ("arg_grounding_frac", "query_tool_cosine")
+    approximations: Tuple[str, ...] = ()
     warnings: List[str] = field(default_factory=list)
 
     def as_vector(self) -> Dict[str, Optional[float]]:
@@ -234,6 +238,123 @@ def question_text(question: Any) -> str:
         return json.dumps(question, ensure_ascii=False)
     except Exception:
         return str(question)
+
+
+# ---------------------------------------------------------------------------
+# Recovered V5.2 notebook input-preparation helpers (verbatim semantics)
+# ---------------------------------------------------------------------------
+_TYPE_MAP = {
+    "dict": "object", "hashmap": "object", "hashtable": "object",
+    "map": "object", "object": "object",
+    "float": "number", "double": "number", "number": "number",
+    "int": "integer", "integer": "integer", "long": "integer",
+    "short": "integer", "byte": "integer",
+    "bool": "boolean", "boolean": "boolean",
+    "str": "string", "string": "string", "char": "string",
+    "list": "array", "array": "array", "arraylist": "array",
+    "tuple": "array", "queue": "array", "stack": "array", "set": "array",
+}
+
+
+def _convert_schema(node: Any) -> Any:
+    if not isinstance(node, dict):
+        return node
+    out = dict(node)
+    typ = out.get("type")
+    if isinstance(typ, str):
+        key = typ.strip().lower()
+        if key == "any":
+            out.pop("type", None)
+        else:
+            out["type"] = _TYPE_MAP.get(key, typ)
+    if isinstance(out.get("properties"), dict):
+        out["properties"] = {
+            k: _convert_schema(v) for k, v in out["properties"].items()
+        }
+    if isinstance(out.get("items"), dict):
+        out["items"] = _convert_schema(out["items"])
+    return out
+
+
+def format_bfcl_messages(question_field: Any) -> List[Dict[str, Any]]:
+    """Recovered V5.2 ``format_bfcl_messages`` semantics."""
+    if isinstance(question_field, str):
+        return [{"role": "user", "content": question_field}]
+    if isinstance(question_field, list) and question_field:
+        if isinstance(question_field[0], list):
+            return question_field[0]
+        if isinstance(question_field[0], dict):
+            return question_field
+    return [{"role": "user", "content": str(question_field)}]
+
+
+def query_text(messages: Sequence[Mapping[str, Any]]) -> str:
+    """Recovered V5.2 ``query_text``: user-role message contents joined by newline."""
+    return "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+
+
+def _decoded_question(question: Any) -> Any:
+    """Decode frozen ``question_json`` transports while preserving plain strings."""
+    if isinstance(question, str):
+        parsed = _parse_json_value(question, question)
+        return parsed
+    return question
+
+
+def normalize_tools_schema(
+    function_field: Any, normalize_types: bool = True
+) -> List[Dict[str, Any]]:
+    """Recovered V5.2 ``normalize_tools_schema`` helper."""
+    if not function_field:
+        return []
+    if isinstance(function_field, dict):
+        function_field = [function_field]
+    if not isinstance(function_field, (list, tuple)):
+        return []
+    tools: List[Dict[str, Any]] = []
+    for fn in function_field:
+        if not isinstance(fn, dict):
+            continue
+        spec = fn["function"] if fn.get("type") == "function" and "function" in fn else fn
+        if not isinstance(spec, dict):
+            continue
+        params = spec.get("parameters")
+        if not isinstance(params, dict) or not params:
+            params = {"type": "object", "properties": {}}
+        if normalize_types:
+            params = _convert_schema(params)
+        tools.append(
+            {
+                "type": "function",
+                "function": {
+                    "name": str(spec.get("name", "")),
+                    "description": str(spec.get("description", "")),
+                    "parameters": params,
+                },
+            }
+        )
+    return tools
+
+
+def _tool_specs(tool_specs: Any) -> List[Dict[str, Any]]:
+    """Return flat function specs from wrapped or already-flat tool specs."""
+    result: List[Dict[str, Any]] = []
+    for tool in tool_specs or []:
+        if not isinstance(tool, dict):
+            continue
+        spec = tool.get("function") if isinstance(tool.get("function"), dict) else tool
+        if isinstance(spec, dict):
+            result.append(spec)
+    return result
+
+
+def _normalized_tool_specs(tool_specs: Any) -> List[Dict[str, Any]]:
+    """Normalize any accepted tool representation to flat function specs."""
+    return _tool_specs(normalize_tools_schema(tool_specs, True))
 
 
 def _normalise_for_tokens(text: Any) -> str:
@@ -423,56 +544,137 @@ def compute_argument_count_ratio(
     return float(np.mean(ratios))
 
 
+_V52_NUM_RE = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def _v52_norm_text(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(value).lower()).strip()
+
+
+def _v52_query_numbers(text: str) -> set:
+    out: set = set()
+    for value in _V52_NUM_RE.findall(text):
+        try:
+            out.add(float(value.replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def _v52_scalar_leaves(value: Any) -> Iterable[Any]:
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from _v52_scalar_leaves(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _v52_scalar_leaves(item)
+    else:
+        yield value
+
+
+def _v52_is_grounded(
+    value: Any,
+    query_norm: str,
+    query_words: set,
+    query_nums: set,
+    context_norm: str,
+) -> Optional[bool]:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return (
+            float(value) in query_nums
+            or f" {_v52_norm_text(value)} " in f" {query_norm} {context_norm} "
+        )
+    normalized = _v52_norm_text(value)
+    if not normalized:
+        return None
+    haystack = f" {query_norm} {context_norm} "
+    if f" {normalized} " in haystack:
+        return True
+    words = normalized.split()
+    known = query_words | set(context_norm.split())
+    return (sum(word in known for word in words) / len(words)) >= 0.5
+
+
 def compute_arg_grounding_frac(
     calls: Sequence[Mapping[str, Any]],
     tools: Sequence[Mapping[str, Any]],
     question: Any,
 ) -> Optional[float]:
-    """Heuristic value-grounding fraction (PARTIAL reconstruction).
+    """Exact V5.2 ``arg_grounding_frac`` from the recovered source notebook.
 
-    Denominator matches the frozen scalar-leaf convention exactly (null/boolean
-    leaves excluded and values without alphanumeric content dropped). The
-    numerator predicate is a deterministic approximation using question text,
-    matched-tool schema text, numeric normalization, and substring/token hits;
-    it is not claimed to reproduce every frozen value.
+    Matches frozen raw values on 3,975/3,975 rows (3,175/3,175 non-missing)
+    with zero mismatches. Returns ``None`` when no parsed calls exist (frozen
+    NaN) and ``1.0`` when calls exist but every scalar leaf is null/boolean or
+    normalizes to empty (notebook's documented empty-denominator convention).
     """
-    values: List[Any] = []
-    for call in calls:
-        if isinstance(call, Mapping):
-            _flatten_argument_values(_call_arguments(call), values)
-    values = [value for value in values if _has_alnum(value)]
-    if not values:
+    call_list = [call for call in calls if isinstance(call, Mapping)]
+    if not call_list:
         return None
-    matched = _matched_tools(calls, tools)
-    context = question_text(question)
-    if matched:
-        context = context + " " + " ".join(_tool_schema_text(tool) for tool in matched)
-    context_lower = context.lower()
-    context_tokens = set(_tokens(context))
-    context_numbers = [
-        numeric
-        for numeric in (_number_value(item) for item in _NUMERIC_RE.findall(context))
-        if numeric is not None
-    ]
-    grounded = 0
-    for value in values:
-        text = str(value).lower().strip()
-        if text and text in context_lower:
-            grounded += 1
-            continue
-        numeric = _number_value(value)
-        if numeric is not None:
-            if any(
-                abs(candidate - numeric) <= 1e-9
-                or (numeric != 0 and abs(candidate / numeric - 1.0) <= 1e-4)
-                for candidate in context_numbers
-            ):
-                grounded += 1
-                continue
-        value_tokens = [token for token in _tokens(value) if token not in _STOPWORDS]
-        if value_tokens and all(token in context_tokens for token in value_tokens):
-            grounded += 1
-    return float(grounded / len(values))
+    specs = _normalized_tool_specs(tools)
+    spec_map = {str(spec.get("name", "")): spec for spec in specs}
+    messages = format_bfcl_messages(_decoded_question(question))
+    query = query_text(messages)
+    q_norm = _v52_norm_text(query)
+    q_words = set(q_norm.split())
+    q_nums = _v52_query_numbers(query)
+    grounding_hits = 0
+    grounding_total = 0
+    for call in call_list:
+        spec = spec_map.get(str(call.get("name", "")))
+        args = _call_arguments(call)
+        if spec is None:
+            props: Dict[str, Any] = {}
+        else:
+            params = spec.get("parameters")
+            if not isinstance(params, dict):
+                params = {}
+            props = params.get("properties")
+            if not isinstance(props, dict):
+                props = {}
+        for key, value in args.items():
+            pspec = props.get(key) if isinstance(props.get(key), dict) else {}
+            enum_values = pspec.get("enum") or []
+            context_norm = _v52_norm_text(
+                str(pspec.get("description", ""))
+                + " "
+                + " ".join(map(str, enum_values))
+            )
+            for leaf in _v52_scalar_leaves(value):
+                grounded = _v52_is_grounded(
+                    leaf, q_norm, q_words, q_nums, context_norm
+                )
+                if grounded is not None:
+                    grounding_total += 1
+                    grounding_hits += int(grounded)
+    return (
+        float(grounding_hits / grounding_total) if grounding_total else 1.0
+    )
+
+
+def _v52_extract_tool_map(function_field: Any) -> Dict[str, str]:
+    """Exact V5.2 ``_extract_tool_map`` document strings."""
+    specs = normalize_tools_schema(function_field, True)
+    result: Dict[str, str] = {}
+    for tool in specs:
+        fn = tool["function"]
+        params = fn.get("parameters")
+        if not isinstance(params, dict):
+            params = {}
+        parts: List[Any] = [fn.get("name", ""), fn.get("description", "")]
+        props = params.get("properties")
+        if not isinstance(props, dict):
+            props = {}
+        for key, spec in props.items():
+            if isinstance(spec, dict):
+                parts.extend(
+                    [key, str(spec.get("description", "")), str(spec.get("type", ""))]
+                )
+        result[str(fn.get("name", ""))] = " ".join(
+            str(part) for part in parts if part
+        ).strip()
+    return result
 
 
 def compute_query_tool_cosine(
@@ -482,33 +684,43 @@ def compute_query_tool_cosine(
     *,
     embedder: Optional[EmbeddingBackend] = None,
 ) -> Optional[float]:
-    """Documented approximation of query-tool cosine (PARTIAL reconstruction).
+    """Exact V5.2 ``query_tool_cosine`` from the recovered source notebook.
 
-    Uses the local MiniLM embedding model with a JSON-serialized matched tool
-    and full message text; returns None when no call matches a tool or when the
-    local embedding model is unavailable.
+    Builds one (user-only query text, matched-tool document) pair per parsed
+    call whose tool name maps to a non-empty document, embeds each pair with
+    local ``sentence-transformers/all-MiniLM-L6-v2`` at the pinned revision
+    (256-token truncation, mean pooling, L2 normalization), takes the dot
+    product per call, and averages over calls. Verified on all 3,134 frozen
+    non-missing rows (max absolute difference 5.37e-07 from float precision).
     """
-    matched = _matched_tools(calls, tools)
-    if not matched:
+    call_list = [call for call in calls if isinstance(call, Mapping)]
+    if not call_list:
+        return None
+    messages = format_bfcl_messages(_decoded_question(question))
+    query = query_text(messages)
+    tool_map = _v52_extract_tool_map(tools)
+    pairs: List[Tuple[str, str]] = []
+    for call in call_list:
+        doc = tool_map.get(call.get("name"))
+        if not doc:
+            continue
+        pairs.append((query, doc))
+    if not pairs:
         return None
     embedder = embedder or MiniLMEmbedder()
-    query = question_text(question)
-    tool_texts = [json.dumps(dict(tool), ensure_ascii=False) for tool in matched]
+    all_texts = [text for pair in pairs for text in pair]
     try:
-        vectors = embedder.embed([query] + tool_texts)
+        vectors = np.asarray(embedder.embed(all_texts), dtype=float)
     except EmbeddingUnavailableError:
         return None
-    query_vector = vectors[0]
-    query_norm = float(np.linalg.norm(query_vector))
-    if query_norm <= 0:
+    if vectors.ndim != 2 or len(vectors) != len(all_texts):
         return None
-    cosines = []
-    for vector in vectors[1:]:
-        norm = float(np.linalg.norm(vector))
-        if norm <= 0:
-            continue
-        cosines.append(float(np.dot(query_vector, vector) / (query_norm * norm)))
-    return float(np.mean(cosines)) if cosines else None
+    scores: List[float] = []
+    for pair_index in range(len(pairs)):
+        q_vec = vectors[2 * pair_index]
+        d_vec = vectors[2 * pair_index + 1]
+        scores.append(float(np.dot(q_vec, d_vec)))
+    return float(np.mean(scores)) if scores else None
 
 
 def token_statistics_from_trace(
@@ -585,7 +797,7 @@ def extract_feature_vector(
         ),
         [],
     )
-    tools = tools if isinstance(tools, list) else []
+    tools = _normalized_tool_specs(tools)
     calls = calls if isinstance(calls, list) else []
     question = record.get("question_json", record.get("question"))
 
@@ -688,8 +900,8 @@ def extract_feature_vector(
                 )
     if features["query_tool_cosine"] is None:
         warnings.append(
-            "query_tool_cosine is missing when no call matches a tool schema or "
-            "the local embedding model is unavailable"
+            "query_tool_cosine is missing when no parsed call maps to a non-empty "
+            "matched tool document or the local MiniLM embedding model is unavailable"
         )
     ordered = {name: features.get(name) for name in FEATURE_NAMES}
     return FeatureExtractionResult(

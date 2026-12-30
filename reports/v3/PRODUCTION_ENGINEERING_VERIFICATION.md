@@ -1,119 +1,87 @@
 # V3 Production Engineering Verification
 
 **Date:** 2026-12-30  
-**Scope:** Registry, monitoring, drift detection, runtime security profiles, Docker assets, packaging, Streamlit UI, and local validation evidence.  
+**Scope:** Registry, monitoring/drift, security profiles, process-isolated execution, Docker assets, packaging, Streamlit UI, and local validation evidence.  
 **Status vocabulary:** `COMPLETE`, `PARTIAL`, `BLOCKED`, `DEFERRED`, `FAILED`, `NOT_APPLICABLE`.
 
-## 1. Model registry
+## 1. Model registry — `COMPLETE`
 
-- File: `artifacts/model_registry/registry.json` (`registry_version 1.0`).
-- One immutable entry: `slm-toolgate-v2-frozen-primary`, version `2.0.0`,
-  policy `group_crc_alpha_0.05`, `alpha=0.05`, `lambda=0.17501723653727247`.
-- Six registered artifacts with SHA-256 verification: frozen LightGBM C model,
-  frozen Platt calibrator, CRC threshold results, feature/model/CRC YAML configs.
-- Feature schema records all 18 feature names and approved missing features;
-  extraction status records 16 `COMPLETE` and 2 `PARTIAL`; adapter status is
-  `BLOCKED_QWEN_WEIGHTS_MISSING_LOCALLY`.
-- Measured `verify_registry()` result: `ok=True`, `entries_verified=1/1`,
-  `failures=[]`.
-- Tests cover append-only duplicate rejection, explicit idempotent identical
-  re-registration, changed-record rejection, and hash tamper detection.
-- **Status:** `COMPLETE` (local registry).
+- `artifacts/model_registry/registry.json`: one immutable entry
+  `slm-toolgate-v2-frozen-primary` (version `2.0.0`, `group_crc_alpha_0.05`,
+  `alpha=0.05`, `lambda=0.17501723653727247`) with six SHA-256-verified frozen
+  artifacts.
+- `extraction_status` now records all 18 features `COMPLETE`;
+  `model_adapter_status` remains `BLOCKED_QWEN_WEIGHTS_MISSING_LOCALLY`.
+- `scripts/build_v3_registry.py --verify-only`: `ok=true`,
+  `entries_verified=1/1`, `failures=[]`.
+- Details: `reports/v3/MODEL_REGISTRY_VERIFICATION.md`.
 
-## 2. Monitoring and alerting
+## 2. Monitoring and drift — local implementation `COMPLETE`
 
-- `MonitoringStore` appends JSONL prediction events for `COMPLETE` outcomes
-  only; blocked requests produce no event.
-- Default privacy posture does not store raw prompts, tool schemas, responses,
-  or reviewer notes; feature vectors are stored only when profile
-  `log_features=true` (`staging_controlled` only; `local_demo` and
-  `production_restricted` false).
-- `summarize_events` reports counts, decision rates, probability/latency
-  summaries, missing-feature imputation counts, and alerts for high abstain
-  rate, elevated imputation rate, and high mean latency.
-- Tests verify empty read does not create directories, malformed JSONL lines
-  are skipped, privacy fields are absent/null, and alerts trigger correctly.
-- **Status:** `COMPLETE` (local file store); remote aggregation/retention is
-  `DEFERRED`/out of local scope.
+- `src/slm_toolgate/monitoring/`: append-only privacy-preserving JSONL event
+  store; only `COMPLETE` predictions recorded; blocked requests produce no
+  event; raw prompts/schemas/responses/reviewer notes never stored by default;
+  summaries and alerts (abstain rate, imputation rate, latency) tested.
+- `src/slm_toolgate/drift/`: PSI (`warn>=0.10`, `fail>=0.25`), two-sample KS
+  (`p<0.05` and stat `>=0.10`), missing-rate delta (`>=0.05`), schema-signature
+  Jaccard/new-signature detection; heuristic, no labels required.
+- Details: `reports/v3/MONITORING_AND_DRIFT_VERIFICATION.md`.
+- Production sink/retention/alert routing and live-traffic calibration:
+  `DEFERRED`.
 
-## 3. Drift detection
+## 3. Security profiles and guards — `COMPLETE` (local)
 
-- Implemented in `src/slm_toolgate/drift/`:
-  - `compute_psi` with reference quantile bins and epsilon smoothing.
-  - `compute_ks_drift` using two-sample KS (SciPy, with pure-Python fallback).
-  - `evaluate_feature_drift` combining PSI (`warn>=0.10`, `fail>=0.25`), KS
-    (`p<0.05` and stat `>=0.10`), and missing-rate delta (`>=0.05`).
-  - `schema_signature` stable SHA-256 of offered tool/named-call shapes and
-    `schema_signature_drift` Jaccard/new-signature status.
-  - `DriftDetector` baseline fit/evaluate with explicit heuristic/no-label note.
-- Tests verify identical vs shifted distributions, missingness, schema
-  reorder invariance and change detection, baseline preconditions.
-- **Status:** `COMPLETE` (heuristic monitoring aids; thresholds require
-  operational calibration before production use).
+- `configs/runtime_profiles.yaml`: `local_demo` default (no key, execution
+  disabled), `staging_controlled` (API key required, execution capability flag
+  true but `execution.enabled=false` with empty allowlist),
+  `production_restricted` (API key required, execution disabled).
+- All profiles: `allow_network=false`, `allow_model_download=false`; API-key
+  constant-time comparison; sliding 60-second rate limit; payload size/depth/
+  string limits; no secrets tracked.
+- Details: `reports/v3/SECURITY_CONFIGURATION_AUDIT.md`.
 
-## 4. Runtime profiles, authentication, and limits
+## 4. Controlled execution — `COMPLETE` (disabled by default)
 
-Profiles in `configs/runtime_profiles.yaml` (default `local_demo`):
+- `src/slm_toolgate/execution/`: allowlist-only pure handlers (`echo_text`,
+  `add_numbers`, `risk_band`), `EXECUTE` gating by default, recursive
+  `max_string_length` enforcement from active policy, argument/schema/size
+  validation, redacted JSONL audit.
+- Handler execution uses a fresh killable subprocess
+  (`src/slm_toolgate/execution/worker.py`) with JSON stdin/stdout, minimal child
+  environment, temp cwd, timeout process kill, and bounded output
+  (`max_output_bytes`). Non-importable handlers (lambdas/local closures) are
+  rejected fail-closed. Audit records `isolation=process`.
+- Residual boundary: process isolation is not an OS/container namespace sandbox;
+  execution remains disabled in all shipped profiles and limited to pure local
+  handlers.
+- Details: `reports/v3/TOOL_EXECUTION_AND_SECURITY.md`.
 
-| Profile | API key | Tool execution profile flag | `execution.enabled` | `log_features` | network/model download |
-|---|---:|---:|---:|---:|---:|
-| `local_demo` | no | false | n/a (disabled) | false | false / false |
-| `staging_controlled` | yes | true | false (empty allowlist) | true | false / false |
-| `production_restricted` | yes | false | false | false | false / false |
+## 5. Docker packaging — `PARTIAL`
 
-Limits are enforced for question chars, tool/call counts, JSON bytes, nesting
-depth, string length, and per-minute request rate. `SecurityGuard` uses
-constant-time HMAC comparison for API keys and raises explicit `ApiKeyError`,
-`RateLimitError`, and `InputLimitError`. Tests pass for all profiles and
-guards.
+- `Dockerfile` (`python:3.13-slim`, non-root `toolgate`, healthcheck),
+  `docker-compose.yml` (`read_only`, `cap_drop: [ALL]`,
+  `no-new-privileges:true`, loopback port, read-only mounts),
+  `.dockerignore`, and `scripts/healthcheck.py` statically validated.
+- Local Docker CLI present but daemon unreachable; image build and container
+  runtime unverified (`SYNTAX_VALIDATED_BUILD_UNVERIFIED`). No build success
+  claimed.
+- Details: `reports/v3/PACKAGING_AND_DEPLOYMENT_VERIFICATION.md`.
 
-## 5. Controlled execution and audit
+## 6. Packaging, UI, and QA evidence
 
-Execution is disabled by default; only allowlisted pure handlers exist; gate
-decision must be `EXECUTE`; schema/type/limit validation applies recursively to
-all strings via active `ExecutionPolicy.max_string_length` (fixed this sprint);
-audit JSONL redacts sensitive keys and truncates long strings; thread timeout
-limitation is documented in `reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md`.
-**Status:** `COMPLETE` (disabled-by-default implementation) / `PARTIAL` (process
-isolation not provided).
+- `pyproject.toml` version `3.0.0` including all V3 packages; wheel build and
+  clean-install verification recorded in `reports/FINAL_COMPLETION_AUDIT.md`.
+- Seven ToolGuard destinations preserved; V3 research completion, adjudication
+  review, and operations tabs updated for all-`COMPLETE` features and deferred
+  Llama scope; AppTest and Streamlit smoke checks recorded in
+  `reports/v3/TOOLGUARD_UI_VERIFICATION.md`.
+- Full pytest, repo checks, manifest verification, frozen integrity, 608-row
+  replay, notebooks, and validation evidence: `reports/FINAL_COMPLETION_AUDIT.md`.
 
-## 6. Docker packaging
+## 7. Overall engineering status
 
-Static validation observed:
-
-- `Dockerfile`: `python:3.13-slim` base, non-root `toolgate` user, healthcheck,
-  streamlit CMD, excluded data/models/results not copied; installs dependencies
-  and creates mount directories.
-- `docker-compose.yml`: YAML valid; `read_only: true`, `cap_drop: [ALL]`,
-  `no-new-privileges:true`, port bound to `127.0.0.1:8501:8501`, frozen
-  data/models/results and registry/manifest mounted `:ro`, monitored volume and
-  `/tmp` tmpfs, `local_demo` profile, healthcheck.
-- `.dockerignore` excludes `.env`, secrets, data/models/results/reports/tests/
-  notebooks/docs/adjudication.
-- Local Docker daemon probe: unavailable (`failed to connect to docker API`).
-- **Status:** `PARTIAL` — syntax/structure validated via
-  `scripts/validate_project.py`; image build and container runtime unverified,
-  no build success claimed.
-
-## 7. Packaging, notebooks, Streamlit, and QA evidence
-
-- Package version `3.0.0`; `pyproject.toml` includes V3 packages; wheel
-  build/clean-install and notebook checks are recorded in
-  `reports/FINAL_V3_EXECUTION_REPORT.md`.
-- Streamlit keeps seven destinations: Overview, Risk Assessment, Model
-  Performance, Dataset Explorer, Methodology, Research Experiments, System
-  Diagnostics. V3 tabs: **V3 - Research completion** and **V3 - Adjudication
-  review** in Research Experiments; **V3 operations** in System Diagnostics.
-- UI architecture boundary check passes: UI modules do not import `gate`,
-  `joblib`, or `lightgbm`; only `services/inference_service.py` loads
-  `RiskGate.from_artifacts()`.
-- Final validation counts (pytest, repository checks, manifest, frozen
-  integrity, 608-row replay, wheel, notebooks, Streamlit smoke) are recorded
-  with measured outputs in `reports/FINAL_V3_EXECUTION_REPORT.md`.
-
-## 8. Overall engineering status
-
-Local operational reference implementation is `COMPLETE`/`PARTIAL` as itemized
-above; it is **not production-ready** because Docker runtime, live SLM
-execution, human adjudication, licensing, and production operations remain
-open. See `reports/V3_PRODUCTION_READINESS_MATRIX.md`.
+Local operational reference implementation is `COMPLETE` where locally
+verifiable and explicitly `PARTIAL`/`BLOCKED`/`DEFERRED` elsewhere. It is **not
+production-ready**: live Qwen weights/runtime, real human adjudication labels,
+Docker build/run, licensing clearance, load testing, and production operations
+remain open. See `reports/V3_PRODUCTION_READINESS_MATRIX.md`.

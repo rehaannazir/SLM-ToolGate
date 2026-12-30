@@ -29,7 +29,7 @@ def main() -> int:
             f"predictions_generated={result['n_predictions_generated']}"
         )
         print("Outputs:", result["outputs"])
-    return 0 if result["status"] in {"BLOCKED", "READY_NOT_EXECUTED"} else 1
+    return 0 if result["status"] in {"DEFERRED", "BLOCKED", "READY_NOT_EXECUTED"} else 1
 
 
 if __name__ == "__main__":

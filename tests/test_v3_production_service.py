@@ -149,14 +149,62 @@ def test_production_service_live_request_without_trace_is_blocked(tmp_path: Path
 
 
 @pytest.mark.skipif(not FROZEN_PRESENT, reason="frozen model artifacts not present locally")
-def test_production_service_live_trace_fails_closed_on_partial_features(tmp_path: Path) -> None:
-    from slm_toolgate.features import GenerationTrace, StaticEmbedder
+def test_production_service_live_verified_trace_completes_and_records(tmp_path: Path) -> None:
+    from slm_toolgate.features import StaticEmbedder
     from slm_toolgate.monitoring import MonitoringStore
     from slm_toolgate.services.production_inference import (
         InferenceRequest,
         ProductionInferenceService,
     )
 
+    store = MonitoringStore(tmp_path / "events.jsonl")
+    service = ProductionInferenceService(embedder=StaticEmbedder(), monitoring_store=store)
+    outcome = service.analyze(
+        InferenceRequest(
+            request_id="live-complete",
+            question="What is the weather in Paris in Celsius?",
+            tools=_sample_tools(),
+            calls=_sample_calls(),
+            trace=_sample_trace(),
+            client_id="test-client",
+            metadata={"source": "unit-test"},
+        )
+    )
+    assert outcome.status == "COMPLETE"
+    assert outcome.decision in {"EXECUTE", "ABSTAIN"}
+    assert outcome.raw_probability is not None
+    assert outcome.calibrated_probability is not None
+    assert outcome.feature_source == "live_extraction"
+    assert outcome.error is None
+    assert outcome.features["name_mean_log_prob"] == pytest.approx(-0.1)
+    assert outcome.features["args_mean_log_prob"] == pytest.approx(-0.2)
+    assert outcome.features["arg_grounding_frac"] == 1.0
+    assert outcome.features["name_in_schema_frac"] == 1.0
+    assert all(
+        status == "COMPLETE" for status in outcome.extraction_status.values()
+    )
+    assert outcome.monitoring_recorded is True
+    events = store.load()
+    assert len(events) == 1
+    assert events[0]["request_id"] == "live-complete"
+    assert events[0]["decision"] == outcome.decision
+
+
+@pytest.mark.skipif(not FROZEN_PRESENT, reason="frozen model artifacts not present locally")
+def test_production_service_fails_closed_on_non_complete_status(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import slm_toolgate.features.extractor as extractor_module
+    from slm_toolgate.features import StaticEmbedder
+    from slm_toolgate.monitoring import MonitoringStore
+    from slm_toolgate.services.production_inference import (
+        InferenceRequest,
+        ProductionInferenceService,
+    )
+
+    statuses = dict(extractor_module.FEATURE_EXTRACTION_STATUS)
+    statuses["query_tool_cosine"] = "PARTIAL"
+    monkeypatch.setattr(extractor_module, "FEATURE_EXTRACTION_STATUS", statuses)
     store = MonitoringStore(tmp_path / "events.jsonl")
     service = ProductionInferenceService(embedder=StaticEmbedder(), monitoring_store=store)
     outcome = service.analyze(
@@ -170,8 +218,8 @@ def test_production_service_live_trace_fails_closed_on_partial_features(tmp_path
             metadata={"source": "unit-test"},
         )
     )
-    # Features are computed for diagnostics, but the frozen RiskGate must not
-    # consume approximate/unverified feature values silently.
+    # Any non-COMPLETE feature stops the live pipeline before RiskGate scoring:
+    # no probability, no normal monitoring event, and no tool execution.
     assert outcome.status == "BLOCKED"
     assert outcome.decision is None
     assert outcome.raw_probability is None
@@ -180,20 +228,28 @@ def test_production_service_live_trace_fails_closed_on_partial_features(tmp_path
     assert outcome.error and outcome.error.startswith(
         "partial_or_unverified_features_blocked"
     )
-    assert "arg_grounding_frac" in outcome.rejected_features
-    assert "query_tool_cosine" in outcome.rejected_features
-    assert outcome.features["name_mean_log_prob"] == pytest.approx(-0.1)
-    assert outcome.features["args_mean_log_prob"] == pytest.approx(-0.2)
-    assert outcome.features["arg_grounding_frac"] == 1.0
-    assert outcome.features["name_in_schema_frac"] == 1.0
-    assert outcome.extraction_status["arg_grounding_frac"] == "PARTIAL"
+    assert outcome.rejected_features == ["query_tool_cosine"]
     assert outcome.extraction_status["query_tool_cosine"] == "PARTIAL"
-    assert outcome.extraction_status["prompt_token_len"] == "COMPLETE"
     assert outcome.monitoring_recorded is False
     assert store.load() == []
+    execution = service.execute(outcome, _sample_calls())
+    assert execution.status == "REJECTED"
+    assert execution.call_results == []
 
-    # Trace whose token kinds are all missing is still blocked; partial
-    # feature status is the first fail-closed reason.
+
+@pytest.mark.skipif(not FROZEN_PRESENT, reason="frozen model artifacts not present locally")
+def test_production_service_live_trace_missing_token_kinds_is_blocked(
+    tmp_path: Path,
+) -> None:
+    from slm_toolgate.features import GenerationTrace, StaticEmbedder
+    from slm_toolgate.monitoring import MonitoringStore
+    from slm_toolgate.services.production_inference import (
+        InferenceRequest,
+        ProductionInferenceService,
+    )
+
+    store = MonitoringStore(tmp_path / "events.jsonl")
+    service = ProductionInferenceService(embedder=StaticEmbedder(), monitoring_store=store)
     blocked = service.analyze(
         InferenceRequest(
             request_id="live-no-kind",
@@ -218,7 +274,12 @@ def test_production_service_live_trace_fails_closed_on_partial_features(tmp_path
     )
     assert blocked.status == "BLOCKED"
     assert blocked.decision is None
-    assert "partial_or_unverified_features_blocked" in (blocked.error or "")
+    assert blocked.calibrated_probability is None
+    assert "missing_required_features" in (blocked.error or "")
+    assert "name_mean_log_prob" in blocked.rejected_features
+    assert "args_mean_log_prob" in blocked.rejected_features
+    assert blocked.monitoring_recorded is False
+    assert store.load() == []
 
 
 def test_analyze_generation_result_wrapper_and_call_parser() -> None:
@@ -295,13 +356,20 @@ def test_production_service_requires_api_key_in_protected_profile(tmp_path: Path
     with pytest.raises(ApiKeyError):
         service.analyze(request, api_key="wrong")
     outcome = service.analyze(request, api_key="test-key")
-    # Authentication succeeds, then extraction fails closed on PARTIAL
-    # features instead of silently consulting the frozen RiskGate.
-    assert outcome.status == "BLOCKED"
+    # Authentication succeeds, all 18 recovered features are COMPLETE, and the
+    # authorized live request is scored by the frozen RiskGate.
+    assert outcome.status == "COMPLETE"
     assert outcome.profile == "staging_controlled"
-    assert "partial_or_unverified_features_blocked" in (outcome.error or "")
-    assert outcome.decision is None
-    assert service.monitoring_store.load() == []
+    assert outcome.error is None
+    assert outcome.decision in {"EXECUTE", "ABSTAIN"}
+    assert outcome.calibrated_probability is not None
+    assert outcome.monitoring_recorded is True
+    assert all(
+        status == "COMPLETE" for status in outcome.extraction_status.values()
+    )
+    events = service.monitoring_store.load()
+    assert len(events) == 1
+    assert events[0]["request_id"] == "auth-1"
 
 
 @pytest.mark.skipif(not FROZEN_PRESENT, reason="frozen model artifacts not present locally")

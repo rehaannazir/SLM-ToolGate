@@ -115,7 +115,7 @@ python scripts\run_notebooks.py
 # Stage 3 repeated-split audit (writes only to isolated V3 paths)
 python src\run_repeated_split_analysis.py
 
-# Stage 4/5 feasibility status (honest BLOCKED when weights/GPU absent)
+# Stage 4/5 feasibility status (Stage 4 BLOCKED without Qwen weights/GPU; Stage 5 DEFERRED)
 python src\run_qwen_schema_drift.py
 python src\run_llama_cross_model.py
 
@@ -136,8 +136,8 @@ python scripts\validate_project.py
 ```
 
 V3 validation evidence, exact pass/fail/skip counts, and blockers are recorded
-in `reports/FINAL_V3_EXECUTION_REPORT.md` and
-`reports/V3_PRODUCTION_READINESS_MATRIX.md`. Docker assets are syntax-validated;
-the image build is unverified on this host because the Docker daemon is
-unavailable. The Phase 5A non-deterministic summary exclusion note above still
-applies.
+in `reports/FINAL_COMPLETION_AUDIT.md`, `reports/FINAL_V3_EXECUTION_REPORT.md`,
+and `reports/V3_PRODUCTION_READINESS_MATRIX.md`. Docker assets are
+syntax-validated; the image build is unverified on this host because the Docker
+daemon is unavailable. The Phase 5A non-deterministic summary exclusion note
+above still applies.

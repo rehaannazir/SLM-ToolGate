@@ -19,8 +19,8 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | Review V1/V2 history, tags, and release notes | [VERSION_HISTORY.md](../VERSION_HISTORY.md) · [CHANGELOG.md](../CHANGELOG.md) · [V1 overview](version-1/V1_OVERVIEW.md) · [V2 overview](version-2/V2_OVERVIEW.md) |
 | Read the prepared GitHub release descriptions | [V1 release notes](releases/V1_RELEASE_NOTES.md) · [V2 release notes](releases/V2_RELEASE_NOTES.md) |
 | Review V3 research completion and production readiness | [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) · [V3 readiness matrix](../reports/V3_PRODUCTION_READINESS_MATRIX.md) · [Final V3 execution report](../reports/FINAL_V3_EXECUTION_REPORT.md) |
-| Review V3 research evidence | [Repeated-split analysis](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) · [Stage 4 Qwen schema drift](../reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md) · [Stage 5 Llama cross-model](../reports/v3/STAGE5_LLAMA_CROSS_MODEL.md) · [Adjudication status](../reports/v3/ADJUDICATION_STATUS.md) |
-| Review the V3 final audit and verification reports | [Final gap audit](../reports/V3_FINAL_GAP_AUDIT.md) · [Feature extraction verification](../reports/v3/FEATURE_EXTRACTION_VERIFICATION.md) · [End-to-end integration](../reports/v3/END_TO_END_INTEGRATION.md) · [SLM runtime](../reports/v3/SLM_RUNTIME_VERIFICATION.md) · [Tool execution and security](../reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md) · [Research completion audit](../reports/v3/RESEARCH_COMPLETION_AUDIT.md) · [Production engineering](../reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md) |
+| Review V3 research evidence | [Repeated-split analysis](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) · [Stage 4 Qwen schema drift](../reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md) · [Stage 5 Llama (deferred)](../reports/v3/STAGE5_LLAMA_CROSS_MODEL.md) · [Adjudication status](../reports/v3/ADJUDICATION_STATUS.md) · [Final completion audit](../reports/FINAL_COMPLETION_AUDIT.md) |
+| Review the V3 final audit and verification reports | [Final completion audit](../reports/FINAL_COMPLETION_AUDIT.md) · [Final gap audit](../reports/V3_FINAL_GAP_AUDIT.md) · [Complete feature verification](../reports/v3/COMPLETE_FEATURE_VERIFICATION.md) · [Qwen runtime](../reports/v3/QWEN_RUNTIME_VERIFICATION.md) · [End-to-end pipeline](../reports/v3/END_TO_END_PIPELINE_VERIFICATION.md) · [Tool execution and security](../reports/v3/TOOL_EXECUTION_AND_SECURITY.md) · [Qwen schema-drift results](../reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md) · [Human adjudication](../reports/v3/HUMAN_ADJUDICATION_COMPLETION.md) · [Data and model provenance](../reports/v3/DATA_AND_MODEL_PROVENANCE.md) · [Monitoring and drift](../reports/v3/MONITORING_AND_DRIFT_VERIFICATION.md) · [Model registry](../reports/v3/MODEL_REGISTRY_VERIFICATION.md) · [Security configuration](../reports/v3/SECURITY_CONFIGURATION_AUDIT.md) · [ToolGuard UI](../reports/v3/TOOLGUARD_UI_VERIFICATION.md) · [Packaging and deployment](../reports/v3/PACKAGING_AND_DEPLOYMENT_VERIFICATION.md) |
 
 ## Project-level documents
 
@@ -46,12 +46,25 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 - [reports/ADVANCEMENT_BASELINE_AUDIT.md](../reports/ADVANCEMENT_BASELINE_AUDIT.md) — V3 Stage Zero baseline, blockers, and six-status vocabulary.
 - [reports/REPEATED_SPLIT_ANALYSIS_REPORT.md](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) — V3 Stage 3 1,000-split audit.
 - [reports/V3_PRODUCTION_READINESS_MATRIX.md](../reports/V3_PRODUCTION_READINESS_MATRIX.md) — V3 production-readiness classification and blockers.
+- [reports/FINAL_COMPLETION_AUDIT.md](../reports/FINAL_COMPLETION_AUDIT.md) — final measured completion audit, QA evidence, and classifications.
 - [reports/FINAL_V3_EXECUTION_REPORT.md](../reports/FINAL_V3_EXECUTION_REPORT.md) — V3 integrated execution and validation report.
 - [reports/V3_FINAL_GAP_AUDIT.md](../reports/V3_FINAL_GAP_AUDIT.md) — final V3 gap audit, fixes, blockers, and distinct classifications.
-- [reports/v3/FEATURE_EXTRACTION_VERIFICATION.md](../reports/v3/FEATURE_EXTRACTION_VERIFICATION.md) — formula/source/status verification for all 18 features.
-- [reports/v3/END_TO_END_INTEGRATION.md](../reports/v3/END_TO_END_INTEGRATION.md) — local integration chain and fail-closed live path.
-- [reports/v3/SLM_RUNTIME_VERIFICATION.md](../reports/v3/SLM_RUNTIME_VERIFICATION.md) — local adapter, resource evidence, and Stage 4/5 blockers.
-- [reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md](../reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md) — security controls, execution validation, and residual risks.
+- [reports/v3/COMPLETE_FEATURE_VERIFICATION.md](../reports/v3/COMPLETE_FEATURE_VERIFICATION.md) — all 18 features `COMPLETE` with exact V5.2 notebook provenance.
+- [reports/v3/QWEN_RUNTIME_VERIFICATION.md](../reports/v3/QWEN_RUNTIME_VERIFICATION.md) — single-model Qwen adapter, resource evidence, and Stage 4 blocker.
+- [reports/v3/END_TO_END_PIPELINE_VERIFICATION.md](../reports/v3/END_TO_END_PIPELINE_VERIFICATION.md) — local integration chain and fail-closed live path.
+- [reports/v3/TOOL_EXECUTION_AND_SECURITY.md](../reports/v3/TOOL_EXECUTION_AND_SECURITY.md) — process-isolated allowlisted execution and security controls.
+- [reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md](../reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md) — Stage 4 `BLOCKED`, 0 predictions.
+- [reports/v3/HUMAN_ADJUDICATION_COMPLETION.md](../reports/v3/HUMAN_ADJUDICATION_COMPLETION.md) — infrastructure `COMPLETE`; labels `BLOCKED`.
+- [reports/v3/DATA_AND_MODEL_PROVENANCE.md](../reports/v3/DATA_AND_MODEL_PROVENANCE.md) — frozen hashes, notebook provenance, licensing boundary.
+- [reports/v3/MONITORING_AND_DRIFT_VERIFICATION.md](../reports/v3/MONITORING_AND_DRIFT_VERIFICATION.md) — privacy-preserving monitoring and drift detection.
+- [reports/v3/MODEL_REGISTRY_VERIFICATION.md](../reports/v3/MODEL_REGISTRY_VERIFICATION.md) — immutable registry verification.
+- [reports/v3/SECURITY_CONFIGURATION_AUDIT.md](../reports/v3/SECURITY_CONFIGURATION_AUDIT.md) — security profiles, guards, hygiene, container flags.
+- [reports/v3/TOOLGUARD_UI_VERIFICATION.md](../reports/v3/TOOLGUARD_UI_VERIFICATION.md) — UI tabs, label-safe flow, smoke evidence.
+- [reports/v3/PACKAGING_AND_DEPLOYMENT_VERIFICATION.md](../reports/v3/PACKAGING_AND_DEPLOYMENT_VERIFICATION.md) — wheel/clean-install, Docker static validation, daemon blocker.
+- [reports/v3/FEATURE_EXTRACTION_VERIFICATION.md](../reports/v3/FEATURE_EXTRACTION_VERIFICATION.md) — compatibility summary pointing to complete feature verification.
+- [reports/v3/END_TO_END_INTEGRATION.md](../reports/v3/END_TO_END_INTEGRATION.md) — compatibility summary pointing to pipeline verification.
+- [reports/v3/SLM_RUNTIME_VERIFICATION.md](../reports/v3/SLM_RUNTIME_VERIFICATION.md) — compatibility summary pointing to Qwen runtime verification.
+- [reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md](../reports/v3/TOOL_EXECUTION_SECURITY_VERIFICATION.md) — compatibility summary pointing to execution/security report.
 - [reports/v3/RESEARCH_COMPLETION_AUDIT.md](../reports/v3/RESEARCH_COMPLETION_AUDIT.md) — Stage 3–7 research, adjudication, and licensing audit.
 - [reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md](../reports/v3/PRODUCTION_ENGINEERING_VERIFICATION.md) — registry, monitoring, drift, profiles, Docker, packaging, and QA.
 - [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) – six-status summary of outstanding research tasks and feature-extraction verification statuses.
@@ -79,7 +92,7 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 | Model Performance | Frozen model/calibration/CRC evidence, locked-test policies, category diagnostics, and figures |
 | Dataset Explorer | Frozen cohort/split summary, category and feature exploration, approved missingness, EDA figures |
 | Methodology | Seven-stage evidence pipeline, exact 18-feature schema, calibration/CRC rule, evidence scopes, limitations |
-| Research Experiments | Weeks 7–8 replay card, Phase 5A/5B/5C exploratory diagnostics, V3 research completion status (Stage 3 complete; Stage 4/5 blocked with blockers; adjudication infrastructure status; feature extraction statuses), and V3 adjudication review tab (explicit local reviewer labels only) |
+| Research Experiments | Weeks 7–8 replay card, Phase 5A/5B/5C exploratory diagnostics, V3 research completion status (Stage 3 complete; Stage 4 Qwen blocked; Stage 5 Llama deferred by single-model scope; adjudication infrastructure status; all 18 feature statuses `COMPLETE`), and V3 adjudication review tab (explicit local reviewer labels only) |
 | System Diagnostics | Actual artifact/dependency/config/schema/hash/manifest/runtime checks, on-demand 608-row verification, and V3 operations (runtime profile, registry, monitoring, controlled-execution posture) |
 
 ## Frozen policy in one line

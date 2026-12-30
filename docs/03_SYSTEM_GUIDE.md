@@ -171,7 +171,7 @@ Three layers:
 | Locked-test evaluation | `results/phase4/` | Single-split descriptive evaluation |
 | Weeks 7–8 replay/comparison | `results/gate/`, `results/comparison/` | Exact replay (0 mismatches) and consolidated tables |
 | Phase 5 exploratory | `results/phase5/` | Synthetic feature-level drift, window diagnostics, blocked Llama check |
-| V3 isolated research | `results/v3/` | Stage 3 repeated-split audit (`COMPLETE`, 1,000 splits), Stage 4/5 feasibility status (`BLOCKED`, 0 predictions) |
+| V3 isolated research | `results/v3/` | Stage 3 repeated-split audit (`COMPLETE`, 1,000 splits), Stage 4 Qwen feasibility status (`BLOCKED`, 0 predictions), Stage 5 Llama (`DEFERRED`, 0 predictions) |
 | V3 operational artifacts | `artifacts/model_registry/`, `adjudication/`, `reports/v3/` | Immutable frozen release registry, adjudication templates/status, V3 reports |
 
 ## 9. Limitations engineered into the product
@@ -179,15 +179,18 @@ Three layers:
 - No free-text prompt box that pretends to call Qwen; only recorded locked-test records can be evaluated.
 - No execute-tool button; decisions are labels/decisions from frozen policy.
 - Phase 5A is explicitly labeled synthetic feature-level diagnostic.
-- Phase 5C is explicitly `BLOCKED` with zero predictions.
+- Phase 5C is explicitly `BLOCKED` with zero predictions; V3 Stage 5 Llama is
+  `DEFERRED — Single-model research scope selected for this release.` with zero
+  predictions.
 - V3 completes the Phase 3 repeated-split audit in an isolated path
   (`results/v3/stage3_repeated_splits/`, 1,000 splits) without modifying frozen
   Phase 3 artifacts.
 - V3 adds local operational infrastructure (`features/`, `adapters/`,
   `adjudication/`, `execution/`, `registry/`, `monitoring/`, `drift/`,
-  `security/`, `services/production_inference.py`). Live Qwen/Llama inference
-  and real human adjudication remain blocked by missing local weights/GPU and
-  reviewer input; they are not fabricated.
+  `security/`, `services/production_inference.py`). All 18 feature definitions
+  are `COMPLETE`. Live Qwen inference remains blocked by missing local weights
+  and CPU-only host; real human adjudication remains blocked by reviewer input;
+  neither is fabricated.
 - Benchmark licensing/provenance remains unresolved; `data/`, `models/`, and
   `results/` stay excluded from source distribution.
 
@@ -195,10 +198,10 @@ Three layers:
 
 | Module | Responsibility | Default posture |
 |---|---|---|
-| `features/extractor.py` | Exact 18-feature extraction with per-feature statuses | 16 `COMPLETE`; 2 documented `PARTIAL` reconstructions |
+| `features/extractor.py` | Exact 18-feature extraction with per-feature statuses | All 18 `COMPLETE` (exact V5.2 notebook provenance for `arg_grounding_frac` and `query_tool_cosine`); fail-closed gate preserved |
 | `adapters/local_hf.py` | Local-only Transformers generation with token statistics | No weight download; raises if weights absent |
 | `adjudication/` | Templates, label validation, Cohen kappa, Krippendorff alpha | Infrastructure ready; no labels invented |
-| `execution/executor.py` | Allowlist-only pure tool execution gated by `EXECUTE` | Disabled in all shipped profiles; redacted JSONL audit |
+| `execution/executor.py` + `worker.py` | Allowlist-only pure tool execution gated by `EXECUTE`, process-isolated worker, bounded output | Disabled in all shipped profiles; redacted JSONL audit with `isolation=process` |
 | `registry/model_registry.py` | Hash-verified frozen release registry | Append-only; 1 verified frozen entry |
 | `monitoring/monitoring.py` | Privacy-preserving prediction event store/summaries | No raw prompts/schemas/responses stored |
 | `drift/detector.py` | PSI, KS, missing-rate delta, schema-signature drift | Heuristic monitoring aids, no labels required |

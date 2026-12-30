@@ -7,7 +7,7 @@ validated commits:
 |---|---|---|---|---|
 | **V1.0.0** | `v1.0.0` | `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585` (`bc5c9c1`) | Research foundation: frozen Phase 1–5 research plus the first ToolGuard application, service layer, documentation, notebooks, tests, manifest, and validation reports | [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) |
 | **V2.0.0** | `v2.0.0` | `bf304f3459b956eddd368ab7584287604f7a1e0a` (`bf304f3`) | Engineering and ToolGuard refinement: modular architecture, redesigned dark UI, label-safe interaction flow, real diagnostics, browser QA, screenshots, and expanded tests over the same frozen research | [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) |
-| **V3.0.0** | local commits (no new remote tag) | `86b4e96` plus final audit commit on `main` | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact/partial feature extraction, local-only adapter, adjudication infrastructure/UI, controlled allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests; final audit added fail-closed partial-feature gating, recursive execution string-limit enforcement, adapter weight-file availability check, full-row feature verification, and six verification reports | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/V3_FINAL_GAP_AUDIT.md`](reports/V3_FINAL_GAP_AUDIT.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V3.0.0** | local commits (no new remote tag) | `86b4e96` plus final audit and single-model Qwen finalization commits on `main` | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact 18-feature extraction (all 18 `COMPLETE` after recovering original V5.2 notebook formulas), single-model Qwen local-only adapter, adjudication infrastructure/UI, process-isolated allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests; final sprint added `DEFERRED` Llama scope, process-isolated handler execution with bounded output, fail-closed all-`COMPLETE` gate preservation, full-row feature verification, and all final verification reports | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release-by-release changes, and the
 prepared GitHub release descriptions in
@@ -61,19 +61,28 @@ the final tree, and the repository itself is not deleted.
 - **V3.0.0** keeps all frozen research, model, calibrator, threshold, split,
   label, and historical report artifacts unchanged while adding an isolated
   operational layer. Stage 3 repeated-split analysis is complete under
-  `results/v3/stage3_repeated_splits/`; live Stage 4/5 inference and real human
-  adjudication labels remain honestly `BLOCKED`; controlled execution is
-  disabled by default; Docker image build is unverified because the local
-  Docker daemon is unavailable. V3 is local-commit-only; no GitHub operations
-  were performed and existing `v1.0.0`/`v2.0.0` tags were not moved.
-- **V3 final audit** made the live extraction path fail closed on the two
-  `PARTIAL` features (`partial_or_unverified_features_blocked`), fixed recursive
-  `ExecutionPolicy.max_string_length` enforcement, required real local weight
-  files for adapter availability, measured all 18 feature statuses over the
-  frozen raw master, and added the gap audit plus six verification reports
-  under `reports/v3/`. Stage 4/5 live model runs remain `BLOCKED` with 0
-  predictions; Docker build remains unverified; human adjudication remains
-  `BLOCKED`.
+  `results/v3/stage3_repeated_splits/`; Stage 4 live Qwen schema-drift inference
+  remains `BLOCKED` (no local Qwen weight files, CPU-only host, 0 predictions);
+  Stage 5 Llama cross-model is `DEFERRED — Single-model research scope selected
+  for this release.` (0 predictions, no Llama code); real human adjudication
+  labels remain `BLOCKED`; controlled execution is disabled by default; Docker
+  image build is unverified because the local Docker daemon is unavailable. V3
+  is local-commit-only; no GitHub operations were performed and existing
+  `v1.0.0`/`v2.0.0` tags were not moved.
+- **V3 final audit** fixed recursive `ExecutionPolicy.max_string_length`
+  enforcement, required real local weight files for adapter availability,
+  measured feature statuses over the frozen raw master, and added the gap audit
+  plus verification reports.
+- **V3 single-model Qwen finalization** recovered the original V5.2
+  feature-generation notebook and implemented exact formulas for
+  `arg_grounding_frac` and `query_tool_cosine`, bringing all 18 feature
+  statuses to `COMPLETE`; preserved the fail-closed all-`COMPLETE` gate; moved
+  allowlisted handler execution to fresh killable worker subprocesses with
+  bounded output and audit `isolation: process`; changed Stage 5 Llama to
+  `DEFERRED`; and added `reports/FINAL_COMPLETION_AUDIT.md` plus the twelve
+  mandated `reports/v3/*` verification reports. Live Qwen inference remains
+  `BLOCKED` with 0 predictions; Docker build remains unverified; human
+  adjudication remains `BLOCKED`.
 
 ## Frozen invariants across both releases
 

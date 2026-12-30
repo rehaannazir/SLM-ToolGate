@@ -267,7 +267,10 @@ def render() -> None:
                 [
                     badge(str(stage3["status"]), "pass" if stage3["status"] == "COMPLETE" else "warn"),
                     badge(str(stage4["status"]), "warn" if stage4["status"] == "BLOCKED" else "pass"),
-                    badge(str(stage5["status"]), "warn" if stage5["status"] == "BLOCKED" else "pass"),
+                    badge(
+                        str(stage5["status"]),
+                        "warn" if stage5["status"] in {"BLOCKED", "DEFERRED"} else "pass",
+                    ),
                 ]
             ),
             unsafe_allow_html=True,
@@ -297,9 +300,9 @@ def render() -> None:
                     "execute",
                 ),
                 (
-                    "Stage 4 + 5 predictions",
+                    "Live SLM predictions",
                     f"{int(stage4.get('n_predictions_generated', 0)) + int(stage5.get('n_predictions_generated', 0))}",
-                    "No fabricated live predictions; see blockers",
+                    "Stage 4 blocked (weights/GPU absent); Stage 5 deferred (single-model scope); none fabricated",
                     "warn",
                 ),
             ]
@@ -325,8 +328,8 @@ def render() -> None:
         dataframe(pd.DataFrame(status_rows), height=280)
         st.caption(
             "Details: reports/REPEATED_SPLIT_ANALYSIS_REPORT.md, "
-            "reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md, reports/v3/STAGE5_LLAMA_CROSS_MODEL.md, "
-            "and adjudication/."
+            "reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md, reports/v3/STAGE5_LLAMA_CROSS_MODEL.md, "
+            "reports/v3/COMPLETE_FEATURE_VERIFICATION.md, and adjudication/."
         )
 
     # ------------------------------------------------------------------

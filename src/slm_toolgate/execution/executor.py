@@ -2,13 +2,24 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
+import tempfile
 import time
 import uuid
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional
 
 from .audit import JsonlAuditLog, redact_arguments, stable_hash
+
+_SRC_ROOT = Path(__file__).resolve().parents[2]
+_WORKER_BOOTSTRAP = (
+    "import sys; "
+    "from slm_toolgate.execution.worker import main; "
+    "sys.exit(main())"
+)
 
 
 class ToolExecutionError(RuntimeError):
@@ -34,6 +45,7 @@ class ExecutionPolicy:
     timeout_seconds: float = 2.0
     max_argument_bytes: int = 16_384
     max_string_length: int = 4_096
+    max_output_bytes: int = 65_536
     allow_requires_approval: bool = False
 
 
@@ -227,14 +239,33 @@ class SafeToolRegistry:
         ]
 
 
+def _builtin_echo_text(args: Dict[str, Any]) -> Dict[str, Any]:
+    return {"text": str(args["text"])}
+
+
+def _builtin_add_numbers(args: Dict[str, Any]) -> Dict[str, Any]:
+    return {"sum": float(args["a"]) + float(args["b"])}
+
+
+def _builtin_risk_band(args: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "band": "high" if float(args["probability"]) >= 0.5 else "low",
+        "probability": float(args["probability"]),
+    }
+
+
 def builtin_safe_tools() -> SafeToolRegistry:
-    """Register only pure, side-effect-free demonstration tools."""
+    """Register only pure, side-effect-free demonstration tools.
+
+    Handlers are top-level module functions so they can be executed in a
+    separate, killable worker process on Windows and POSIX hosts.
+    """
     registry = SafeToolRegistry()
     registry.register(
         ToolSpec(
             name="echo_text",
             description="Return the provided text unchanged.",
-            handler=lambda args: {"text": str(args["text"])},
+            handler=_builtin_echo_text,
             parameters={
                 "type": "object",
                 "properties": {"text": {"type": "string"}},
@@ -247,7 +278,7 @@ def builtin_safe_tools() -> SafeToolRegistry:
         ToolSpec(
             name="add_numbers",
             description="Add two finite numbers.",
-            handler=lambda args: {"sum": float(args["a"]) + float(args["b"])},
+            handler=_builtin_add_numbers,
             parameters={
                 "type": "object",
                 "properties": {
@@ -263,12 +294,7 @@ def builtin_safe_tools() -> SafeToolRegistry:
         ToolSpec(
             name="risk_band",
             description="Map a probability to a descriptive risk band (no decision).",
-            handler=lambda args: {
-                "band": "high"
-                if float(args["probability"]) >= 0.5
-                else "low",
-                "probability": float(args["probability"]),
-            },
+            handler=_builtin_risk_band,
             parameters={
                 "type": "object",
                 "properties": {
@@ -284,6 +310,133 @@ def builtin_safe_tools() -> SafeToolRegistry:
         )
     )
     return registry
+
+
+def _handler_import_target(handler: Callable[..., Any]) -> tuple[str, str]:
+    """Return importable (module, qualname) for a handler, rejecting closures."""
+    module_name = str(getattr(handler, "__module__", "") or "")
+    qualname = str(getattr(handler, "__qualname__", "") or "")
+    if (
+        not module_name
+        or module_name == "__main__"
+        or not qualname
+        or "<lambda>" in qualname
+        or "<locals>" in qualname
+    ):
+        raise ToolExecutionError(
+            "handler_not_isolatable: process execution requires an importable "
+            "top-level handler (lambdas/local closures are rejected fail-closed)"
+        )
+    return module_name, qualname
+
+
+def _isolated_worker_env(handler: Callable[..., Any]) -> Dict[str, str]:
+    """Build a minimal child environment without inherited secrets."""
+    module_name = str(getattr(handler, "__module__", "") or "")
+    paths: List[str] = [str(_SRC_ROOT)]
+    module = sys.modules.get(module_name)
+    module_file = getattr(module, "__file__", None)
+    if module_file:
+        try:
+            root = Path(module_file).resolve().parent
+            for _ in module_name.split(".")[:-1]:
+                root = root.parent
+            paths.append(str(root))
+        except Exception:
+            pass
+    # Preserve order while de-duplicating.
+    seen = set()
+    ordered = []
+    for path in paths:
+        if path not in seen:
+            seen.add(path)
+            ordered.append(path)
+    env: Dict[str, str] = {
+        "PYTHONPATH": os.pathsep.join(ordered),
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP"):
+        value = os.environ.get(key)
+        if value:
+            env[key] = value
+    if "SYSTEMROOT" not in env and os.name == "nt":
+        env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+    return env
+
+
+def _execute_in_worker_process(
+    handler: Callable[..., Any],
+    arguments: Mapping[str, Any],
+    *,
+    timeout_seconds: float,
+    max_output_bytes: int,
+) -> tuple[str, Any, Optional[str]]:
+    """Run one allowlisted handler in a fresh killable subprocess.
+
+    Returns ``(status, output, error)`` where status is ``EXECUTED``,
+    ``TIMEOUT`` or ``ERROR``. The child receives only JSON arguments through
+    stdin and returns one JSON object on stdout. Timeout kills the entire
+    child process, providing real isolation on Windows where threads cannot be
+    forcibly terminated.
+    """
+    module_name, qualname = _handler_import_target(handler)
+    payload = json.dumps(
+        {"module": module_name, "qualname": qualname, "arguments": dict(arguments)},
+        ensure_ascii=False,
+        default=str,
+    ).encode("utf-8")
+    env = _isolated_worker_env(handler)
+    with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+        process = subprocess.Popen(
+            [sys.executable, "-c", _WORKER_BOOTSTRAP],
+            stdin=subprocess.PIPE,
+            stdout=stdout_file,
+            stderr=stderr_file,
+            cwd=tempfile.gettempdir(),
+            env=env,
+        )
+        try:
+            process.communicate(input=payload, timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            try:
+                process.communicate(timeout=5)
+            except Exception:
+                pass
+            return "TIMEOUT", None, f"timeout_after_{timeout_seconds}s"
+        stdout_file.seek(0)
+        raw = stdout_file.read(max_output_bytes + 1)
+        stderr_file.seek(0)
+        stderr_raw = stderr_file.read(4096)
+    if len(raw) > max_output_bytes:
+        return "ERROR", None, f"output_exceeded_limit:{max_output_bytes}"
+    if process.returncode != 0:
+        detail = stderr_raw.decode("utf-8", errors="replace").strip()[:200]
+        return (
+            "ERROR",
+            None,
+            f"worker_exit_{process.returncode}: {detail}" if detail else f"worker_exit_{process.returncode}",
+        )
+    try:
+        response = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        return "ERROR", None, f"invalid_worker_response:{type(exc).__name__}"
+    if not isinstance(response, dict):
+        return "ERROR", None, "invalid_worker_response:not_object"
+    if not response.get("ok"):
+        return (
+            "ERROR",
+            None,
+            f"{response.get('error_type', 'WorkerError')}: {response.get('error_message', '')}"[:500],
+        )
+    if "result" not in response:
+        return "ERROR", None, "invalid_worker_response:missing_result"
+    result = response["result"]
+    if isinstance(result, str) and len(result.encode("utf-8")) > max_output_bytes:
+        # Worker already bounded the JSON document; this is a defensive check.
+        return "ERROR", None, f"output_exceeded_limit:{max_output_bytes}"
+    return "EXECUTED", result, None
 
 
 class ControlledExecutor:
@@ -303,6 +456,8 @@ class ControlledExecutor:
             raise ToolExecutionError("max_calls must be positive")
         if policy.timeout_seconds <= 0:
             raise ToolExecutionError("timeout_seconds must be positive")
+        if policy.max_output_bytes <= 0:
+            raise ToolExecutionError("max_output_bytes must be positive")
 
     def execute(self, request: ExecutionRequest) -> ExecutionResult:
         started = time.perf_counter()
@@ -352,137 +507,136 @@ class ControlledExecutor:
 
         results: List[ExecutionCallResult] = []
         allowlist = set(self.policy.allowlist)
-        pool = ThreadPoolExecutor(max_workers=min(4, max(1, len(request.calls))))
-        try:
-            for index, call in enumerate(request.calls):
-                    call_started = time.perf_counter()
-                    if not isinstance(call, Mapping):
-                        results.append(
-                            ExecutionCallResult(
-                                index, "", "REJECTED", error="call must be an object"
-                            )
-                        )
-                        continue
-                    tool_name = str(call.get("name", ""))
-                    arguments = call.get("arguments", {})
-                    if isinstance(arguments, str):
-                        try:
-                            arguments = json.loads(arguments)
-                        except Exception:
-                            arguments = None
-                    if not isinstance(arguments, Mapping):
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="arguments must be a JSON object",
-                            )
-                        )
-                        continue
-                    if tool_name not in allowlist:
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="tool_not_in_allowlist",
-                            )
-                        )
-                        continue
-                    spec = self.registry.get(tool_name)
-                    if spec is None:
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="tool_not_registered",
-                            )
-                        )
-                        continue
-                    if spec.requires_approval and not (
-                        request.approved and self.policy.allow_requires_approval
-                    ):
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="approval_required",
-                            )
-                        )
-                        continue
-                    encoded = json.dumps(arguments, default=str).encode("utf-8")
-                    if len(encoded) > self.policy.max_argument_bytes:
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="arguments_too_large",
-                            )
-                        )
-                        continue
-                    errors = validate_arguments(
-                        arguments,
-                        spec.parameters,
-                        max_string_length=self.policy.max_string_length,
+        for index, call in enumerate(request.calls):
+            call_started = time.perf_counter()
+            if not isinstance(call, Mapping):
+                results.append(
+                    ExecutionCallResult(
+                        index, "", "REJECTED", error="call must be an object"
                     )
-                    if errors:
-                        results.append(
-                            ExecutionCallResult(
-                                index,
-                                tool_name,
-                                "REJECTED",
-                                error="; ".join(errors),
-                            )
-                        )
-                        continue
-                    safe_args = dict(arguments)
-                    try:
-                        future = pool.submit(spec.handler, safe_args)
-                        output = future.result(timeout=self.policy.timeout_seconds)
-                        status = "EXECUTED"
-                        error = None
-                    except FutureTimeout:
-                        output = None
-                        status = "TIMEOUT"
-                        error = f"timeout_after_{self.policy.timeout_seconds}s"
-                    except Exception as exc:
-                        output = None
-                        status = "ERROR"
-                        error = f"{type(exc).__name__}: {str(exc)[:200]}"
-                    duration_ms = (time.perf_counter() - call_started) * 1000.0
-                    serialisable_output = output
-                    try:
-                        json.dumps(output, default=str)
-                    except Exception:
-                        serialisable_output = str(output)
-                    call_result = ExecutionCallResult(
-                        index=index,
-                        tool_name=tool_name,
-                        status=status,
-                        output=serialisable_output,
-                        error=error,
-                        duration_ms=round(duration_ms, 4),
+                )
+                continue
+            tool_name = str(call.get("name", ""))
+            arguments = call.get("arguments", {})
+            if isinstance(arguments, str):
+                try:
+                    arguments = json.loads(arguments)
+                except Exception:
+                    arguments = None
+            if not isinstance(arguments, Mapping):
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="arguments must be a JSON object",
                     )
-                    results.append(call_result)
-                    self.audit_log.append(
-                        "execution_call",
-                        request_id,
-                        {
-                            "index": index,
-                            "tool_name": tool_name,
-                            "status": status,
-                            "error": error,
-                            "arguments_hash": stable_hash(arguments),
-                            "redacted_arguments": redact_arguments(arguments),
-                            "duration_ms": call_result.duration_ms,
-                        },
+                )
+                continue
+            if tool_name not in allowlist:
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="tool_not_in_allowlist",
                     )
-        finally:
-            pool.shutdown(wait=False, cancel_futures=True)
+                )
+                continue
+            spec = self.registry.get(tool_name)
+            if spec is None:
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="tool_not_registered",
+                    )
+                )
+                continue
+            if spec.requires_approval and not (
+                request.approved and self.policy.allow_requires_approval
+            ):
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="approval_required",
+                    )
+                )
+                continue
+            encoded = json.dumps(arguments, default=str).encode("utf-8")
+            if len(encoded) > self.policy.max_argument_bytes:
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="arguments_too_large",
+                    )
+                )
+                continue
+            errors = validate_arguments(
+                arguments,
+                spec.parameters,
+                max_string_length=self.policy.max_string_length,
+            )
+            if errors:
+                results.append(
+                    ExecutionCallResult(
+                        index,
+                        tool_name,
+                        "REJECTED",
+                        error="; ".join(errors),
+                    )
+                )
+                continue
+            safe_args = dict(arguments)
+            try:
+                status, output, error = _execute_in_worker_process(
+                    spec.handler,
+                    safe_args,
+                    timeout_seconds=self.policy.timeout_seconds,
+                    max_output_bytes=self.policy.max_output_bytes,
+                )
+            except ToolExecutionError as exc:
+                status, output, error = "ERROR", None, str(exc)
+            except Exception as exc:
+                status, output, error = (
+                    "ERROR",
+                    None,
+                    f"worker_launch_error: {type(exc).__name__}: {str(exc)[:200]}",
+                )
+            duration_ms = (time.perf_counter() - call_started) * 1000.0
+            serialisable_output = output
+            try:
+                json.dumps(output, default=str)
+            except Exception:
+                serialisable_output = str(output)
+            call_result = ExecutionCallResult(
+                index=index,
+                tool_name=tool_name,
+                status=status,
+                output=serialisable_output,
+                error=error,
+                duration_ms=round(duration_ms, 4),
+            )
+            results.append(call_result)
+            self.audit_log.append(
+                "execution_call",
+                request_id,
+                {
+                    "index": index,
+                    "tool_name": tool_name,
+                    "status": status,
+                    "error": error,
+                    "arguments_hash": stable_hash(arguments),
+                    "redacted_arguments": redact_arguments(arguments),
+                    "duration_ms": call_result.duration_ms,
+                    "isolation": "process",
+                },
+            )
 
         any_executed = any(item.status == "EXECUTED" for item in results)
         any_failed = any(item.status in {"ERROR", "TIMEOUT"} for item in results)

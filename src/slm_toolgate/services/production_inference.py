@@ -204,9 +204,9 @@ class ProductionInferenceService:
             error = (
                 "partial_or_unverified_features_blocked: "
                 + details
-                + "; frozen RiskGate requires independently verified COMPLETE "
-                "feature extraction (original feature-generation source absent; "
-                "approximate values are never fed silently)"
+                + "; frozen RiskGate requires all 18 features to carry explicit "
+                "COMPLETE verification status (unverified values are never fed "
+                "silently)"
             )
         elif missing_required:
             rejected = list(missing_required)
@@ -302,9 +302,9 @@ class ProductionInferenceService:
             },
             warnings=[
                 "Feature vector was supplied precomputed; extraction was not "
-                "re-run. Extractor approximation statuses "
-                f"({ {k: v for k, v in FEATURE_EXTRACTION_STATUS.items() if v != 'COMPLETE'} }) "
-                "do not apply to caller-supplied values."
+                "re-run so caller-supplied values are evaluated directly. "
+                f"Extractor feature statuses: "
+                f"({ {k: v for k, v in FEATURE_EXTRACTION_STATUS.items() if v != 'COMPLETE'} or 'all COMPLETE'} )."
             ],
             metadata=metadata,
         )
@@ -448,6 +448,7 @@ class ProductionInferenceService:
             timeout_seconds=float(execution.get("timeout_seconds", 2.0)),
             max_argument_bytes=int(execution.get("max_argument_bytes", 16_384)),
             max_string_length=int(execution.get("max_string_length", 4_096)),
+            max_output_bytes=int(execution.get("max_output_bytes", 65_536)),
             allow_requires_approval=bool(
                 execution.get("allow_requires_approval", False)
             ),

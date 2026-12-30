@@ -14,6 +14,23 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 
+def _test_slow_tool(args):
+    time.sleep(10.0)
+    return {"ok": True}
+
+
+def _test_boom(args):
+    raise RuntimeError("boom")
+
+
+def _test_special(args):
+    return {"ok": True}
+
+
+def _test_large_output(args):
+    return {"text": "x" * 5000}
+
+
 def _executor(tmp_path: Path, **policy_kwargs):
     from slm_toolgate.execution import (
         ControlledExecutor,
@@ -212,7 +229,7 @@ def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
         ToolSpec(
             name="slow_tool",
             description="sleep",
-            handler=lambda args: time.sleep(0.5) or {"ok": True},
+            handler=_test_slow_tool,
             parameters={"type": "object", "properties": {}, "required": []},
         )
     )
@@ -220,7 +237,7 @@ def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
         ToolSpec(
             name="boom",
             description="raise",
-            handler=lambda args: (_ for _ in ()).throw(RuntimeError("boom")),
+            handler=_test_boom,
             parameters={"type": "object", "properties": {}, "required": []},
         )
     )
@@ -229,7 +246,7 @@ def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
         ExecutionPolicy(
             enabled=True,
             allowlist=("slow_tool", "boom"),
-            timeout_seconds=0.05,
+            timeout_seconds=2.0,
         ),
         audit_log=JsonlAuditLog(tmp_path / "audit.jsonl"),
     )
@@ -244,10 +261,74 @@ def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
             ],
         )
     )
-    assert time.perf_counter() - started < 0.4
+    elapsed = time.perf_counter() - started
+    # The 10-second handler is killed at the 2.0-second process timeout;
+    # elapsed time must be far below the full handler sleep.
+    assert elapsed < 7.0
     assert [item.status for item in result.call_results] == ["TIMEOUT", "ERROR"]
     assert result.status == "FAILED"
     assert "RuntimeError" in (result.call_results[1].error or "")
+    assert result.call_results[0].error == "timeout_after_2.0s"
+
+
+def test_process_isolation_rejects_non_importable_handlers_and_bounds_output(
+    tmp_path: Path,
+) -> None:
+    from slm_toolgate.execution import (
+        ControlledExecutor,
+        ExecutionPolicy,
+        ExecutionRequest,
+        JsonlAuditLog,
+        SafeToolRegistry,
+        ToolSpec,
+    )
+
+    registry = SafeToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="lambda_tool",
+            description="not isolatable",
+            handler=lambda args: {"ok": True},
+            parameters={"type": "object", "properties": {}, "required": []},
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="large_output",
+            description="large",
+            handler=_test_large_output,
+            parameters={"type": "object", "properties": {}, "required": []},
+        )
+    )
+    audit = JsonlAuditLog(tmp_path / "audit.jsonl")
+    executor = ControlledExecutor(
+        registry,
+        ExecutionPolicy(
+            enabled=True,
+            allowlist=("lambda_tool", "large_output"),
+            timeout_seconds=2.0,
+            max_output_bytes=128,
+        ),
+        audit_log=audit,
+    )
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-isolation",
+            decision="EXECUTE",
+            calls=[
+                {"name": "lambda_tool", "arguments": {}},
+                {"name": "large_output", "arguments": {}},
+            ],
+        )
+    )
+    assert result.call_results[0].status == "ERROR"
+    assert "handler_not_isolatable" in (result.call_results[0].error or "")
+    assert result.call_results[1].status == "ERROR"
+    assert "output_exceeded_limit" in (result.call_results[1].error or "")
+    call_events = [
+        event for event in audit.events() if event.event_type == "execution_call"
+    ]
+    assert all(event.payload["isolation"] == "process" for event in call_events)
 
 
 def test_approval_required_tool(tmp_path: Path) -> None:
@@ -265,7 +346,7 @@ def test_approval_required_tool(tmp_path: Path) -> None:
         ToolSpec(
             name="special",
             description="requires approval",
-            handler=lambda args: {"ok": True},
+            handler=_test_special,
             parameters={"type": "object", "properties": {}, "required": []},
             requires_approval=True,
         )

@@ -306,16 +306,19 @@ def run_llama_cross_model_feasibility() -> Dict[str, Any]:
             ).get("status")
         except Exception:
             existing_status = "unreadable"
-    blocked = bool(blockers)
     summary = {
         "stage": "V3 Stage 5: Llama cross-model live inference",
-        "status": "BLOCKED" if blocked else "READY_NOT_EXECUTED",
+        "status": "DEFERRED",
         "experiment_executed": False,
         "n_predictions_generated": 0,
         "decision": (
-            "blocked; no Llama calls, features, or predictions were generated"
-            if blocked
-            else "resources detected; execute src/run_llama_cross_model.py with weights"
+            "DEFERRED — Single-model research scope selected for this release. "
+            "No Llama calls, features, or predictions were generated."
+        ),
+        "scope_note": (
+            "This release finalizes the single-model Qwen/Qwen2.5-3B-Instruct "
+            "tool-call risk gate; Llama cross-model implementation, downloads, "
+            "and runs are explicitly deferred."
         ),
         "expected_protocol": {
             "candidate_model_ids": list(LLAMA_ALTERNATIVES),
@@ -343,13 +346,15 @@ def run_llama_cross_model_feasibility() -> Dict[str, Any]:
 
 ## Decision
 
-{summary['decision']}.
+`DEFERRED — Single-model research scope selected for this release.`
 
 No Llama model outputs, token statistics, features, or gate decisions were
 generated. The existing V2 Phase 5C feasibility artifact reported
-`{existing_status}` and was left unchanged.
+`{existing_status}` and was left unchanged. Llama implementation, model
+download, and execution are explicitly out of scope for this single-model
+Qwen/Qwen2.5-3B-Instruct release.
 
-## Blockers observed on this host
+## Environment observations on this host (not a deferred-task blocker)
 
 {chr(10).join(f'- {item}' for item in blockers) or '- none'}
 

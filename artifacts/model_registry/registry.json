@@ -103,13 +103,13 @@
         "name_in_schema_frac": "COMPLETE",
         "required_coverage": "COMPLETE",
         "unknown_param_frac": "COMPLETE",
-        "arg_grounding_frac": "PARTIAL",
+        "arg_grounding_frac": "COMPLETE",
         "schema_complexity": "COMPLETE",
         "argument_count_ratio": "COMPLETE",
-        "query_tool_cosine": "PARTIAL"
+        "query_tool_cosine": "COMPLETE"
       },
       "model_adapter_status": "BLOCKED_QWEN_WEIGHTS_MISSING_LOCALLY",
-      "notes": "Frozen research release registered read-only for V3 production packaging. No retraining, refitting, or threshold changes. Live Qwen schema-drift re-inference remains blocked because local model weights are absent."
+      "notes": "Frozen research release registered read-only for V3 packaging under the single-model Qwen/Qwen2.5-3B-Instruct scope. No retraining, refitting, or threshold changes. All 18 Configuration C feature definitions are COMPLETE. Live Qwen schema-drift re-inference remains blocked because local model weights are absent; Llama cross-model work is deferred for this release."
     }
   ],
   "updated_at_utc": "2026-12-30T11:28:05Z"

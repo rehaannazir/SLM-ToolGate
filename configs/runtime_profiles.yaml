@@ -46,6 +46,7 @@ profiles:
       timeout_seconds: 2.0
       max_argument_bytes: 16384
       max_string_length: 4096
+      max_output_bytes: 65536
       allow_requires_approval: false
 
   production_restricted:
@@ -72,4 +73,5 @@ profiles:
       timeout_seconds: 1.0
       max_argument_bytes: 8192
       max_string_length: 2048
+      max_output_bytes: 16384
       allow_requires_approval: false

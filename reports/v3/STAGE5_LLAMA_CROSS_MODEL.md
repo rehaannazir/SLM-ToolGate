@@ -1,16 +1,18 @@
 # V3 Stage 5: Llama Cross-Model Live Inference
 
-**Status:** `BLOCKED`
+**Status:** `DEFERRED`
 
 ## Decision
 
-blocked; no Llama calls, features, or predictions were generated.
+`DEFERRED — Single-model research scope selected for this release.`
 
 No Llama model outputs, token statistics, features, or gate decisions were
 generated. The existing V2 Phase 5C feasibility artifact reported
-`blocked` and was left unchanged.
+`blocked` and was left unchanged. Llama implementation, model
+download, and execution are explicitly out of scope for this single-model
+Qwen/Qwen2.5-3B-Instruct release.
 
-## Blockers observed on this host
+## Environment observations on this host (not a deferred-task blocker)
 
 - no Llama model weight files found in local Hugging Face cache
 - no optimized Llama runtime (vllm/llama_cpp) installed; transformer CPU path only

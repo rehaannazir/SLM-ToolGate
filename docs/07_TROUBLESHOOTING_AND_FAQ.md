@@ -79,15 +79,15 @@ No. It is a deterministic synthetic feature-level perturbation: parameter identi
 
 ### Where are the Llama results?
 
-There are none. Phase 5C is **blocked** due to CPU-only environment, no cached Llama weights/runtime, and unreachable local Ollama. Zero predictions/features were generated. The app and reports state this explicitly.
+There are none. Phase 5C historical record is `BLOCKED`; V3 Stage 5 Llama cross-model is `DEFERRED — Single-model research scope selected for this release.` Zero predictions/features were generated and no Llama code, download, or run was performed. The app and reports state this explicitly.
 
 ### Was the Phase 3 repeated-split 500–1,000 split experiment completed?
 
 Yes, in V3. The isolated Stage 3 audit ran 1,000 group-disjoint splits of the 1,216 frozen out-of-sample rows with frozen LightGBM C and Platt probabilities and fresh per-split group CRC selection. Outputs are in `results/v3/stage3_repeated_splits/` and `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`. It does not alter frozen Phase 3/4 evidence, and Phase 5B window recalibration remains a separate exploratory diagnostic.
 
-### Why are Qwen schema-drift and Llama cross-model results still blocked?
+### Why are Qwen schema-drift results still blocked, and what about Llama?
 
-The local machine has no Qwen or Llama weight files, no optimized Llama runtime, and a CPU-only torch installation. Both V3 runners perform local feasibility checks and record explicit `BLOCKED` status with zero predictions rather than fabricating outputs. See `reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md` and `reports/v3/STAGE5_LLAMA_CROSS_MODEL.md`.
+The local machine has no Qwen weight files (tokenizer/config only, 0 weight bytes) and a CPU-only torch installation, so Stage 4 live Qwen schema-drift re-inference records `BLOCKED` with zero predictions rather than fabricating outputs. Stage 5 Llama cross-model inference is `DEFERRED — Single-model research scope selected for this release.` with zero predictions. See `reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md` and `reports/v3/STAGE5_LLAMA_CROSS_MODEL.md`.
 
 ### Can I enter human adjudication labels in the app?
 

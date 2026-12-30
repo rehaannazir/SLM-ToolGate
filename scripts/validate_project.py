@@ -174,8 +174,12 @@ def check_feature_extractor() -> tuple[bool, Any]:
         and result.features.get("required_coverage") == 1.0
         and result.features.get("schema_complexity") is not None
         and abs(float(result.features.get("schema_complexity")) - schema_complexity) < 1e-12
-        and result.extraction_status.get("arg_grounding_frac") == "PARTIAL"
-        and result.extraction_status.get("query_tool_cosine") == "PARTIAL"
+        and result.extraction_status.get("arg_grounding_frac") == "COMPLETE"
+        and result.extraction_status.get("query_tool_cosine") == "COMPLETE"
+        and all(
+            status == "COMPLETE"
+            for status in result.extraction_status.values()
+        )
     )
     return bool(ok), {
         "feature_count": len(result.features),

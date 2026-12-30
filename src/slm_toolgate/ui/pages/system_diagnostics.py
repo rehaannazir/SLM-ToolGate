@@ -405,7 +405,8 @@ def render() -> None:
             """
             - The app performs fresh inference only on recorded benchmark feature vectors.
             - It does not generate new Qwen responses for arbitrary prompts or execute external tools.
-            - Actual Qwen schema-drift re-inference and Llama cross-model inference were not performed.
+            - Actual Qwen schema-drift re-inference remains blocked locally (no local model weights, CPU-only host); zero live predictions were generated.
+            - Llama cross-model inference is deferred for this single-model Qwen/Qwen2.5-3B-Instruct release; zero Llama predictions or features were generated.
             - Synthetic schema perturbation is feature-level only; no token/log-probability features were fabricated.
             - Phase 3 repeated-split analysis is complete in V3 and isolated under results/v3/stage3_repeated_splits/.
             - Benchmark licensing/provenance and human label adjudication results remain unresolved; adjudication infrastructure is ready but labels are not invented.
@@ -482,5 +483,6 @@ def render() -> None:
             unsafe_allow_html=True,
         )
         st.caption(
-            "See reports/FINAL_V3_EXECUTION_REPORT.md and RESEARCH_COMPLETION_STATUS.md."
+            "See reports/FINAL_COMPLETION_AUDIT.md, reports/FINAL_V3_EXECUTION_REPORT.md, "
+            "and RESEARCH_COMPLETION_STATUS.md."
         )
