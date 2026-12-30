@@ -22,14 +22,14 @@ The following local frozen artifacts must already exist in the project directory
 - `results/phase3/crc_threshold_results.csv`
 - frozen Phase 2/3/4 manifests and results referenced by `src/gate/gate_config.py`
 
-> **Do not** download or regenerate these files from scratch for this deliverable. ToolGuard verifies their SHA-256 hashes and fails loudly if they are missing or changed.
+> **Do not** download or regenerate these files from scratch for this deliverable. ToolGuard verifies their SHA-256 hashes and fails loudly if they are missing or changed. For the full excluded-artifact inventory, expected hashes, and authorized provisioning steps, see [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md).
 
 ## 2. Open the project directory
 
 PowerShell example:
 
 ```powershell
-cd "C:\Users\User\Desktop\Semester 5\SLM-ToolGate"
+cd "path\to\SLM-ToolGate"
 $env:PYTHONIOENCODING = "utf-8"
 ```
 
@@ -124,7 +124,7 @@ See [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) for d
 
 ## 9. Data/licensing caution
 
-The `data/`, `models/`, and `results/` directories are intentionally ignored by default in Git because benchmark-derived material may be restricted. Do not publish them remotely without checking upstream BFCL/Gorilla licensing and institutional policy. See [DATA_CARD.md](../DATA_CARD.md) and [04 · Data and Features](04_DATA_AND_FEATURES.md).
+The `data/`, `models/`, and `results/` directories are intentionally ignored by default in Git because benchmark-derived material may be restricted. Do not publish them remotely without checking upstream BFCL/Gorilla licensing and institutional policy. See [DATA_CARD.md](../DATA_CARD.md), [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md), and [04 · Data and Features](04_DATA_AND_FEATURES.md).
 
 ## 10. Next steps
 

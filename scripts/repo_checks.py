@@ -163,6 +163,8 @@ def _markdown_files_for_link_check(root: Path) -> List[Path]:
         "UI_AND_ARCHITECTURE_AUDIT.md",
         "UI_REDESIGN_AND_QA.md",
         "FINAL_REDESIGN_EXECUTION_REPORT.md",
+        "GITHUB_RELEASE_AUDIT.md",
+        "GITHUB_PUBLICATION_REPORT.md",
     ):
         path = root / "reports" / name
         if path.exists():

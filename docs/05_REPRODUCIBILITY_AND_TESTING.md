@@ -5,10 +5,12 @@ This guide lists the local commands that verify ToolGuard, the frozen artifacts,
 ## 1. Environment setup
 
 ```powershell
-cd "C:\Users\User\Desktop\Semester 5\SLM-ToolGate"
+cd "path\to\SLM-ToolGate"
 $env:PYTHONIOENCODING = "utf-8"
 python -m pip install -r requirements.txt
 ```
+
+If you only have a source checkout, provision the authorized local artifacts first using [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md).
 
 See [01 · Installation Guide](01_INSTALLATION_GUIDE.md) for virtual environment details.
 

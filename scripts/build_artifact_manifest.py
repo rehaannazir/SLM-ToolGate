@@ -104,8 +104,8 @@ def collect_manifest_entries() -> List[Dict[str, object]]:
         add(path, "application_code", "Frozen RiskGate implementation")
     for path in _files_under("configs", ["*.yaml", "*.yml"]):
         add(path, "configuration", "Project configuration")
-    for path in _files_under("docs", ["*.md"]):
-        add(path, "documentation", "Project documentation")
+    for path in _files_under("docs", ["*.md", "*.csv"]):
+        add(path, "documentation", "Project documentation or artifact inventory")
     for path in _files_under("notebooks", ["*.ipynb"]):
         add(path, "notebook", "Executable analysis notebook")
     for path in _files_under("scripts", ["*.py"]):
@@ -114,6 +114,8 @@ def collect_manifest_entries() -> List[Dict[str, object]]:
         add(path, "test", "Pytest test module")
     for name in [
         "README.md",
+        "VERSION_HISTORY.md",
+        "CHANGELOG.md",
         "DATA_CARD.md",
         "REPRODUCIBILITY.md",
         "LICENSE",

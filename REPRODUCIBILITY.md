@@ -84,7 +84,7 @@ python scripts\build_artifact_manifest.py
 python scripts\verify_artifacts.py
 ```
 
-**Never** rebuild the manifest to hide an unintended change to frozen artifacts. If `verify_artifacts.py` or `check_repository.py` reports a frozen hash mismatch, restore the original artifact from local backup (`C:\Users\User\AppData\Local\Temp\opencode\SLM-ToolGate_backup_20261230_pre_restructure.zip`) or the authorized source and investigate.
+**Never** rebuild the manifest to hide an unintended change to frozen artifacts. If `verify_artifacts.py` or `check_repository.py` reports a frozen hash mismatch, restore the original artifact from the authorized source or maintainer-held backup and investigate. See [docs/ARTIFACTS_AND_DATA_SETUP.md](docs/ARTIFACTS_AND_DATA_SETUP.md) for the excluded-artifact inventory and recovery procedure.
 
 ## 5. Determinism
 
