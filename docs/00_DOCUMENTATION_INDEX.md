@@ -9,8 +9,8 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | I want to… | Read this first |
 |---|---|
 | Install and run ToolGuard on my machine | [01 · Installation Guide](01_INSTALLATION_GUIDE.md) |
-| Use the app and understand every page | [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md) |
-| Understand how inference, calibration, and CRC work | [03 · System Guide](03_SYSTEM_GUIDE.md) |
+| Use the app and understand all seven destinations | [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md) |
+| Understand the module architecture, inference, calibration, and CRC | [03 · System Guide](03_SYSTEM_GUIDE.md) |
 | Understand the data, splits, features, and licensing | [04 · Data and Features](04_DATA_AND_FEATURES.md) |
 | Reproduce results, run tests, or verify artifacts | [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) |
 | Present the project in 12 sections | [06 · Presentation Guide](06_PRESENTATION_GUIDE.md) |
@@ -18,17 +18,21 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 
 ## Project-level documents
 
-- [README.md](../README.md) — project overview, quick start, headline results, architecture, limitations.
-- [DATA_CARD.md](../DATA_CARD.md) — dataset composition, provenance, licensing status, labels, splits, and intended/out-of-scope uses.
+- [README.md](../README.md) — project overview, quick start, destinations, headline results, architecture, limitations.
+- [DATA_CARD.md](../DATA_CARD.md) — dataset composition, provenance, licensing status, labels, splits, intended/out-of-scope uses.
 - [REPRODUCIBILITY.md](../REPRODUCIBILITY.md) — frozen commands, seeds, hashes, and deterministic protocol.
 - [reports/00_REPOSITORY_AUDIT.md](../reports/00_REPOSITORY_AUDIT.md) — pre-restructuring audit.
+- [reports/UI_AND_ARCHITECTURE_AUDIT.md](../reports/UI_AND_ARCHITECTURE_AUDIT.md) — 19-area pre-redesign UI and architecture audit.
+- [reports/UI_REDESIGN_AND_QA.md](../reports/UI_REDESIGN_AND_QA.md) — visual redesign verification and real browser QA log.
 - [reports/05_EDA_REPORT.md](../reports/05_EDA_REPORT.md) — EDA report based on the supplied PDF and frozen cohort.
 - [reports/06_MODEL_PERFORMANCE_AND_VALIDATION.md](../reports/06_MODEL_PERFORMANCE_AND_VALIDATION.md) — models, calibration, CRC, locked-test metrics, and diagnostic scope.
-- [reports/RESTRUCTURING_CHANGELOG.md](../reports/RESTRUCTURING_CHANGELOG.md) — what changed and what stayed frozen.
+- [reports/RESTRUCTURING_CHANGELOG.md](../reports/RESTRUCTURING_CHANGELOG.md) — what changed, moved, or was cleaned and what stayed frozen.
 - [reports/FINAL_PROJECT_REPORT.md](../reports/FINAL_PROJECT_REPORT.md) — authoritative 18-section Phase 1–5 research report.
 - [reports/FINAL_PRESENTATION_OUTLINE.md](../reports/FINAL_PRESENTATION_OUTLINE.md) — existing 12-section research presentation outline.
-- [reports/FINAL_EXECUTION_REPORT.md](../reports/FINAL_EXECUTION_REPORT.md) — final local validation and execution report.
+- [reports/FINAL_EXECUTION_REPORT.md](../reports/FINAL_EXECUTION_REPORT.md) — prior restructuring validation and execution report.
+- [reports/FINAL_REDESIGN_EXECUTION_REPORT.md](../reports/FINAL_REDESIGN_EXECUTION_REPORT.md) — final redesign validation and delivery report.
 - [docs/references/EDA_Original_Report.pdf](references/EDA_Original_Report.pdf) — preserved supplied EDA PDF.
+- [docs/screenshots/](screenshots/) — browser-captured visual QA screenshots for all destinations.
 
 ## One-minute quick start
 
@@ -39,7 +43,19 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go to **Live Risk Assessment**, choose a verified preset such as `java_10`, and click **Run fresh inference**.
+Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go to **Risk Assessment**, choose a verified preset such as `java_10`, click **RUN RISK ASSESSMENT**, and use **REVEAL RECORDED OUTCOME** only when you want to display the recorded label.
+
+## ToolGuard destinations
+
+| Destination | Purpose |
+|---|---|
+| Overview | Headline locked-test evidence, risk–coverage and footprint charts, decision flow, and preset summary |
+| Risk Assessment | Label-safe record inspection, grouped 18-feature inspector, explicit fresh `RiskGate` inference, frozen Phase 4 comparison, explicit outcome reveal |
+| Model Performance | Frozen model/calibration/CRC evidence, locked-test policies, category diagnostics, and figures |
+| Dataset Explorer | Frozen cohort/split summary, category and feature exploration, approved missingness, EDA figures |
+| Methodology | Seven-stage evidence pipeline, exact 18-feature schema, calibration/CRC rule, evidence scopes, limitations |
+| Research Experiments | Weeks 7–8 replay card and Phase 5A/5B/5C exploratory diagnostics |
+| System Diagnostics | Actual artifact/dependency/config/schema/hash/manifest/runtime checks and on-demand 608-row verification |
 
 ## Frozen policy in one line
 
@@ -63,23 +79,25 @@ LICENSE                           MIT license for original code/docs; data exclu
 docs/
   00_DOCUMENTATION_INDEX.md       This file
   01_INSTALLATION_GUIDE.md        Setup and first launch
-  02_TOOLGUARD_USER_GUIDE.md      Page-by-page app guide
-  03_SYSTEM_GUIDE.md              Architecture, validation, calibration, CRC
+  02_TOOLGUARD_USER_GUIDE.md      Destination-by-destination app guide
+  03_SYSTEM_GUIDE.md              Architecture, modules, validation, calibration, CRC
   04_DATA_AND_FEATURES.md         Data, splits, features, missingness, governance
   05_REPRODUCIBILITY_AND_TESTING.md  Scripts, tests, manifest, notebooks, CI
   06_PRESENTATION_GUIDE.md        12-section presentation + live demo script
   07_TROUBLESHOOTING_AND_FAQ.md   Common problems and honest answers
-  references/
-    EDA_Original_Report.pdf       Preserved source PDF
-    EDA_Extracted_Text.txt        Extracted text for search/accessibility
+  references/                     Preserved EDA PDF and extracted text
+  screenshots/                    Real browser visual QA captures
 
 reports/
   00_REPOSITORY_AUDIT.md
+  UI_AND_ARCHITECTURE_AUDIT.md
+  UI_REDESIGN_AND_QA.md
   05_EDA_REPORT.md
   06_MODEL_PERFORMANCE_AND_VALIDATION.md
   RESTRUCTURING_CHANGELOG.md
   FINAL_PROJECT_REPORT.md         Frozen existing research report
   FINAL_PRESENTATION_OUTLINE.md   Frozen existing presentation outline
-  FINAL_EXECUTION_REPORT.md       Final local validation report
+  FINAL_EXECUTION_REPORT.md       Prior local validation report
+  FINAL_REDESIGN_EXECUTION_REPORT.md  Final redesign validation report
   phase2/, phase3/, phase4/, phase5/, figures/   Existing research outputs
 ```

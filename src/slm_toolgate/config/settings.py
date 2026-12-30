@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 import yaml
 
-from .paths import (
+from ..utils.paths import (
     CRC_CONFIG,
     FEATURES_CONFIG,
     MODEL_CONFIG,

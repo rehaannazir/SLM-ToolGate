@@ -9,7 +9,7 @@
 - No GPU/CUDA was available (`torch 2.9.1+cpu`); all training/calibration/inference artifacts are frozen, so reproduction does not train models.
 - Pin dependencies with `python -m pip install -r requirements.txt` (requires Python 3.11–3.13 per `pyproject.toml`).
 - Set UTF-8 output on Windows: `$env:PYTHONIOENCODING = "utf-8"`.
-- Pinned key versions: pandas 2.3.3, NumPy 2.3.4, scikit-learn 1.8.0, LightGBM 4.7.0, joblib 1.5.3, matplotlib 3.10.8, SciPy 1.16.3, Streamlit 1.52.2, PyYAML 6.0.3, pytest 9.1.0, requests 2.32.5, nbformat 5.10.4, nbclient 0.10.2, nbconvert 7.16.6. Optional PyMuPDF 1.26.7 is only needed to re-extract text from the preserved EDA PDF.
+- Pinned key versions: pandas 2.3.3, NumPy 2.3.4, scikit-learn 1.8.0, LightGBM 4.7.0, joblib 1.5.3, matplotlib 3.10.8, SciPy 1.16.3, Streamlit 1.52.2, Plotly 6.5.0, PyYAML 6.0.3, pytest 9.1.0, requests 2.32.5, nbformat 5.10.4, nbclient 0.10.2, nbconvert 7.16.6. Optional PyMuPDF 1.26.7 is only needed to re-extract text from the preserved EDA PDF.
 
 ## 2. Launch ToolGuard locally
 
@@ -116,9 +116,9 @@ Any mismatch aborts generation. No script retrains models, refits calibrators, c
 ## 7. ToolGuard inference verification evidence
 
 - `scripts/verify_fresh_inference.py` runs fresh inference through `RiskGate.evaluate()` for all 608 locked-test records and compares raw probability, calibrated probability (tolerance `1e-6`; observed exact match), and decision with `results/phase4/test_evaluation_predictions.csv`.
-- The same verification is available in the app under **System Information → Full 608-row verification**.
-- Verified presets: `java_10` EXECUTE (raw 0.150114, calibrated 0.067227, `y_loss = 0`); `java_14` ABSTAIN (calibrated 0.346912, `y_loss = 1`); `live_multiple_226-100-0` ABSTAIN (calibrated 0.321954, `y_loss = 1`, approved structural missingness imputed).
-- Latest local validation results are recorded in `reports/FINAL_EXECUTION_REPORT.md`.
+- The same verification is available in the app under **System Diagnostics → Full 608-row verification** via **VERIFY COMPLETE LOCKED TEST**.
+- Verified presets: `java_10` EXECUTE (raw 0.150114, calibrated 0.067227, `y_loss = 0`); `java_14` ABSTAIN (calibrated 0.346912, `y_loss = 1`); `live_multiple_226-100-0` ABSTAIN (calibrated 0.321954, `y_loss = 1`, approved structural missingness imputed). Ground truth is displayed only after a separate explicit **REVEAL RECORDED OUTCOME** action.
+- Latest local validation results are recorded in `reports/FINAL_REDESIGN_EXECUTION_REPORT.md`; the prior restructuring report remains at `reports/FINAL_EXECUTION_REPORT.md`.
 
 ## 8. Expected evidence scopes and outputs
 
@@ -131,7 +131,7 @@ Any mismatch aborts generation. No script retrains models, refits calibrators, c
 - **Phase 5C:** `results/phase5/cross_model/`, `reports/phase5/CROSS_MODEL_REPORT.md` (blocked status when Llama unavailable).
 - **Consolidated Phase 5:** `results/phase5/phase5_comparison.csv`, `results/phase5/phase5_comparison_summary.json`, four figures under `reports/phase5/figures/`.
 - **Final research report:** `reports/FINAL_PROJECT_REPORT.md` (18 sections).
-- **Application/service evidence:** `app.py`, `src/slm_toolgate/`, `configs/`, `notebooks/`, `scripts/`, `artifacts/manifest.json`.
+- **Application/service evidence:** `app.py`, `src/slm_toolgate/{ui,pages via ui/pages,services,analytics,config,data,domain,utils}`, `configs/`, `notebooks/`, `scripts/`, `artifacts/manifest.json`, `reports/UI_AND_ARCHITECTURE_AUDIT.md`, `reports/UI_REDESIGN_AND_QA.md`, `reports/FINAL_REDESIGN_EXECUTION_REPORT.md`.
 - **EDA source/report:** `docs/references/EDA_Original_Report.pdf`, `reports/05_EDA_REPORT.md`.
 
 ## 9. Notebooks

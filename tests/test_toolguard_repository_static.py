@@ -134,14 +134,70 @@ def test_09_key_documentation_mentions_required_limitations_and_policy() -> None
         assert f"## {number}." in presentation
 
 
-def test_10_app_source_delegates_to_existing_risk_gate_boundary() -> None:
-    app_text = (ROOT / "app.py").read_text(encoding="utf-8")
-    assert "run_fresh_inference" in app_text
-    assert "reveal_ground_truth" in app_text
-    # The app must not load/refit model or calibrator joblib artifacts directly.
-    assert ".joblib" not in app_text
-    import slm_toolgate.model as model_module
+def test_10_presentation_delegates_inference_and_reveal_to_service_boundary() -> None:
+    from repo_checks import check_ui_architecture_boundary
 
-    source = Path(model_module.__file__).read_text(encoding="utf-8")
-    assert "RiskGate.from_artifacts()" in source
-    assert "gate.evaluate(feature_vector)" in source
+    result = check_ui_architecture_boundary(ROOT)
+    assert result["ok"], result["detail"]
+
+    app_text = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert "PAGE_RENDERERS" in app_text
+    assert "render_sidebar" in app_text
+    assert "inject_theme" in app_text
+    assert ".joblib" not in app_text
+
+    risk_page = (
+        ROOT / "src" / "slm_toolgate" / "ui" / "pages" / "risk_assessment.py"
+    ).read_text(encoding="utf-8")
+    assert "run_fresh_inference" in risk_page
+    assert "reveal_current_outcome" in risk_page
+    assert "RUN RISK ASSESSMENT" in risk_page
+    assert "REVEAL RECORDED OUTCOME" in risk_page
+    # Ground truth is fetched only through the explicit state transition.
+    assert "reveal_ground_truth" not in risk_page
+
+    state_source = (
+        ROOT / "src" / "slm_toolgate" / "ui" / "state.py"
+    ).read_text(encoding="utf-8")
+    assert "reveal_ground_truth" in state_source
+    assert "current_inference_bundle(record_id) is None" in state_source
+
+    service_source = (
+        ROOT
+        / "src"
+        / "slm_toolgate"
+        / "services"
+        / "inference_service.py"
+    ).read_text(encoding="utf-8")
+    assert "RiskGate.from_artifacts()" in service_source
+    assert "gate.evaluate(feature_vector)" in service_source
+    # No duplicated manual thresholding in the service layer.
+    assert "calibrated_probability <=" not in service_source
+
+
+def test_11_architecture_target_packages_exist_and_shims_reexport() -> None:
+    from repo_checks import check_required_structure
+
+    result = check_required_structure(ROOT)
+    assert result["ok"], result["detail"]
+    import slm_toolgate.data as data_shim
+    import slm_toolgate.integrity as integrity_shim
+    import slm_toolgate.metrics as metrics_shim
+    import slm_toolgate.model as model_shim
+    import slm_toolgate.paths as paths_shim
+    from slm_toolgate.services import (
+        dataset_service,
+        evaluation_service,
+        inference_service,
+        integrity_service,
+    )
+    from slm_toolgate.utils import paths as utils_paths
+
+    assert model_shim.run_fresh_inference is inference_service.run_fresh_inference
+    assert data_shim.get_presets is dataset_service.get_presets
+    assert (
+        metrics_shim.key_findings
+        is evaluation_service.key_findings
+    )
+    assert integrity_shim.sha256_file is integrity_service.sha256_file
+    assert paths_shim.ROOT == utils_paths.ROOT

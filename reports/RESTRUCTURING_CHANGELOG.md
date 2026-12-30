@@ -119,3 +119,72 @@ All four configs are consistency-checked against `src/gate/gate_config.py` at ap
 - Did not resolve upstream BFCL source JSON provenance/licensing or full human label adjudication.
 - Did not remove or rename any frozen artifact, even duplicates or historical drafts.
 - Did not perform any remote/cloud/GitHub operation; CI workflow is provided as a local file for future use only.
+
+---
+
+# Redesign pass — 2026-12-30 (post-restructure, still local-only)
+
+The first restructuring commit (`bc5c9c1`) established the research-preserving service layer and a functional single-file app. This final pass redesigned the visual language and split the presentation layer into maintained modules. Sections 1–9 above remain the historical record of the first pass; where page names differ, the redesign uses the exact seven destinations **Overview, Risk Assessment, Model Performance, Dataset Explorer, Methodology, Research Experiments, System Diagnostics**.
+
+## 10. Redesign additions
+
+| Area | Files | Purpose |
+|---|---|---|
+| Thin entry point | `app.py` | Sets page config, loads theme/navigation, routes to one page renderer; contains no ML or policy logic. |
+| Configuration package | `src/slm_toolgate/config/__init__.py`, `src/slm_toolgate/config/settings.py` | Read-only config loading and frozen-gate consistency validation. |
+| Data repository package | `src/slm_toolgate/data/__init__.py`, `src/slm_toolgate/data/data_repository.py` | Read-only cohort/split/prediction/reveal access; `get_public_record()` redacts labels; `reveal_ground_truth()` only explicit post-inference. |
+| Domain contracts | `src/slm_toolgate/domain/__init__.py`, `src/slm_toolgate/domain/schemas.py` | Shared typed dataclasses (`InferenceOutcome`, `IntegrityCheck`) and probability tolerance constant. |
+| Services | `src/slm_toolgate/services/__init__.py`, `dataset_service.py`, `evaluation_service.py`, `inference_service.py`, `integrity_service.py`, `system_service.py` | Canonical orchestration. `inference_service.py` is the only module allowed to call `RiskGate.from_artifacts()` and `gate.evaluate(feature_vector)`; `system_service.py` also owns the documentation catalog. |
+| Analytics | `src/slm_toolgate/analytics/__init__.py`, `metrics.py`, `visualizations.py` | Frozen evidence transforms and shared dark Plotly figure builders. |
+| UI core | `src/slm_toolgate/ui/__init__.py`, `theme.py`, `navigation.py`, `state.py`, `cache.py` | Dark token/CSS theme, seven sidebar destinations grouped Workspace/Research/System, state transitions, cached loaders. |
+| UI components | `src/slm_toolgate/ui/components/__init__.py`, `layout.py`, `features.py`, `result.py`, `figures.py` | Reusable headers, cards, pills, callouts, step/stage cards, grouped 18-feature inspector, decision result panel, figure wrappers. |
+| UI pages | `src/slm_toolgate/ui/pages/__init__.py`, `overview.py`, `risk_assessment.py`, `model_performance.py`, `dataset_explorer.py`, `methodology.py`, `research_experiments.py`, `system_diagnostics.py` | One renderer per destination, presentation-only. |
+| Utilities | `src/slm_toolgate/utils/__init__.py`, `formatting.py`, `paths.py` | Formatting/escaping and canonical path helpers. |
+| Compatibility shims | `src/slm_toolgate/model.py`, `metrics.py`, `integrity.py`, `paths.py` | Re-export canonical modules so existing scripts/notebooks/tests keep importing without duplicating logic. |
+| Theme/Plotly pins | `.streamlit/config.toml`, `requirements.txt`, `pyproject.toml` | Dark base surfaces, no default toolbar chrome; `plotly==6.5.0` added consistently. |
+| Tests | `tests/test_toolguard_redesign.py`, updated `tests/test_toolguard_app.py`, updated `tests/test_toolguard_repository_static.py` | Architecture, shims, navigation, theme, Plotly, components, feature inspector, result, analytics, cache, state, config errors, docs/reports/screenshots, exact page UI behavior, architecture boundary. |
+| Documentation | `README.md`, `docs/00_DOCUMENTATION_INDEX.md`, `docs/01_INSTALLATION_GUIDE.md`, `docs/02_TOOLGUARD_USER_GUIDE.md`, `docs/03_SYSTEM_GUIDE.md`, `docs/04_DATA_AND_FEATURES.md`, `docs/05_REPRODUCIBILITY_AND_TESTING.md`, `docs/06_PRESENTATION_GUIDE.md`, `docs/07_TROUBLESHOOTING_AND_FAQ.md`, `DATA_CARD.md`, `REPRODUCIBILITY.md` | Updated to the seven exact destinations, modular architecture, `streamlit run app.py`, Plotly dependency, verification commands, and preserved limitations/licensing boundaries. |
+| Reports and screenshots | `reports/UI_AND_ARCHITECTURE_AUDIT.md`, `reports/UI_REDESIGN_AND_QA.md`, `reports/FINAL_REDESIGN_EXECUTION_REPORT.md`, `docs/screenshots/01_overview.png` … `10_system_diagnostics.png` | Baseline audit (19 areas), real-browser QA record, final execution report, and ten captured page/state screenshots. |
+
+## 11. File-by-file cleanup log
+
+| Group | Path | Action | Reason |
+|---|---|---|---|
+| A. Remove flat modules replaced by packages | `src/slm_toolgate/config.py` | Deleted; replaced by `src/slm_toolgate/config/{__init__,settings}.py` | Avoid duplicate module/package names and keep configuration in a package. |
+| A. Remove flat modules replaced by packages | `src/slm_toolgate/data.py` | Deleted; replaced by `src/slm_toolgate/data/{__init__,data_repository}.py` | Keep read-only data access and label-redaction boundary explicit. |
+| B. Convert moved modules to thin re-export shims | `src/slm_toolgate/model.py` | Rewritten as shim over `services.inference_service` / `domain.schemas` | Preserve legacy imports; no duplicated inference logic. |
+| B. Convert moved modules to thin re-export shims | `src/slm_toolgate/metrics.py` | Rewritten as shim over `services.evaluation_service` | Preserve legacy evidence loader imports. |
+| B. Convert moved modules to thin re-export shims | `src/slm_toolgate/integrity.py` | Rewritten as shim over `services.integrity_service` / `domain.schemas` | Preserve legacy integrity imports. |
+| B. Convert moved modules to thin re-export shims | `src/slm_toolgate/paths.py` | Rewritten as shim over `utils.paths` | Preserve legacy path imports. |
+| C. Collapse monolithic app | `app.py` | Reduced from full single-file UI to page router; presentation split into `ui/pages/*` and `ui/components/*` | Separate concerns and eliminate mixed styling/logic. |
+| D. Remove dead/empty directories and caches | `src/tests/` (empty), `.pytest_cache/`, root/`scripts/`/`tests/`/`src/` `__pycache__/`, `src/gate/__pycache__/`, `src/slm_toolgate/**/__pycache__/` | Removed local cache/build leftovers | Keep working tree clean; protected BFCL `__pycache__` directories were left untouched. |
+| E. Boundary enforcement | `scripts/repo_checks.py` | Added redesigned required paths/reports and AST-based `check_ui_architecture_boundary()` | Fails if UI/app imports `gate`/`joblib`/`lightgbm` or references `.joblib`, or if any module other than `inference_service.py` calls `RiskGate.from_artifacts()`; requires `gate.evaluate(feature_vector)`. |
+| F. Browser-found rendering fixes | `src/slm_toolgate/ui/components/features.py`, `ui/components/layout.py`, `ui/pages/methodology.py`, `ui/pages/overview.py` | Emitted compact single-line HTML for inspector/step/stage/formula blocks; removed Markdown backticks from preset IDs | Prevent Streamlit Markdown from rendering HTML as code blocks or literal backticks. |
+| F. Browser-found CSS fixes | `src/slm_toolgate/ui/theme.py` | Descendant button selectors for Streamlit 1.52 wrappers; nested paragraph inheritance; horizontal-scroll table wrapper | Fix primary-button contrast, sidebar nav rules, and clipped wide tables. |
+| F. Browser-found chart fixes | `src/slm_toolgate/analytics/visualizations.py` | Legend moved below plotting area with dynamic margins and 380 px default height | Eliminate Plotly title/legend overlap across shared charts. |
+| F. Encoding cleanup | `src/slm_toolgate/ui/pages/model_performance.py` | Corrected `Phase 2–5`, `·`, `α`, `λ` | Remove mojibake before delivery. |
+| G. Test maintenance | `tests/test_toolguard_app.py`, `tests/test_toolguard_repository_static.py`, `tests/test_toolguard_redesign.py` | Updated for exact page names/buttons/explicit reveal/608 verification; added redesign coverage and static boundary checks | Keep tests aligned with the redesigned interface and architecture. |
+
+## 12. Tests run after each cleanup group
+
+These are actual local `pytest` invocations (Python 3.13.5, `PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`):
+
+| Cleanup/checkpoint group | Command (abbreviated) | Observed result |
+|---|---|---|
+| Group A/B/C architecture + shim group | `pytest tests/test_toolguard_repository_static.py tests/test_toolguard_redesign.py` | Initially failed only on pending redesign reports; final combined run in Group F below passes. |
+| Group F UI/components/CSS/chart fixes | `pytest tests/test_toolguard_redesign.py tests/test_toolguard_app.py tests/test_toolguard_services_and_inference.py tests/test_toolguard_repository_static.py tests/test_toolguard_artifacts_manifest.py` | Final combined run after reports and manifest rebuild: **42 passed**. Standalone UI/redesign + app subset also passed **18 passed**. |
+| Static compile check | `python -m compileall -q app.py src/slm_toolgate tests scripts` | Passed (exit code 0); generated bytecode caches removed afterward. |
+| Full repository suite | `python scripts/run_tests.py` | **200 passed** (final run after manifest rebuild; see `reports/FINAL_REDESIGN_EXECUTION_REPORT.md`). |
+| Repository checks | `python scripts/check_repository.py` | All checks passed after final manifest rebuild (required structure, forbidden frameworks, docs links, secrets, config consistency, frozen integrity, manifest, UI architecture boundary). |
+| Artifact verification | `python scripts/verify_artifacts.py` | All manifest entries verified after final rebuild. |
+| Fresh inference verification | `python scripts/verify_fresh_inference.py` | 608/608 locked-test records reproduced with 0 decision and 0 probability mismatches. |
+| Streamlit smoke test | `python scripts/smoke_test_streamlit.py` | Headless server health `ok` and HTTP 200. |
+| Notebook execution | `python scripts/run_notebooks.py` | Both ToolGuard notebooks executed in temporary copies without cell errors. |
+
+## 13. Redesign preservation statement
+
+- All 119 frozen Phase 1–4 files remain byte-for-byte unchanged (verified by `verify_artifacts.py` / `check_repository.py`).
+- No model retraining, calibrator refitting, threshold change, split edit, label edit, or Phase 1–5 evidence rewrite was performed.
+- Frozen policy unchanged: LightGBM Configuration C → Platt scaling → `group_crc_alpha_0.05`, `alpha = 0.05`, `lambda = 0.17501723653727247`, execute iff calibrated `p_fail <= lambda`.
+- Scientific limitations remain explicit in the app and docs: Phase 5A is feature-level synthetic drift only (not actual Qwen schema-drift re-inference), Phase 5C has no Llama predictions and is blocked, Phase 3 repeated-split sensitivity audit remains deferred, benchmark licensing/provenance and human label adjudication remain unresolved.
+- No remote Git, GitHub, API, push/pull/fetch, or cloud operation was performed. Redesign work remains local on branch `restructure/toolguard`.

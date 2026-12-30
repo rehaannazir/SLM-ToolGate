@@ -84,7 +84,7 @@ Residual caveat: Configuration C retains schema-alignment/context features that 
 
 ## 8. How ToolGuard uses the data
 
-- **Live Risk Assessment:** selects a real locked-test record, displays public fields and the 18 feature values, hides labels until after fresh inference, then reveals recorded truth.
+- **Risk Assessment:** selects a real locked-test record, displays public fields and the grouped 18-feature vector, hides labels and outcomes until after fresh inference, then reveals the recorded truth only after the explicit **REVEAL RECORDED OUTCOME** action.
 - **Dataset Explorer:** read-only summaries, filters, and existing EDA figures.
 - **Model Performance / Research Experiments:** reads frozen result tables; never recomputes labels or changes splits.
 - **No new inference on raw text:** ToolGuard does not call Qwen or derive new features from arbitrary prompts.

@@ -5,54 +5,109 @@ This guide explains how ToolGuard is put together, how a prediction flows end-to
 ## 1. Design goals
 
 1. **One source of truth for inference.** ToolGuard never implements a second model, calibrator, feature validator, or threshold rule. It calls the existing `src/gate/risk_gate.py` `RiskGate`.
-2. **Frozen artifacts stay frozen.** Original Phase 1–5 files remain in their existing paths. New code reads them; nothing is moved, retrained, refit, re-split, or overwritten.
+2. **Frozen artifacts stay frozen.** Original Phase 1–5 files remain in their existing paths. Application code reads them; nothing is moved, retrained, refit, re-split, or overwritten.
 3. **Transparent evidence scopes.** Training CV, calibration-partition CRC, locked-test evaluation, Weeks 7–8 replay, and Phase 5 exploratory diagnostics remain separated in the UI and docs.
 4. **Honest limitations.** No fabricated Qwen schema-drift re-inference, no simulated Llama predictions, no deployment guarantee claims.
 5. **Local and offline.** No GitHub/remote operations, no external API calls, no secret storage, no tool execution.
+6. **Modular presentation.** A thin router (`app.py`) dispatches to page modules; reusable UI components, caching, state, analytics, and a service layer keep concerns separated.
 
-## 2. Component architecture
+## 2. Module architecture
+
+```mermaid
+flowchart TD
+    APP[app.py thin router] --> NAV[ui/navigation.py sidebar shell]
+    NAV --> STATE[ui/state.py label-safe state]
+    NAV --> PAGES[ui/pages/* seven destinations]
+    PAGES --> COMP[ui/components/* layout, features, figures, result]
+    PAGES --> CACHE[ui/cache.py cached read-only services]
+    PAGES --> THEME[ui/theme.py palette + CSS]
+    CACHE --> SVC[services/* dataset, evaluation, integrity, system]
+    CACHE --> INF[services/inference_service.py]
+    STATE --> REPO[data/data_repository.py reveal_ground_truth]
+    INF --> VEC[get_feature_vector: exact 18 features]
+    INF --> GATECFG[config/settings.py]
+    INF --> GATE[src/gate RiskGate.from_artifacts]
+    GATE --> EVAL[RiskGate.evaluate feature_vector]
+    INF --> CMP[compare frozen Phase 4 row]
+    SVC --> CFG[config/settings.py + utils/paths.py]
+    SVC --> FROZEN[frozen data/models/results artifacts]
+    REPO --> FROZEN
+```
 
 ```text
-Streamlit UI (app.py)
-  ├── System Overview / Live Risk / Performance / Dataset / How It Works / Experiments / System Info
-  └── imports src/slm_toolgate services
-        ├── config.py      read YAML + verify consistency with gate constants
-        ├── data.py        read frozen cohort/split/raw/predictions; redact pre-inference labels
-        ├── model.py       extract 18 features → RiskGate.evaluate(); compare frozen Phase 4 row
-        ├── metrics.py     read frozen result tables/JSON/figures (no metric re-computation)
-        ├── integrity.py   reuse gate frozen verification + verify artifacts/manifest.json
-        └── paths.py       repository path resolution
+Streamlit presentation layer
+  app.py                          thin router: theme, session state, sidebar, page dispatch
+  src/slm_toolgate/ui/
+    theme.py                      palette constants, global CSS, status tones
+    navigation.py                 seven exact destinations, grouped sidebar buttons
+    state.py                      page/record/inference/reveal/verification state transitions
+    cache.py                      Streamlit cached config, data, metrics, figures, RiskGate resources
+    components/
+      layout.py                   escaped HTML/CSS helpers: headers, cards, tables, callouts, badges
+      features.py                 grouped exact-18 feature inspector
+      figures.py                  Plotly rendering helper
+      result.py                   decision panel, probability gauge, decision tones
+    pages/
+      overview.py                 headline evidence, risk-coverage, decision flow, presets
+      risk_assessment.py          label-safe record inspection, explicit inference, explicit reveal
+      model_performance.py        frozen evaluation and selection evidence
+      dataset_explorer.py         frozen cohort, categories, features, missingness, EDA
+      methodology.py              pipeline, schema, calibration/CRC rule, scopes, limitations
+      research_experiments.py     replay and Phase 5A/5B/5C diagnostics
+      system_diagnostics.py       availability, integrity, config, schema, hashes, 608-row check
+
+Service and support layer
+  src/slm_toolgate/services/
+    dataset_service.py            frozen summary loaders, verified presets
+    evaluation_service.py         frozen metric/result tables and JSON access
+    inference_service.py          exact 18 features -> RiskGate.evaluate(); Phase 4 comparison
+    integrity_service.py          frozen gate verification + artifact manifest verification
+    system_service.py             availability, dependency, environment, docs catalog, status snapshot
+  src/slm_toolgate/analytics/
+    metrics.py                    chart-data transforms and feature grouping helpers
+    visualizations.py             shared dark Plotly figure builders
+  src/slm_toolgate/config/settings.py   read-only YAML loading + consistency validation
+  src/slm_toolgate/data/data_repository.py  read-only frozen data access + label redaction
+  src/slm_toolgate/domain/schemas.py    InferenceOutcome, IntegrityCheck, tolerance constant
+  src/slm_toolgate/utils/         paths.py + formatting.py
+  src/slm_toolgate/{model,metrics,integrity,paths}.py  compatibility re-export shims
 
 Existing frozen implementation (unchanged)
-  ├── src/gate/gate_config.py    hashes, feature names, policy constants, verification
-  ├── src/gate/risk_gate.py      validation + LightGBM + Platt + CRC decision
-  ├── src/gate/schemas.py        GateConfig / GateResult
-  └── frozen data/models/results under data/, models/, results/
+  src/gate/gate_config.py         hashes, feature names, policy constants, verification
+  src/gate/risk_gate.py           validation + LightGBM + Platt + CRC decision
+  src/gate/schemas.py             GateConfig / GateResult
+  frozen data/, models/, results/
 ```
 
 ### Why a service layer?
 
-`app.py` stays focused on presentation and session state. The `slm_toolgate` package centralizes read-only access to files and wraps `RiskGate` without duplicating its prediction logic. YAML files under `configs/` describe paths, features, model/calibrator hashes, and policy constants for display/tooling, but `validate_config_consistency()` checks them against `src/gate/gate_config.py` at runtime.
+`app.py` stays a thin router focused on theme injection, session state initialization, sidebar rendering, and page dispatch. Page modules contain presentation logic only and never import joblib, LightGBM, or `src/gate` directly. The service layer centralizes read-only access to files and wraps `RiskGate` without duplicating its prediction logic. YAML files under `configs/` describe paths, features, model/calibrator hashes, and policy constants for display/tooling, but `validate_config_consistency()` checks them against `src/gate/gate_config.py` at runtime. `scripts/repo_checks.py` enforces the UI/service architecture boundary.
+
+### Compatibility shims
+
+Flat modules `src/slm_toolgate/model.py`, `metrics.py`, `integrity.py`, and `paths.py` remain as thin re-export shims so existing imports continue to work. `config` and `data` are now packages (`config/settings.py`, `data/data_repository.py`) with `__init__.py` re-exports. No duplicate logic exists in the shims.
 
 ## 3. Fresh inference flow
 
-When a user selects a locked-test record and clicks **Run fresh inference**:
+When a user selects a locked-test record and clicks **RUN RISK ASSESSMENT**:
 
-1. `run_fresh_inference(record_id)` confirms the record is in the 608-row locked test.
-2. It verifies frozen artifacts with `verify_all_frozen_artifacts()` and `verify_gate_frozen_inputs()`.
-3. `data.get_feature_vector()` reads the exact 18 Configuration C values from `phase2_official_ast_v1.csv`.
-4. `RiskGate.evaluate(feature_vector)`:
+1. `ui/pages/risk_assessment.py` calls `services/inference_service.py` `run_fresh_inference(record_id)`.
+2. The service confirms the record is in the 608-row locked test.
+3. It verifies frozen artifacts with `verify_all_frozen_artifacts()` and `verify_gate_frozen_inputs()`.
+4. `data/data_repository.py` `get_feature_vector()` reads the exact 18 Configuration C values from `phase2_official_ast_v1.csv`.
+5. `RiskGate.from_artifacts()` loads the frozen model/calibrator/policy, and `RiskGate.evaluate(feature_vector)`:
    - validates exact feature names, rejects unexpected/missing names, rejects non-numeric/boolean/infinite/out-of-range values, enforces integral counts;
    - permits missing values only for the three approved structural features and records which were imputed by the frozen median imputer;
    - computes raw failure probability with LightGBM C;
    - applies frozen Platt calibration;
-   - applies `apply_frozen_decision(p_cal, lambda)`: execute iff `p_cal <= lambda`.
-5. `model.py` times the actual `RiskGate.evaluate()` call and compares the fresh raw probability, calibrated probability, and decision with the frozen Phase 4 row for that ID (tolerance `1e-6`; current outputs match exactly).
-6. The UI displays results; only then does `reveal_ground_truth()` return the recorded `y_loss` and revealed details.
+   - applies the frozen CRC decision rule: execute iff calibrated `p_fail <= lambda`.
+6. The service times the actual `RiskGate.evaluate()` call and compares fresh raw probability, calibrated probability, and decision with the frozen Phase 4 row for that ID (tolerance `1e-6`; current outputs match exactly).
+7. The UI records the inference bundle in session state and renders the decision panel, probabilities, λ, timing, integrity status, policy reason, and Phase 4 comparison. **Ground truth is not fetched.**
+8. A separate explicit click on **REVEAL RECORDED OUTCOME** calls `ui/state.py` `reveal_current_outcome(selected_id)`, which requires an inference bundle for that same record before calling `data/data_repository.py` `reveal_ground_truth()`.
 
 ### Label-hiding design
 
-`data.get_public_record()` returns only safe metadata, question/tools/parsed calls/raw response, public field inventory, and the 18 features. It excludes label/ground-truth fields (`y_loss`, ground truth JSON, label fields, AST error details). `reveal_ground_truth()` is called only after inference completes. Switching records clears the current inference bundle.
+`get_public_record()` returns only safe metadata, question/tools/parsed calls/raw response, public field inventory, and the 18 features. It excludes label/ground-truth fields (`y_loss`, ground truth JSON, label fields, AST error details). `ui/cache.py` strips `y_loss` even from UI preset metadata. `reveal_ground_truth()` is called only through the explicit post-inference state transition. Selecting a different record calls `clear_inference_state()` so both inference and revealed outcome are discarded. `risk_assessment.py` never calls `reveal_ground_truth()` directly.
 
 ## 4. Input schema and validation
 
@@ -104,7 +159,7 @@ Three layers:
    - official cohort, frozen split, model, Platt calibrator, CRC threshold table;
    - Phase 2 snapshot (71 files), Phase 3 manifest (28 artifacts), Phase 4 manifest (18 artifacts + generated hashes);
    - 119 frozen files combined unchanged.
-2. **App runtime checks** in `slm_toolgate.integrity` call the existing verification functions, never replace them. Failed checks are shown as failures, not swallowed.
+2. **App runtime checks** in `services/integrity_service.py` call the existing verification functions, never replace them. Failed checks are shown as failures, not swallowed.
 3. **Deliverable manifest** `artifacts/manifest.json` hashes frozen outputs, supporting reports/figures, PDF reference, app/config/docs/notebooks/scripts/tests. `scripts/verify_artifacts.py` verifies it.
 
 ## 8. Evidence scopes

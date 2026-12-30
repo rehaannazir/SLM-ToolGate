@@ -19,31 +19,52 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the printed local URL (normally `http://localhost:8501`). Go to **Live Risk Assessment**, choose a verified preset such as `java_10`, and click **Run fresh inference**.
+Open the printed local URL (normally `http://localhost:8501`). Go to **Risk Assessment**, choose a verified preset such as `java_10`, click **RUN RISK ASSESSMENT**, inspect the frozen Phase 4 comparison, and use **REVEAL RECORDED OUTCOME** only when you want to display the recorded label.
 
 See the beginner-friendly [Installation Guide](docs/01_INSTALLATION_GUIDE.md) and the [Documentation Index](docs/00_DOCUMENTATION_INDEX.md) for all guides.
 
-## ToolGuard pages
+## Interface and visual system
 
-| Page | What it shows |
+ToolGuard uses a single restrained dark research-console design: deep slate surfaces (`#0A0F14`, `#0E151D`, `#121C26`, `#17232E`), translucent borders, high-legibility text (`#EAF2F5`, `#99ABB6`, `#6F8290`), and semantic accents for actions and evidence states (`#67E3D0` teal, `#80A7FF` blue, `#65D6A5` green, `#F0BC72` amber, `#F07D85` rose). A custom sidebar shell replaces the default Streamlit radio navigation, shared Plotly templates keep charts visually consistent, and reusable HTML/CSS components keep cards, callouts, tables, and headings consistent across pages. CSS and theme tokens live in `src/slm_toolgate/ui/theme.py`; page logic lives in `src/slm_toolgate/ui/pages/`.
+
+## ToolGuard destinations
+
+| Destination | What it shows |
 |---|---|
-| **System Overview** | Headline locked-test results, frozen policy, pipeline, evidence-scope warning |
-| **Live Risk Assessment** | Select a real locked-test record, inspect fields and 18 exact features, run fresh inference, compare with frozen Phase 4, and reveal ground truth only after inference |
-| **Model Performance** | Frozen model/calibration comparison, selected policy metrics, category diagnostics, existing figures |
-| **Dataset Explorer** | Cohort/split summaries, category explorer, missingness/feature explorer, EDA figures |
-| **How the System Works** | Plain-language and technical explanation of schema, calibration, CRC rule, and limitations |
-| **Research Experiments** | Phase 5A synthetic schema drift, Phase 5B window recalibration, Phase 5C blocked Llama check, consolidated comparison |
-| **System Information** | Live frozen-artifact integrity checks, runtime/policy details, full 608-row fresh inference verification, documentation map |
+| **Overview** | Headline locked-test results, risk–coverage and decision-footprint charts, frozen policy, decision flow, evidence-scope warning and preset summary |
+| **Risk Assessment** | Select any of the 608 locked-test records or a verified preset, inspect label-safe context and the grouped 18-feature Configuration C vector, run fresh `RiskGate` inference on explicit click, compare with frozen Phase 4, and reveal the recorded outcome only after a separate explicit action |
+| **Model Performance** | Frozen model/calibration comparison charts and tables, selected policy metrics, category diagnostics, and existing figures with scope captions |
+| **Dataset Explorer** | Cohort/split charts and summaries, category explorer, approved structural missingness, interactive feature summaries, and EDA figures |
+| **Methodology** | Seven-stage evidence pipeline, end-to-end decision path, exact 18-feature schema, calibration formula, CRC rule, evidence scopes, and explicit limitations |
+| **Research Experiments** | Offline replay cards; Phase 5A synthetic schema drift, Phase 5B window recalibration, Phase 5C blocked Llama check, and consolidated comparison |
+| **System Diagnostics** | Actual artifact availability, dependency, configuration, schema, hash, manifest and runtime checks; on-demand **VERIFY COMPLETE LOCKED TEST** across all 608 records; documentation map and limitations |
 
 ### Verified live presets
 
-| Record ID | Expected decision | Frozen calibrated `p_fail` | Revealed label (after inference) |
+| Record ID | Expected decision | Frozen calibrated `p_fail` | Revealed label (only after explicit reveal) |
 |---|---|---:|---|
 | `java_10` | EXECUTE | 0.067227 | `y_loss = 0` (success) |
 | `java_14` | ABSTAIN | 0.346912 | `y_loss = 1` (failure) |
-| `live_multiple_226-100-0` | ABSTAIN | 0.321954 | `y_loss = 1` (failure; approved structural missingness handled by frozen median imputer) |
+| `live_multiple_226-100-0` | ABSTAIN | 0.321954 | `y_loss = 1` (failure; all three approved structural-missing features imputed by the frozen median imputer) |
 
-The application calls the existing `src/gate/risk_gate.py` `RiskGate.evaluate()` directly for every click. It never duplicates or mocks prediction, calibration, or policy logic.
+Preset decisions are verified against frozen Phase 4 predictions at load time. The application calls the existing `src/gate/risk_gate.py` `RiskGate.from_artifacts()` / `RiskGate.evaluate()` implementation for every click through `src/slm_toolgate/services/inference_service.py`. It never duplicates or mocks prediction, calibration, or policy logic. Before inference and reveal, ground-truth values and label fields are absent from the UI and session state; UI preset metadata has `y_loss` stripped.
+
+## Screenshots (browser visual QA)
+
+Captured at 1440×900 from the real Streamlit server and reviewed for layout, contrast, labels, and state behavior (details in [`reports/UI_REDESIGN_AND_QA.md`](reports/UI_REDESIGN_AND_QA.md)).
+
+| Destination / state | Screenshot |
+|---|---|
+| Overview | [`01_overview.png`](docs/screenshots/01_overview.png) |
+| Risk Assessment — pre-inference (label hidden) | [`02_risk_assessment_pre_inference.png`](docs/screenshots/02_risk_assessment_pre_inference.png) |
+| Risk Assessment — EXECUTE result | [`03_risk_assessment_execute.png`](docs/screenshots/03_risk_assessment_execute.png) |
+| Risk Assessment — ABSTAIN result | [`04_risk_assessment_abstain.png`](docs/screenshots/04_risk_assessment_abstain.png) |
+| Risk Assessment — revealed recorded outcome | [`05_risk_assessment_revealed.png`](docs/screenshots/05_risk_assessment_revealed.png) |
+| Model Performance | [`06_model_performance.png`](docs/screenshots/06_model_performance.png) |
+| Dataset Explorer | [`07_dataset_explorer.png`](docs/screenshots/07_dataset_explorer.png) |
+| Methodology | [`08_methodology.png`](docs/screenshots/08_methodology.png) |
+| Research Experiments | [`09_research_experiments.png`](docs/screenshots/09_research_experiments.png) |
+| System Diagnostics | [`10_system_diagnostics.png`](docs/screenshots/10_system_diagnostics.png) |
 
 ## Key results (descriptive frozen evidence)
 
@@ -67,10 +88,10 @@ Run from the project root:
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
 
-# Complete pytest suite (existing 158 research tests + new ToolGuard tests)
+# Complete pytest suite (existing research tests + ToolGuard tests)
 python scripts/run_tests.py
 
-# Repository structure, links, forbidden-framework, config, integrity, manifest checks
+# Repository structure, links, forbidden-framework, architecture boundary, config, integrity, manifest checks
 python scripts/check_repository.py
 
 # Verify every artifact in artifacts/manifest.json
@@ -94,69 +115,83 @@ python src/run_project_pipeline.py
 python src/run_phase5_pipeline.py
 ```
 
-## Repository layout
+## Repository layout (actual)
 
 ```text
 SLM-ToolGate/
-├── app.py                      # ToolGuard Streamlit application (7 pages)
-├── configs/                    # YAML configs mirrored to frozen gate constants
+├── app.py                              # Thin Streamlit router (custom navigation + page dispatch)
+├── .streamlit/config.toml              # Dark theme + headless server config
+├── configs/                            # project/model/features/crc YAML mirrored to frozen gate
 ├── src/
-│   ├── gate/                   # Frozen RiskGate implementation (unchanged)
-│   ├── slm_toolgate/           # New read-only application service layer
-│   └── ...                     # Existing Phase 1–5 scripts (unchanged)
-├── data/                       # Frozen local data (ignored by Git; licensing caution)
-├── models/                     # Frozen local model/calibrator (ignored by Git)
-├── results/                    # Frozen local research results (ignored by Git)
-├── reports/                    # Existing research reports + new audit/EDA/execution reports
-├── docs/                       # Numbered guides + preserved EDA PDF/reference text
-├── notebooks/                  # Executed walkthrough + evidence review notebooks
-├── scripts/                    # Test, manifest, repository, notebook, smoke-test scripts
-├── artifacts/manifest.json     # SHA-256 + byte size manifest of deliverables
-├── tests/                      # Existing 158-test suite + new ToolGuard tests
-├── .github/workflows/          # CPU-only honest CI checks
-├── .streamlit/config.toml      # Local Streamlit theme/server config
-├── README.md                   # This file
-├── DATA_CARD.md                # Data provenance, labels, splits, governance
-├── REPRODUCIBILITY.md          # Deterministic seeds, commands, hashes
-└── LICENSE                     # MIT for original code/docs; data excluded
+│   ├── gate/                           # Frozen RiskGate implementation (unchanged)
+│   ├── slm_toolgate/
+│   │   ├── config/                     # __init__.py (exports) + settings.py (YAML + validation)
+│   │   ├── data/                       # __init__.py (exports) + data_repository.py (frozen reads, redaction)
+│   │   ├── domain/                     # __init__.py + schemas.py (InferenceOutcome, IntegrityCheck)
+│   │   ├── services/                   # dataset/evaluation/inference/integrity/system services
+│   │   ├── analytics/                  # metrics.py transforms + visualizations.py (shared dark Plotly)
+│   │   ├── ui/
+│   │   │   ├── theme.py                # Palette, tones, global CSS
+│   │   │   ├── navigation.py           # Custom sidebar shell + destination metadata
+│   │   │   ├── state.py                # Navigation, label-safe inference/reveal state
+│   │   │   ├── cache.py                # Cached config/data/metrics/figures/RiskGate resources
+│   │   │   ├── components/             # layout, features (grouped 18), figures, result
+│   │   │   └── pages/                  # Seven destination page modules
+│   │   ├── utils/                      # paths.py + formatting.py
+│   │   ├── model.py / metrics.py / integrity.py / paths.py   # Compatibility re-export shims
+│   │   └── __init__.py
+│   └── ...                             # Existing Phase 1–5 scripts (unchanged)
+├── data/                               # Frozen local data (ignored by Git; licensing caution)
+├── models/                             # Frozen local model/calibrator (ignored by Git)
+├── results/                            # Frozen local research results (ignored by Git)
+├── reports/                            # Research reports + audit/QA/redesign/execution reports
+├── docs/                               # Numbered guides, references/, screenshots/
+├── notebooks/                          # Executed walkthrough + evidence review notebooks
+├── scripts/                            # Test, manifest, repository, notebook, smoke-test scripts
+├── artifacts/manifest.json             # SHA-256 + byte size manifest of deliverables
+├── tests/                              # Existing research tests + ToolGuard test modules
+├── .github/workflows/                  # CPU-only honest CI checks
+├── README.md / DATA_CARD.md / REPRODUCIBILITY.md / LICENSE
 ```
-
-## Documentation map
-
-Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
-
-- [`docs/01_INSTALLATION_GUIDE.md`](docs/01_INSTALLATION_GUIDE.md) — installation, launch, first-run checklist.
-- [`docs/02_TOOLGUARD_USER_GUIDE.md`](docs/02_TOOLGUARD_USER_GUIDE.md) — every ToolGuard page and live demo walkthrough.
-- [`docs/03_SYSTEM_GUIDE.md`](docs/03_SYSTEM_GUIDE.md) — architecture, inference flow, validation, calibration, CRC.
-- [`docs/04_DATA_AND_FEATURES.md`](docs/04_DATA_AND_FEATURES.md) — dataset, splits, 18-feature schema, missingness, governance.
-- [`docs/05_REPRODUCIBILITY_AND_TESTING.md`](docs/05_REPRODUCIBILITY_AND_TESTING.md) — scripts, tests, manifest, notebooks, CI.
-- [`docs/06_PRESENTATION_GUIDE.md`](docs/06_PRESENTATION_GUIDE.md) — 12-section presentation and live demo script.
-- [`docs/07_TROUBLESHOOTING_AND_FAQ.md`](docs/07_TROUBLESHOOTING_AND_FAQ.md) — common errors and honest scope answers.
-- [`reports/00_REPOSITORY_AUDIT.md`](reports/00_REPOSITORY_AUDIT.md) — pre-restructuring audit.
-- [`reports/05_EDA_REPORT.md`](reports/05_EDA_REPORT.md) — EDA report from the supplied PDF and frozen cohort.
-- [`reports/06_MODEL_PERFORMANCE_AND_VALIDATION.md`](reports/06_MODEL_PERFORMANCE_AND_VALIDATION.md) — consolidated model/CRC/Phase 5 evidence.
-- [`reports/RESTRUCTURING_CHANGELOG.md`](reports/RESTRUCTURING_CHANGELOG.md) — what changed and what stayed frozen.
-- [`reports/FINAL_PROJECT_REPORT.md`](reports/FINAL_PROJECT_REPORT.md) — authoritative 18-section Phase 1–5 research report.
-- [`reports/FINAL_PRESENTATION_OUTLINE.md`](reports/FINAL_PRESENTATION_OUTLINE.md) — existing 12-section research outline.
-- [`reports/FINAL_EXECUTION_REPORT.md`](reports/FINAL_EXECUTION_REPORT.md) — final local validation and execution report.
-- [`reports/phase5/PHASE5_EXECUTION_SUMMARY.md`](reports/phase5/PHASE5_EXECUTION_SUMMARY.md) — Phase 5 A–K summary and outstanding issues.
-- [`DATA_CARD.md`](DATA_CARD.md) — dataset composition, labels, splits, licensing status.
-- [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) — commands, pinned environment, hashes, deterministic behavior.
-- [`requirements.txt`](requirements.txt) — pinned Python dependencies.
 
 ## Project architecture
 
+```mermaid
+flowchart TD
+    A[app.py thin router] --> B[ui/navigation.py sidebar shell]
+    B --> C[ui/pages/* seven destinations]
+    C --> D[ui/components/* layout, features, figures, result]
+    C --> E[ui/cache.py cached read-only services]
+    C --> F[ui/state.py label-safe session transitions]
+    E --> G[services/* dataset, evaluation, integrity, system]
+    E --> H[services/inference_service.py]
+    F --> I[data/data_repository.py reveal_ground_truth]
+    H --> J[get_feature_vector - exact 18 features]
+    H --> K[gate/RiskGate.from_artifacts]
+    K --> L[gate/RiskGate.evaluate]
+    H --> M[compare with frozen Phase 4]
+    G --> N[config/settings.py + utils/paths.py]
+    G --> O[frozen data/results artifacts]
+    I --> O
+```
+
 ```text
-Streamlit UI (app.py)
-  └── src/slm_toolgate services (read-only wrappers)
-        ├── config.py     YAML + consistency check against frozen gate constants
-        ├── data.py       frozen cohort/split/raw/predictions; label redaction
-        ├── model.py      exact 18 features → RiskGate.evaluate(); frozen comparison
-        ├── metrics.py    reads frozen evidence tables/JSON/figures
-        ├── integrity.py  frozen gate verification + artifact manifest verification
-        └── paths.py      repository path resolution
-              │
-              ▼
+Streamlit UI layer (app.py + src/slm_toolgate/ui)
+  ├── theme.py / navigation.py / state.py / cache.py
+  ├── components/ (layout, features, figures, result)
+  └── pages/ (overview, risk_assessment, model_performance, dataset_explorer,
+              methodology, research_experiments, system_diagnostics)
+        │
+        ▼
+Service layer (src/slm_toolgate/services + domain + analytics + config + data)
+  ├── inference_service.py     exact 18 features → RiskGate.evaluate(); frozen comparison
+  ├── dataset_service.py       frozen summaries, presets
+  ├── evaluation_service.py    frozen evidence tables/JSON/figures
+  ├── integrity_service.py     frozen gate verification + manifest verification
+  ├── system_service.py        availability, config, schema, environment, dependencies
+  └── compatibility shims      model.py / metrics.py / integrity.py / paths.py
+        │
+        ▼
 Existing frozen src/gate/ (unchanged)
   ├── gate_config.py    hashes, feature list, policy constants, verification
   ├── risk_gate.py      validation + LightGBM + Platt + CRC decision
@@ -200,6 +235,28 @@ The supplied 6-page EDA PDF is preserved unmodified at [`docs/references/EDA_Ori
 - The Phase 3 repeated-split realized-risk audit (500–1,000 splits) remains deferred; Phase 5B window diagnostics are separate and do not replace it.
 - Upstream BFCL source JSON was not supplied; benchmark licensing/provenance and human label adjudication remain unresolved.
 - Configuration C retains schema-alignment/context features that may act as benchmark proxies; they are not established as deployment-safe.
+
+## Documentation map
+
+Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
+
+- [`docs/01_INSTALLATION_GUIDE.md`](docs/01_INSTALLATION_GUIDE.md) — installation, launch, first-run checklist.
+- [`docs/02_TOOLGUARD_USER_GUIDE.md`](docs/02_TOOLGUARD_USER_GUIDE.md) — redesigned destinations and live demo walkthrough.
+- [`docs/03_SYSTEM_GUIDE.md`](docs/03_SYSTEM_GUIDE.md) — architecture, module map, inference flow, validation, calibration, CRC.
+- [`docs/04_DATA_AND_FEATURES.md`](docs/04_DATA_AND_FEATURES.md) — dataset, splits, 18-feature schema, missingness, governance.
+- [`docs/05_REPRODUCIBILITY_AND_TESTING.md`](docs/05_REPRODUCIBILITY_AND_TESTING.md) — scripts, tests, manifest, notebooks, CI.
+- [`docs/06_PRESENTATION_GUIDE.md`](docs/06_PRESENTATION_GUIDE.md) — 12-section presentation and live demo script.
+- [`docs/07_TROUBLESHOOTING_AND_FAQ.md`](docs/07_TROUBLESHOOTING_AND_FAQ.md) — common errors and honest scope answers.
+- [`reports/UI_AND_ARCHITECTURE_AUDIT.md`](reports/UI_AND_ARCHITECTURE_AUDIT.md) — pre-redesign audit of the 19 requested areas.
+- [`reports/UI_REDESIGN_AND_QA.md`](reports/UI_REDESIGN_AND_QA.md) — visual redesign verification and real browser QA log.
+- [`reports/RESTRUCTURING_CHANGELOG.md`](reports/RESTRUCTURING_CHANGELOG.md) — what changed, moved, or was cleaned and why.
+- [`reports/FINAL_REDESIGN_EXECUTION_REPORT.md`](reports/FINAL_REDESIGN_EXECUTION_REPORT.md) — final redesign validation and delivery report.
+- [`reports/FINAL_PROJECT_REPORT.md`](reports/FINAL_PROJECT_REPORT.md) — authoritative 18-section Phase 1–5 research report.
+- [`reports/FINAL_EXECUTION_REPORT.md`](reports/FINAL_EXECUTION_REPORT.md) — prior restructuring validation and execution report.
+- [`reports/phase5/PHASE5_EXECUTION_SUMMARY.md`](reports/phase5/PHASE5_EXECUTION_SUMMARY.md) — Phase 5 A–K summary and outstanding issues.
+- [`DATA_CARD.md`](DATA_CARD.md) — dataset composition, labels, splits, licensing status.
+- [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) — commands, pinned environment, hashes, deterministic behavior.
+- [`requirements.txt`](requirements.txt) — pinned Python dependencies.
 
 ## Citation
 

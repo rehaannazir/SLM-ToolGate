@@ -24,8 +24,43 @@ REQUIRED_PATHS = [
     "configs/features.yaml",
     "configs/crc.yaml",
     "src/slm_toolgate/__init__.py",
-    "src/slm_toolgate/config.py",
-    "src/slm_toolgate/data.py",
+    "src/slm_toolgate/config/__init__.py",
+    "src/slm_toolgate/config/settings.py",
+    "src/slm_toolgate/data/__init__.py",
+    "src/slm_toolgate/data/data_repository.py",
+    "src/slm_toolgate/domain/__init__.py",
+    "src/slm_toolgate/domain/schemas.py",
+    "src/slm_toolgate/services/__init__.py",
+    "src/slm_toolgate/services/dataset_service.py",
+    "src/slm_toolgate/services/evaluation_service.py",
+    "src/slm_toolgate/services/inference_service.py",
+    "src/slm_toolgate/services/integrity_service.py",
+    "src/slm_toolgate/services/system_service.py",
+    "src/slm_toolgate/analytics/__init__.py",
+    "src/slm_toolgate/analytics/metrics.py",
+    "src/slm_toolgate/analytics/visualizations.py",
+    "src/slm_toolgate/ui/__init__.py",
+    "src/slm_toolgate/ui/cache.py",
+    "src/slm_toolgate/ui/navigation.py",
+    "src/slm_toolgate/ui/state.py",
+    "src/slm_toolgate/ui/theme.py",
+    "src/slm_toolgate/ui/components/__init__.py",
+    "src/slm_toolgate/ui/components/features.py",
+    "src/slm_toolgate/ui/components/figures.py",
+    "src/slm_toolgate/ui/components/layout.py",
+    "src/slm_toolgate/ui/components/result.py",
+    "src/slm_toolgate/ui/pages/__init__.py",
+    "src/slm_toolgate/ui/pages/dataset_explorer.py",
+    "src/slm_toolgate/ui/pages/methodology.py",
+    "src/slm_toolgate/ui/pages/model_performance.py",
+    "src/slm_toolgate/ui/pages/overview.py",
+    "src/slm_toolgate/ui/pages/research_experiments.py",
+    "src/slm_toolgate/ui/pages/risk_assessment.py",
+    "src/slm_toolgate/ui/pages/system_diagnostics.py",
+    "src/slm_toolgate/utils/__init__.py",
+    "src/slm_toolgate/utils/formatting.py",
+    "src/slm_toolgate/utils/paths.py",
+    # Backwards-compatible flat shims
     "src/slm_toolgate/model.py",
     "src/slm_toolgate/metrics.py",
     "src/slm_toolgate/integrity.py",
@@ -43,6 +78,9 @@ REQUIRED_PATHS = [
     "reports/05_EDA_REPORT.md",
     "reports/RESTRUCTURING_CHANGELOG.md",
     "reports/FINAL_EXECUTION_REPORT.md",
+    "reports/UI_AND_ARCHITECTURE_AUDIT.md",
+    "reports/UI_REDESIGN_AND_QA.md",
+    "reports/FINAL_REDESIGN_EXECUTION_REPORT.md",
     "reports/FINAL_PROJECT_REPORT.md",
     "reports/FINAL_PRESENTATION_OUTLINE.md",
     "artifacts/manifest.json",
@@ -122,6 +160,9 @@ def _markdown_files_for_link_check(root: Path) -> List[Path]:
         "05_EDA_REPORT.md",
         "RESTRUCTURING_CHANGELOG.md",
         "FINAL_EXECUTION_REPORT.md",
+        "UI_AND_ARCHITECTURE_AUDIT.md",
+        "UI_REDESIGN_AND_QA.md",
+        "FINAL_REDESIGN_EXECUTION_REPORT.md",
     ):
         path = root / "reports" / name
         if path.exists():
@@ -182,6 +223,63 @@ def check_no_secrets(root: Path = ROOT) -> Dict[str, Any]:
             "No .env or .streamlit/secrets.toml files present"
             if not suspicious
             else f"Secret-like local files present: {suspicious}"
+        ),
+    }
+
+
+def _imported_modules(path: Path) -> set[str]:
+    import ast
+
+    tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                modules.add(alias.name.split(".")[0])
+                modules.add(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules.add(node.module.split(".")[0])
+            modules.add(node.module)
+    return modules
+
+
+def check_ui_architecture_boundary(root: Path = ROOT) -> Dict[str, Any]:
+    """Ensure the presentation layer never loads models or duplicates policy logic."""
+    violations: List[str] = []
+    forbidden_import_roots = {"gate", "joblib", "lightgbm"}
+    app_path = root / "app.py"
+    app_modules = _imported_modules(app_path)
+    for bad in sorted(forbidden_import_roots & app_modules):
+        violations.append(f"app.py imports forbidden module {bad!r}")
+    if ".joblib" in app_path.read_text(encoding="utf-8", errors="ignore"):
+        violations.append("app.py references .joblib artifacts")
+    ui_dir = root / "src" / "slm_toolgate" / "ui"
+    for path in sorted(ui_dir.rglob("*.py")):
+        relative = path.relative_to(root).as_posix()
+        modules = _imported_modules(path)
+        for bad in sorted(forbidden_import_roots & modules):
+            violations.append(f"{relative} imports forbidden module {bad!r}")
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if ".joblib" in text or "joblib.load" in text:
+            violations.append(f"{relative} references model artifact loading directly")
+    service_dir = root / "src" / "slm_toolgate" / "services"
+    gate_loads = []
+    for path in sorted(service_dir.rglob("*.py")):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if "RiskGate.from_artifacts()" in text:
+            gate_loads.append(path.name)
+    if gate_loads != ["inference_service.py"]:
+        violations.append(f"Unexpected RiskGate.from_artifacts() locations: {gate_loads}")
+    inference_text = (service_dir / "inference_service.py").read_text(encoding="utf-8")
+    if "gate.evaluate(feature_vector)" not in inference_text:
+        violations.append("inference_service.py does not call gate.evaluate(feature_vector)")
+    return {
+        "name": "ui_architecture_boundary",
+        "ok": not violations,
+        "detail": (
+            "UI layer delegates inference to services; only inference_service loads RiskGate"
+            if not violations
+            else "; ".join(violations)
         ),
     }
 
@@ -259,6 +357,7 @@ def run_all_checks(skip_artifact_checks: bool = False) -> List[Dict[str, Any]]:
         check_no_forbidden_frameworks(),
         check_docs_links(),
         check_no_secrets(),
+        check_ui_architecture_boundary(),
         check_config_consistency(),
     ]
     if not skip_artifact_checks:

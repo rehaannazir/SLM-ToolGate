@@ -98,17 +98,18 @@ Streamlit prints a local URL, normally `http://localhost:8501`. Open it in your 
 
 ## 7. First successful run checklist
 
-1. The app opens on **System Overview** without an error banner.
-2. The sidebar shows all seven ToolGuard pages.
-3. Go to **Live Risk Assessment** and click the verified preset `Verified EXECUTE example (java_10)`.
-4. The selected record is `java_10`; its label is **not** visible yet.
-5. Click **Run fresh inference**. You should see:
+1. The app opens on **Overview** without an error banner.
+2. The sidebar shows all seven ToolGuard destinations: Overview, Risk Assessment, Model Performance, Dataset Explorer, Methodology, Research Experiments, System Diagnostics.
+3. Go to **Risk Assessment** and click the verified preset `Load EXECUTE · java_10`.
+4. The selected record is `java_10`; its label is **not** visible yet (`Ground truth hidden until inference`).
+5. Click **RUN RISK ASSESSMENT**. You should see:
    - raw probability ≈ `0.150114`
    - calibrated `p_fail` ≈ `0.067227`
    - frozen threshold `λ = 0.175017`
    - decision **EXECUTE**
-   - integrity verified, fresh/frozen comparison matched, and only then the recorded outcome (`y_loss = 0`, success) revealed.
-6. Go to **System Information** and confirm frozen integrity checks report `PASSED`. Optionally click **Run 608-row fresh inference verification** and confirm 0 mismatches.
+   - integrity verified and fresh/frozen comparison matched.
+   - The ground truth remains hidden until you click **REVEAL RECORDED OUTCOME**; only then is `y_loss = 0` (success) displayed.
+6. Go to **System Diagnostics** and confirm frozen integrity checks report `PASSED`. Optionally click **VERIFY COMPLETE LOCKED TEST** and confirm 0 mismatches across 608 rows.
 
 ## 8. Optional validation commands
 

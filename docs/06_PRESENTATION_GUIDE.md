@@ -20,7 +20,7 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 
 - Show title, frozen policy line: `LightGBM C → Platt → group CRC`, `alpha = 0.05`, `lambda = 0.17501723653727247`; execute iff calibrated `p_fail <= lambda`.
 - State local demo scope: recorded benchmark feature vectors only; no new Qwen generation; no tool execution.
-- Optional visual: ToolGuard System Overview screenshot / live app.
+- Optional visual: ToolGuard **Overview** screenshot (`docs/screenshots/01_overview.png`) or live app.
 
 ## 2. Problem and motivation
 
@@ -38,6 +38,7 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 - Group-disjoint split: 1,215 train / 608 calibration / 608 locked test; zero group overlap.
 - Known limitations: upstream source JSON not supplied; BFCL licensing/redistribution unverified; human label adjudication incomplete.
 - Link [DATA_CARD.md](../DATA_CARD.md) and [05_EDA_REPORT.md](../reports/05_EDA_REPORT.md).
+- Optional visual: **Dataset Explorer** screenshot (`docs/screenshots/07_dataset_explorer.png`).
 
 ## 4. Features and validation
 
@@ -47,6 +48,7 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 - Only `schema_complexity`, `argument_count_ratio`, `query_tool_cosine` may be missing (6 rows, 18 cells); all other missing/invalid values rejected.
 - Prohibited inputs include IDs, labels, group IDs, raw text/responses, ground truth.
 - Caveat: Configuration C retains schema-alignment features that may be benchmark proxies; not established as deployment-safe.
+- Optional visual: **Methodology** screenshot (`docs/screenshots/08_methodology.png`).
 
 ## 5. Model selection (training grouped CV)
 
@@ -80,7 +82,7 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 - Empirical joint risk 0.039474; group bounded loss 0.041522; conditional failure rate 0.068571 (> alpha).
 - All-execute baseline: joint risk 0.243421; 124 executed failures avoided vs baseline (83.78% of failures).
 - Calibrated test metrics: Brier 0.107116, log loss 0.354387, ECE 0.049859, AP 0.772272, ROC-AUC 0.879039.
-- Visuals: `reports/figures/risk_coverage_curves.png`, `reports/phase4/figures/calibrated_reliability_diagram.png`.
+- Visuals: `reports/figures/risk_coverage_curves.png`, `reports/phase4/figures/calibrated_reliability_diagram.png`; or **Model Performance** screenshot (`docs/screenshots/06_model_performance.png`).
 
 ## 9. Category diagnostics and fairness cautions
 
@@ -97,13 +99,16 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 
 Suggested demo sequence (2–3 minutes):
 
-1. Open **System Overview**; point out frozen policy badge and scope warning.
-2. Go to **Live Risk Assessment**; select `java_10` preset; show label hidden and feature vector.
-3. Click **Run fresh inference**; show raw `0.150114`, calibrated `0.067227`, lambda `0.175017`, decision **EXECUTE**, integrity verified, fresh vs frozen match, then revealed success.
-4. Select `java_14` preset (label resets hidden); run inference; show ABSTAIN with calibrated `0.346912`, then revealed failure.
-5. Optionally select `live_multiple_226-100-0`; show approved missing-feature imputation note and ABSTAIN, then revealed failure.
-6. Go to **System Information**; show integrity checks pass; if time, run 608-row verification and show 0 mismatches.
-7. Open **Research Experiments** to show honest Phase 5 scope and blocked Llama status.
+1. Open **Overview**; point out the frozen policy badge, scope warning, and risk–coverage chart.
+2. Go to **Risk Assessment**; click the preset `Load EXECUTE · java_10`; show the hidden-label banner and grouped 18-feature inspector.
+3. Click **RUN RISK ASSESSMENT**; show raw `0.150114`, calibrated `0.067227`, lambda `0.175017`, decision **EXECUTE**, integrity verified, and fresh-vs-frozen match. Note the label is still hidden.
+4. Click **REVEAL RECORDED OUTCOME**; show the revealed success (`y_loss = 0`).
+5. Click `Load ABSTAIN · java_14` (label resets hidden); run inference; show ABSTAIN with calibrated `0.346912`; reveal the recorded failure (`y_loss = 1`).
+6. Optionally click `Load ABSTAIN · live_multiple_226-100-0`; show approved missing-feature imputation note and ABSTAIN; reveal the recorded failure.
+7. Go to **System Diagnostics**; show integrity checks pass; if time, click **VERIFY COMPLETE LOCKED TEST** and show 0 mismatches across 608 rows.
+8. Open **Research Experiments** to show honest Phase 5 scope and blocked Llama status.
+
+Optional screenshots for slides: `docs/screenshots/02_risk_assessment_pre_inference.png`, `03_risk_assessment_execute.png`, `04_risk_assessment_abstain.png`, `05_risk_assessment_revealed.png`, `10_system_diagnostics.png`, `09_research_experiments.png`.
 
 ## 11. Robustness and stress diagnostics (Phase 5)
 

@@ -12,63 +12,73 @@ streamlit run app.py
 
 ## Sidebar
 
-The sidebar provides navigation across seven pages and displays the frozen primary policy:
+The custom sidebar shell groups the seven destinations under **Workspace**, **Research**, and **System**:
+
+- **Workspace:** Overview, Risk Assessment, Model Performance, Dataset Explorer
+- **Research:** Methodology, Research Experiments
+- **System:** System Diagnostics
+
+The active destination is highlighted with the teal primary button style. Below navigation, the sidebar shows the frozen primary policy and configuration consistency status:
 
 - `group_crc_alpha_0.05`
 - `alpha = 0.05`
 - `lambda = 0.175017`
 - execute iff calibrated `p_fail <= lambda`
 
-## 1. System Overview
+## 1. Overview
 
 What you see:
 
-- Project title and scope banner.
+- Project title, scope banner, and policy chips.
 - Four headline cards from frozen locked-test results: coverage `57.6%`, empirical joint risk `0.0395`, 124 failures avoided vs all-execute, and calibrated test ECE `0.0499`.
-- Explanation of what ToolGuard does and a five-step pipeline diagram.
-- Evaluation-at-a-glance table with separate evidence scopes.
-- Buttons to jump to **Live Risk Assessment** and **Model Performance**.
+- Risk–coverage decision-surface chart and execution-footprint chart, both using the shared dark Plotly theme.
+- Explanation of what ToolGuard does and the five-stage decision flow.
+- Evaluation-at-a-glance evidence snapshot with separate scopes.
+- Verified demonstration preset summary with navigation to **Risk Assessment**.
 
 Use it as the landing page for demos and presentations.
 
-## 2. Live Risk Assessment
+## 2. Risk Assessment
 
-This is the main interactive page.
+This is the main interactive destination.
 
 ### Step-by-step
 
 1. **Choose a verified preset or any of the 608 locked-test records.**
    - Presets:
-     - `java_10` — verified **EXECUTE** example; recorded outcome revealed only after inference (`y_loss = 0`, success).
-     - `java_14` — verified **ABSTAIN** example; recorded failure (`y_loss = 1`).
-     - `live_multiple_226-100-0` — additional verified **ABSTAIN** example with approved structural missingness; recorded failure (`y_loss = 1`).
+     - `Load EXECUTE · java_10` — verified **EXECUTE** example; recorded outcome revealed only after explicit action (`y_loss = 0`, success).
+     - `Load ABSTAIN · java_14` — verified **ABSTAIN** example; recorded failure (`y_loss = 1`).
+     - `Load ABSTAIN · live_multiple_226-100-0` — additional verified **ABSTAIN** example with approved structural missingness; recorded failure (`y_loss = 1`).
 2. **Inspect the record before inference.**
-   - Record ID, category, near-duplicate group, raw-field count.
-   - User question, offered tool schema JSON, recorded candidate call(s), raw response.
-   - Raw field inventory where sensitive label/ground-truth fields are marked protected and not displayed.
-   - Exact 18-feature configuration vector with feature family, formatted value, and missingness status.
-   - Ground-truth label is **hidden** at this stage.
-3. **Click “▶ Run fresh inference”.**
-   - ToolGuard verifies frozen artifact integrity.
+   - Record ID, category, near-duplicate group, and public raw-field count.
+   - User request, offered tool schema JSON, recorded candidate call(s), and raw response.
+   - Public field inventory where sensitive label/ground-truth fields are excluded and marked protected.
+   - Exact 18-feature Configuration C vector, grouped meaningfully (length/uncertainty, schema alignment, grounding/overlap, task context), with formatted values and missingness status.
+   - Ground-truth label and outcome are **hidden** at this stage; the page says “Ground truth hidden until inference”.
+3. **Click “RUN RISK ASSESSMENT”.**
+   - ToolGuard re-verifies frozen artifact integrity.
    - It calls the existing `RiskGate.evaluate()` with the exact feature vector.
    - It measures inference latency.
-   - It displays raw LightGBM probability, calibrated `p_fail`, frozen `lambda`, decision, and policy reason.
+   - It displays raw LightGBM probability, calibrated `p_fail`, frozen `lambda`, decision, timing, integrity status, and policy reason.
    - It compares fresh output with the frozen Phase 4 prediction (raw probability, calibrated probability, decision).
-   - Only after inference completes does it reveal the recorded ground truth, AST error type, and policy outcome interpretation (e.g., failure avoided vs over-abstention).
+   - Ground truth is **still not fetched**. A warning states that the recorded outcome remains hidden until the explicit reveal step.
+4. **Click “REVEAL RECORDED OUTCOME” only if you want the label.**
+   - This separate explicit action fetches the recorded label, AST error type, and policy-outcome interpretation (e.g., failure avoided vs over-abstention).
+   - Switching records or changing the selection clears both the inference result and any revealed outcome, and hides labels again.
 
 ### What the numbers mean
 
 - **Raw probability:** LightGBM C's uncalibrated output.
 - **Calibrated `p_fail`:** Platt-calibrated failure probability used by the policy.
 - **Frozen threshold `λ`:** `0.17501723653727247`; the policy executes when `p_fail <= λ`.
-- **Decision:** `EXECUTE` (green) or `ABSTAIN` (orange).
+- **Decision:** `EXECUTE` (green) or `ABSTAIN` (amber).
 - **Inference duration:** wall-clock time for validation + model + calibrator + decision on the local CPU.
 - **Integrity:** hash/manifest verification status.
 - **Fresh vs frozen:** comparison confirms the app runs the real frozen system rather than a cached/mock output.
 
 ### Expected preset values (rounded)
 
-| Record | Decision | Raw probability | Calibrated `p_fail` | Revealed outcome |
+| Record | Decision | Raw probability | Calibrated `p_fail` | Revealed outcome (after explicit reveal) |
 |---|---|---:|---:|---|
 | `java_10` | EXECUTE | 0.150114 | 0.067227 | `y_loss = 0` (success) |
 | `java_14` | ABSTAIN | 0.586894 | 0.346912 | `y_loss = 1` (failure) |
@@ -78,7 +88,7 @@ This is the main interactive page.
 
 ### Important notes
 
-- Switching records clears the current inference result so labels remain hidden until you run inference on the new record.
+- Switching records clears the current inference result and revealed outcome so labels remain hidden until you run inference and reveal on the new record.
 - The outcome panel is descriptive: one executed failure is possible even when overall joint risk is controlled; one abstention of a successful call is a coverage cost.
 - CRC does **not** guarantee a low conditional failure rate among executed calls.
 
@@ -88,19 +98,19 @@ Tabs:
 
 1. **Locked-test evaluation**
    - Headline cards for coverage, executed failures, joint risk, group bounded loss, and conditional failure rate.
-   - Model metrics table at fixed 0.5 threshold (AP, ROC-AUC, Brier, log loss, ECE, precision, recall, F1, accuracy).
-   - Selective-execution policy table comparing frozen group CRC with all-execute baseline.
-   - Calibration metrics and confusion matrices (secondary fixed-threshold views).
+   - Model metrics table (AP, ROC-AUC, Brier, log loss, ECE, precision, recall, F1, accuracy at fixed 0.5 threshold — secondary view only).
+   - Selective-execution policy table comparing frozen group CRC with the all-execute baseline.
+   - Calibration metrics and confusion matrices at the 0.5 threshold.
 2. **Model & calibration selection**
    - Training grouped 5-fold CV table for 9 model/configuration combinations.
    - Calibration method comparison table (raw, Platt, isotonic) with CV and retrospective locked-test columns clearly separated.
    - Existing figures `model_comparison.png` and `calibration_comparison.png`.
-   - CRC comparator table.
+   - Frozen CRC threshold comparator table.
 3. **Category diagnostics**
    - Per-category locked-test counts, coverage, failures, joint risk, conditional rate, and suppression flags.
    - Sparse/small-sample categories are suppressed rather than over-interpreted.
 4. **Evidence figures**
-   - Risk-coverage curves, reliability diagrams, precision-recall, ROC, and probability distributions.
+   - Risk–coverage curves, reliability diagrams, precision-recall, ROC, and probability distributions.
 
 Remember: training CV, calibration-stage CRC, locked-test evaluation, and Phase 5 diagnostics are distinct evidence scopes.
 
@@ -109,21 +119,21 @@ Remember: training CV, calibration-stage CRC, locked-test evaluation, and Phase 
 Tabs:
 
 1. **Cohort & split overview** — cohort size, failure rate, groups, categories, zero group overlap, split summary table, split metadata/audit values, and data-governance callout.
-2. **Category explorer** — category counts/failure rates table, interactive category filter, failure-rate bar chart, and existing category figures.
-3. **Feature & missingness explorer** — approved structural missingness table, feature selector with pass/fail statistics, approximate decile chart, and EDA figures.
+2. **Category explorer** — category counts/failure rates table, interactive category filter, failure-rate bar chart, descriptive locked-test coverage by category, and existing category figures.
+3. **Feature & missingness explorer** — approved structural missingness table, feature selector with pass/fail statistics and distribution summary, approximate decile chart, and EDA figures.
 4. **EDA figures** — duplicate group sizes, leakage rules, feature-target association, and missingness.
 
 The explorer is read-only. It never edits the frozen cohort or split.
 
-## 5. How the System Works
+## 5. Methodology
 
 A plain-language and technical explanation of:
 
-- selective execution problem framing;
-- exact 18-feature input schema;
+- the seven-stage evidence pipeline;
+- end-to-end decision path through the frozen gate;
+- exact 18-feature input schema and grouped families;
 - validation contract (exact names, finite bounds, approved missingness, no label leakage);
-- frozen model and calibrator metadata;
-- `EXECUTE`/`ABSTAIN` rule and what CRC does/does not control;
+- calibration formula and `EXECUTE`/`ABSTAIN` rule with what CRC does and does not control;
 - evidence-scopes table;
 - explicit limitations (no new Qwen generation, no tool execution, no Llama result, synthetic drift scope, deferred repeated-split analysis, data-governance issues).
 
@@ -134,18 +144,18 @@ Tabs for:
 - **Phase 5A · Schema drift** — synthetic feature-level parameter renaming; frozen baseline vs drifted policy metrics; explicit warning that this is not actual Qwen re-inference.
 - **Phase 5B · Window recalibration** — 250 deterministic windows for each of k = 50, 100, 200, 400; coverage, risk, violation rates, threshold stability; explicit finite-sample and non-guarantee warnings.
 - **Phase 5C · Cross-model check** — `BLOCKED` status, blockers, zero Llama predictions generated.
-- **Consolidated comparison** — 13-row Phase 5 comparison table.
+- **Consolidated comparison** — Phase 5 comparison table.
 
 Weeks 7–8 replay metrics show 608 records and 0 decision mismatches with Phase 4.
 
-## 7. System Information
+## 7. System Diagnostics
 
 Tabs:
 
-1. **Integrity & artifacts** — live checks for gate inputs, Phase 2 snapshot, Phase 3 manifest, Phase 4 manifest; artifact manifest verification result; key SHA-256 table.
-2. **Environment & policy** — runtime versions, frozen policy constants, artifact paths, project version/status.
-3. **Full 608-row verification** — button to run fresh inference on all 608 locked-test records and compare with Phase 4. Result should show 0 decision and 0 probability mismatches.
-4. **Documentation map** — links to docs, reports, and limitations summary.
+1. **Integrity & artifacts** — live checks for frozen artifact integrity, artifact manifest verification, core artifact availability, and key SHA-256 hashes.
+2. **Environment & policy** — actual dependency availability, runtime environment versions, frozen policy constants, artifact paths.
+3. **Full 608-row verification** — button **VERIFY COMPLETE LOCKED TEST** runs fresh inference on all 608 locked-test records and compares with Phase 4. Result should show 0 decision and 0 probability mismatches.
+4. **Documentation map** — links to docs, reports, screenshots, and honest limitations summary.
 
 ## Interpreting decisions responsibly
 

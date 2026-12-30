@@ -53,7 +53,7 @@ That should not happen for the frozen artifacts. Check:
 
 ### Why is the label hidden before inference?
 
-To make the live demo an honest evaluation. `get_public_record()` excludes labels/ground truth; `reveal_ground_truth()` is called only after inference. Switching records clears the result so the next record's label is hidden again.
+To make the live demo an honest evaluation. `get_public_record()` excludes labels/ground truth; the UI preset cache strips `y_loss`; and `reveal_ground_truth()` is called only after inference through the explicit **REVEAL RECORDED OUTCOME** action. Switching records clears the inference result and revealed outcome so the next record's label is hidden again.
 
 ### Why can't I type an arbitrary prompt?
 

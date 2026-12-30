@@ -1,4 +1,4 @@
-"""Streamlit ToolGuard AppTest checks for all pages, label hiding, and presets."""
+"""Streamlit ToolGuard AppTest checks for navigation, label hiding, and presets."""
 from __future__ import annotations
 
 import sys
@@ -31,26 +31,26 @@ pytestmark = pytest.mark.skipif(
 )
 
 PAGES = [
-    "System Overview",
-    "Live Risk Assessment",
+    "Overview",
+    "Risk Assessment",
     "Model Performance",
     "Dataset Explorer",
-    "How the System Works",
+    "Methodology",
     "Research Experiments",
-    "System Information",
+    "System Diagnostics",
 ]
 
 PRESET_LABELS = {
-    "Verified EXECUTE example (java_10)": "java_10",
-    "Verified ABSTAIN / failure example (java_14)": "java_14",
-    "Additional ABSTAIN example (live_multiple_226-100-0)": "live_multiple_226-100-0",
+    "Load EXECUTE · java_10": "java_10",
+    "Load ABSTAIN · java_14": "java_14",
+    "Load ABSTAIN · live_multiple_226-100-0": "live_multiple_226-100-0",
 }
 
 
 def _new_app():
     from streamlit.testing.v1 import AppTest
 
-    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
     app.run()
     return app
 
@@ -74,38 +74,66 @@ def _page_text(app) -> str:
     return "\n".join(parts)
 
 
-def _markdown_text(app) -> str:
-    return _page_text(app)
+def _nav_to(app, page: str) -> None:
+    from slm_toolgate.ui.navigation import PAGE_KEYS
+
+    key = f"nav_{PAGE_KEYS[page]}"
+    matches = [button for button in app.sidebar.button if button.key == key]
+    assert len(matches) == 1, page
+    matches[0].click().run()
+    assert len(app.exception) == 0, (page, [str(e.value) for e in app.exception])
 
 
-def test_01_all_seven_pages_render_without_exception() -> None:
+def _button(app, label: str):
+    matches = [button for button in app.button if button.label == label]
+    assert len(matches) == 1, (label, [button.label for button in app.button])
+    return matches[0]
+
+
+def test_01_all_seven_pages_render_without_exception_and_have_new_names() -> None:
     app = _new_app()
     assert len(app.exception) == 0, [str(e.value) for e in app.exception]
-    assert list(app.radio[0].options) == PAGES
+    assert [button.label for button in app.sidebar.button] == PAGES
+    assert len(app.radio) == 0
+    title_by_page = {
+        "Overview": "ToolGuard",
+        "Risk Assessment": "Risk Assessment",
+        "Model Performance": "Model Performance",
+        "Dataset Explorer": "Dataset Explorer",
+        "Methodology": "Methodology",
+        "Research Experiments": "Research Experiments",
+        "System Diagnostics": "System Diagnostics",
+    }
     for page in PAGES:
-        app.radio[0].set_value(page).run()
-        assert len(app.exception) == 0, (page, [str(e.value) for e in app.exception])
-        assert app.radio[0].value == page
+        _nav_to(app, page)
+        text = _page_text(app)
+        assert f'class="tg-page-title">{title_by_page[page]}</div>' in text
+        # The active page is stored in session state after navigation.
+        assert app.session_state["current_page"] == page
 
 
-def test_02_live_page_hides_ground_truth_before_inference() -> None:
+def test_02_risk_page_hides_ground_truth_before_inference() -> None:
     app = _new_app()
-    app.radio[0].set_value("Live Risk Assessment").run()
+    _nav_to(app, "Risk Assessment")
     assert len(app.exception) == 0
     assert app.selectbox[0].value == "java_10"
-    page_text = _markdown_text(app)
+    page_text = _page_text(app)
     assert "Ground truth hidden until inference" in page_text
-    assert "Ground truth is hidden" in page_text
-    # The revealed outcome section must not appear before inference.
+    assert "Ground truth is hidden." in page_text
     assert "Recorded outcome — revealed after inference" not in page_text
     assert "FAILURE (y_loss = 1)" not in page_text
     assert "SUCCESS (y_loss = 0)" not in page_text
+    assert "Historical call failed" not in page_text
+    assert "Historical call succeeded" not in page_text
+    # Pre-inference session state holds no inference or revealed outcome.
+    assert "inference_bundle" not in app.session_state
+    assert "revealed_outcome" not in app.session_state
     assert len(app.success) == 0
 
 
-def test_03_verified_presets_run_real_inference_and_reveal_outcomes() -> None:
+def test_03_verified_presets_run_real_inference_and_require_explicit_reveal() -> None:
     app = _new_app()
-    app.radio[0].set_value("Live Risk Assessment").run()
+    _nav_to(app, "Risk Assessment")
     expected_calibrated = {
         "java_10": 0.06722746388277805,
         "java_14": 0.34691238768081273,
@@ -122,52 +150,102 @@ def test_03_verified_presets_run_real_inference_and_reveal_outcomes() -> None:
         "live_multiple_226-100-0": "FAILURE (y_loss = 1)",
     }
     for label, record_id in PRESET_LABELS.items():
-        preset_button = [b for b in app.button if b.label == label]
-        assert len(preset_button) == 1, label
-        preset_button[0].click().run()
-        assert len(app.exception) == 0
-        assert app.selectbox[0].value == record_id
-        # Selecting a record clears prior inference and hides its label.
-        assert "Recorded outcome — revealed after inference" not in _markdown_text(app)
-
-        run_button = [b for b in app.button if "Run fresh inference" in b.label]
-        assert len(run_button) == 1
-        run_button[0].click().run()
+        _button(app, label).click().run()
         assert len(app.exception) == 0, [str(e.value) for e in app.exception]
-        assert len(app.success) >= 1
-        text = _markdown_text(app)
+        assert app.selectbox[0].value == record_id
+        # Selecting a record clears prior inference, revealed outcome, and label.
+        assert "inference_bundle" not in app.session_state
+        assert "revealed_outcome" not in app.session_state
+        assert "Recorded outcome — revealed after inference" not in _page_text(app)
+        assert expected_labels[record_id] not in _page_text(app)
+
+        _button(app, "RUN RISK ASSESSMENT").click().run()
+        assert len(app.exception) == 0, [str(e.value) for e in app.exception]
+        text = _page_text(app)
         assert expected_decisions[record_id] in text
         assert f"{expected_calibrated[record_id]:.6f}" in text
         assert "0.175017" in text
-        assert "Recorded outcome — revealed after inference" in text
-        assert expected_labels[record_id] in text
+        assert "Fresh inference vs frozen Phase 4 prediction" in text
+        # Inference is recorded, but ground truth is NOT fetched or stored yet.
+        assert "inference_bundle" in app.session_state
+        assert "revealed_outcome" not in app.session_state
+        assert "Recorded outcome — revealed after inference" not in text
+        assert expected_labels[record_id] not in text
+        assert "Historical call failed" not in text
+        assert "Historical call succeeded" not in text
+
+        # Explicit reveal action is required to obtain and show the label.
+        _button(app, "REVEAL RECORDED OUTCOME").click().run()
+        assert len(app.exception) == 0, [str(e.value) for e in app.exception]
+        revealed_text = _page_text(app)
+        assert "revealed_outcome" in app.session_state
+        assert "Recorded outcome — revealed after inference" in revealed_text
+        assert expected_labels[record_id] in revealed_text
+        assert not [b for b in app.button if b.label == "REVEAL RECORDED OUTCOME"]
 
 
 def test_04_switching_records_clears_inference_and_rehides_label() -> None:
     app = _new_app()
-    app.radio[0].set_value("Live Risk Assessment").run()
-    run_button = [b for b in app.button if "Run fresh inference" in b.label][0]
-    run_button.click().run()
+    _nav_to(app, "Risk Assessment")
+    _button(app, "RUN RISK ASSESSMENT").click().run()
     assert len(app.exception) == 0
-    assert "Recorded outcome — revealed after inference" in _markdown_text(app)
+    _button(app, "REVEAL RECORDED OUTCOME").click().run()
+    assert len(app.exception) == 0
+    assert "Recorded outcome — revealed after inference" in _page_text(app)
+    assert "revealed_outcome" in app.session_state
 
-    # Change the selectbox to another record: inference bundle must clear.
+    # Change the selectbox to another record: inference and reveal must clear.
     app.selectbox[0].set_value("java_14").run()
     assert len(app.exception) == 0
     assert app.selectbox[0].value == "java_14"
-    text = _markdown_text(app)
+    text = _page_text(app)
+    assert "inference_bundle" not in app.session_state
+    assert "revealed_outcome" not in app.session_state
     assert "Recorded outcome — revealed after inference" not in text
-    assert "Ground truth is hidden" in text
+    assert "Ground truth is hidden." in text
+    assert "FAILURE (y_loss = 1)" not in text
 
 
-def test_05_system_info_manifest_and_full_608_button() -> None:
+def test_05_risk_page_supports_execute_and_abstain_and_missing_feature_preset() -> None:
     app = _new_app()
-    app.radio[0].set_value("System Information").run()
+    _nav_to(app, "Risk Assessment")
+    # EXECUTE preset java_10
+    _button(app, "Load EXECUTE · java_10").click().run()
+    _button(app, "RUN RISK ASSESSMENT").click().run()
     assert len(app.exception) == 0
-    text = _markdown_text(app)
+    text = _page_text(app)
+    assert ">EXECUTE<" in text or "EXECUTE" in text
+    assert "0.150114" in text and "0.067227" in text
+
+    # Missing-feature ABSTAIN preset: all 3 approved fields handled.
+    _button(app, "Load ABSTAIN · live_multiple_226-100-0").click().run()
+    _button(app, "RUN RISK ASSESSMENT").click().run()
+    assert len(app.exception) == 0
+    text = _page_text(app)
+    assert "ABSTAIN" in text
+    assert "0.321954" in text
+    assert "schema_complexity" in text
+    assert "argument_count_ratio" in text
+    assert "query_tool_cosine" in text
+    assert "NaN · imputed" in text
+    assert "Recorded outcome — revealed after inference" not in text
+
+
+def test_06_system_diagnostics_runs_real_full_608_verification() -> None:
+    app = _new_app()
+    _nav_to(app, "System Diagnostics")
+    assert len(app.exception) == 0
+    text = _page_text(app)
     assert "Frozen artifact integrity checks" in text
-    verify_button = [b for b in app.button if "Run 608-row fresh inference verification" in b.label]
-    if verify_button:
-        verify_button[0].click().run(timeout=90)
-        assert len(app.exception) == 0, [str(e.value) for e in app.exception]
-        assert any("Verified 608 records" in item.value for item in app.success)
+    assert "Dependency availability" in text
+    assert "Key frozen artifact hashes" in text
+    assert "Not yet executed in this session" in text
+    _button(app, "VERIFY COMPLETE LOCKED TEST").click().run(timeout=180)
+    assert len(app.exception) == 0, [str(e.value) for e in app.exception]
+    text = _page_text(app)
+    assert "All 608 records reproduced frozen Phase 4 decisions" in text
+    verification = app.session_state["all_608_verification"]
+    assert verification["ok"] is True
+    assert verification["n_records"] == 608
+    assert verification["n_decision_mismatches"] == 0
+    assert verification["n_probability_mismatches"] == 0

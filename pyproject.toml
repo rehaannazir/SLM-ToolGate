@@ -21,6 +21,7 @@ dependencies = [
   "matplotlib==3.10.8",
   "scipy==1.16.3",
   "streamlit==1.52.2",
+  "plotly==6.5.0",
   "PyYAML==6.0.3",
   "requests==2.32.5",
 ]
@@ -34,7 +35,18 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["slm_toolgate"]
+packages = [
+  "slm_toolgate",
+  "slm_toolgate.analytics",
+  "slm_toolgate.config",
+  "slm_toolgate.data",
+  "slm_toolgate.domain",
+  "slm_toolgate.services",
+  "slm_toolgate.ui",
+  "slm_toolgate.ui.components",
+  "slm_toolgate.ui.pages",
+  "slm_toolgate.utils",
+]
 
 [tool.setuptools.package-dir]
 slm_toolgate = "src/slm_toolgate"

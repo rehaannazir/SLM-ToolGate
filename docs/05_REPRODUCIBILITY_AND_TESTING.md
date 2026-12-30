@@ -16,8 +16,8 @@ See [01 · Installation Guide](01_INSTALLATION_GUIDE.md) for virtual environment
 
 | Command | What it checks |
 |---|---|
-| `python scripts\run_tests.py` | Full pytest suite (existing 158 research tests + new ToolGuard/service/docs/app/notebook tests) |
-| `python scripts\check_repository.py` | Required structure, forbidden frameworks, docs links, secrets, config consistency, frozen integrity, artifact manifest |
+| `python scripts\run_tests.py` | Full pytest suite (frozen research tests + ToolGuard service/architecture/UI/redesign/docs tests) |
+| `python scripts\check_repository.py` | Required structure, forbidden frameworks, docs links, UI/service architecture boundary, secrets, config consistency, frozen integrity, artifact manifest |
 | `python scripts\verify_artifacts.py` | Every entry in `artifacts/manifest.json` matches SHA-256 and size |
 | `python scripts\verify_fresh_inference.py` | Fresh RiskGate inference on all 608 locked-test records vs frozen Phase 4 (expects 0 mismatches) |
 | `python scripts\smoke_test_streamlit.py` | Starts real Streamlit server headless, checks `/_stcore/health = ok` and root HTTP 200, then stops it |
@@ -44,11 +44,11 @@ python scripts\verify_artifacts.py
 `python scripts\verify_fresh_inference.py`:
 - verifies frozen integrity once before inference;
 - iterates all 608 locked-test IDs in frozen order;
-- calls `slm_toolgate.model.run_fresh_inference()` which delegates to `RiskGate.evaluate()`;
+- calls `slm_toolgate.services.inference_service.run_fresh_inference()` (also re-exported by the `slm_toolgate.model` compatibility shim) which delegates to `RiskGate.from_artifacts()` / `RiskGate.evaluate()`;
 - compares raw probability, calibrated probability (tolerance `1e-6`; current results are exact), and decision with `results/phase4/test_evaluation_predictions.csv`;
 - exits nonzero if any mismatch or integrity failure occurs.
 
-This same verification is available in the app under **System Information → Full 608-row verification**.
+This same verification is available in the app under **System Diagnostics → Full 608-row verification** via the **VERIFY COMPLETE LOCKED TEST** button.
 
 ## 5. Artifact preservation rules
 

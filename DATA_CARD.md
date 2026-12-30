@@ -73,9 +73,9 @@ Configuration C uses exact 18 features (fixed order):
 ## 8. ToolGuard data handling
 
 - ToolGuard reads frozen data read-only; it never edits cohorts, splits, labels, features, or raw records.
-- The Live Risk Assessment page shows public record fields and exact feature vectors. Ground-truth/label fields are redacted via `slm_toolgate.data.SENSITIVE_RAW_FIELDS` and `get_public_record()`; `reveal_ground_truth()` is called only after fresh inference completes.
+- The Risk Assessment page shows public record fields and the grouped exact 18-feature vector. Ground-truth/label fields are redacted via `slm_toolgate.data.SENSITIVE_RAW_FIELDS` and `get_public_record()`; the UI preset cache strips `y_loss`; and `reveal_ground_truth()` is called only after fresh inference completes and the user explicitly clicks **REVEAL RECORDED OUTCOME**.
 - No data is transmitted over the network; the app runs locally and offline.
-- Switching records clears the prior inference result so each record's label remains hidden until its own inference is run.
+- Switching records clears the prior inference result and revealed outcome so each record's label remains hidden until its own inference and explicit reveal are performed.
 
 ## 9. Maintenance and frozen status
 
