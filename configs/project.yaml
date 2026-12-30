@@ -7,10 +7,10 @@ project:
   title: Conformal Risk Control for Selective Tool Execution in SLM Agents
   app_name: ToolGuard
   subtitle: ML-Powered Risk Assessment for SLM Tool Calls
-  version: "1.0.0"
+  version: "2.0.0"
   experiment_execution_date: "2026-12-30"
   documentation_updated: "2026-12-30"
-  status: "local validated release candidate"
+  status: "v2.0.0 publication source release"
   license_note: "Original project code, documentation, and figures are released under the MIT LICENSE; third-party benchmark-derived data, model artifacts, and derived result files are not relicensed."
   description: >
     Offline ML risk-scoring and selective-execution middleware for small

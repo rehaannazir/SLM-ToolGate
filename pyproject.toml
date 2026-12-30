@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "slm-toolgate"
-version = "1.0.0"
+version = "2.0.0"
 description = "Conformal risk control for selective tool execution in small language model agents"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

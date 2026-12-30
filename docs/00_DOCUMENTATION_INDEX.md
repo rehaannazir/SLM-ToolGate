@@ -1,8 +1,8 @@
 # 00 · ToolGuard Documentation Index
 
-Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for running, understanding, demonstrating, and auditing the project locally.
+Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for running, understanding, demonstrating, and auditing the project.
 
-> **Local-only mode.** This repository is prepared for local execution and manual review. ToolGuard and all verification scripts are offline; no GitHub authentication, remote Git operation, API key, or network service is required.
+> **Offline execution.** ToolGuard and all verification scripts run locally without API keys, cloud services, or network access. Benchmark-derived `data/`, `models/`, and `results/` files are excluded from Git for licensing caution; see [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md) before running the full app or tests from a source-only checkout.
 
 ## Start here depending on your goal
 
@@ -15,10 +15,17 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | Reproduce results, run tests, or verify artifacts | [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) |
 | Present the project in 12 sections | [06 · Presentation Guide](06_PRESENTATION_GUIDE.md) |
 | Fix a common error or answer a scope question | [07 · Troubleshooting and FAQ](07_TROUBLESHOOTING_AND_FAQ.md) |
+| Provision excluded data/model/result artifacts and verify hashes | [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md) |
+| Review V1/V2 history, tags, and release notes | [VERSION_HISTORY.md](../VERSION_HISTORY.md) · [CHANGELOG.md](../CHANGELOG.md) · [V1 overview](version-1/V1_OVERVIEW.md) · [V2 overview](version-2/V2_OVERVIEW.md) |
+| Read the prepared GitHub release descriptions | [V1 release notes](releases/V1_RELEASE_NOTES.md) · [V2 release notes](releases/V2_RELEASE_NOTES.md) |
 
 ## Project-level documents
 
-- [README.md](../README.md) — project overview, quick start, destinations, headline results, architecture, limitations.
+- [README.md](../README.md) — project overview, quick start, destinations, headline results, architecture, screenshots, version history, limitations.
+- [VERSION_HISTORY.md](../VERSION_HISTORY.md) — V1/V2 tags, commit lineage, remote integration, and package version policy.
+- [CHANGELOG.md](../CHANGELOG.md) — release-by-release changes and preserved frozen invariants.
+- [docs/ARTIFACTS_AND_DATA_SETUP.md](ARTIFACTS_AND_DATA_SETUP.md) — excluded artifact inventory, expected paths/SHA-256, provisioning, and source-only limitations.
+- [docs/EXCLUDED_ARTIFACTS_INVENTORY.csv](EXCLUDED_ARTIFACTS_INVENTORY.csv) — complete excluded-file hash/size inventory.
 - [DATA_CARD.md](../DATA_CARD.md) — dataset composition, provenance, licensing status, labels, splits, intended/out-of-scope uses.
 - [REPRODUCIBILITY.md](../REPRODUCIBILITY.md) — frozen commands, seeds, hashes, and deterministic protocol.
 - [reports/00_REPOSITORY_AUDIT.md](../reports/00_REPOSITORY_AUDIT.md) — pre-restructuring audit.
@@ -31,6 +38,8 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 - [reports/FINAL_PRESENTATION_OUTLINE.md](../reports/FINAL_PRESENTATION_OUTLINE.md) — existing 12-section research presentation outline.
 - [reports/FINAL_EXECUTION_REPORT.md](../reports/FINAL_EXECUTION_REPORT.md) — prior restructuring validation and execution report.
 - [reports/FINAL_REDESIGN_EXECUTION_REPORT.md](../reports/FINAL_REDESIGN_EXECUTION_REPORT.md) — final redesign validation and delivery report.
+- [reports/GITHUB_RELEASE_AUDIT.md](../reports/GITHUB_RELEASE_AUDIT.md) — local/remote Git, content, secret, binary, and licensing release audit.
+- [reports/GITHUB_PUBLICATION_REPORT.md](../reports/GITHUB_PUBLICATION_REPORT.md) — 16-item publication checklist and completed/blocked status.
 - [docs/references/EDA_Original_Report.pdf](references/EDA_Original_Report.pdf) — preserved supplied EDA PDF.
 - [docs/screenshots/](screenshots/) — browser-captured visual QA screenshots for all destinations.
 
@@ -72,6 +81,8 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 
 ```text
 README.md                         Project entry point
+VERSION_HISTORY.md                V1/V2 tags, lineage, and integration history
+CHANGELOG.md                      Release-by-release change log
 DATA_CARD.md                      Dataset and governance card
 REPRODUCIBILITY.md                Research reproduction protocol
 LICENSE                           MIT license for original code/docs; data excluded
@@ -85,6 +96,12 @@ docs/
   05_REPRODUCIBILITY_AND_TESTING.md  Scripts, tests, manifest, notebooks, CI
   06_PRESENTATION_GUIDE.md        12-section presentation + live demo script
   07_TROUBLESHOOTING_AND_FAQ.md   Common problems and honest answers
+  ARTIFACTS_AND_DATA_SETUP.md     Excluded artifacts, hashes, provisioning
+  EXCLUDED_ARTIFACTS_INVENTORY.csv  Full excluded-file size/SHA-256 inventory
+  version-1/V1_OVERVIEW.md        V1 research foundation overview
+  version-2/V2_OVERVIEW.md        V2 engineering refinement overview
+  releases/V1_RELEASE_NOTES.md    Prepared GitHub release notes for V1
+  releases/V2_RELEASE_NOTES.md    Prepared GitHub release notes for V2
   references/                     Preserved EDA PDF and extracted text
   screenshots/                    Real browser visual QA captures
 
@@ -99,5 +116,7 @@ reports/
   FINAL_PRESENTATION_OUTLINE.md   Frozen existing presentation outline
   FINAL_EXECUTION_REPORT.md       Prior local validation report
   FINAL_REDESIGN_EXECUTION_REPORT.md  Final redesign validation report
+  GITHUB_RELEASE_AUDIT.md         Local/remote/content/licensing audit
+  GITHUB_PUBLICATION_REPORT.md    Publication status checklist
   phase2/, phase3/, phase4/, phase5/, figures/   Existing research outputs
 ```

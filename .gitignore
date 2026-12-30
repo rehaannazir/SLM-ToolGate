@@ -29,9 +29,9 @@ Thumbs.db
 # Large or potentially restricted third-party benchmark data and model artifacts.
 # Kept locally for reproducibility; confirm upstream BFCL/Gorilla licensing and
 # redistribution terms before force-adding any of these to a remote repository.
-data/
-models/
-results/
+/data/
+/models/
+/results/
 
 # Large binary archives / raw upstream bundles
 *.zip
