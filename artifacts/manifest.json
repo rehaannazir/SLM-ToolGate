@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
   "project": "SLM-ToolGate / ToolGuard",
-  "generated_at_utc": "2026-12-30T10:05:17Z",
+  "generated_at_utc": "2026-12-30T10:07:02Z",
   "hash_algorithm": "sha256",
   "entry_count": 301,
   "categories": [
@@ -522,8 +522,8 @@
       "category": "report_output",
       "description": "Research report, table, or figure",
       "frozen": false,
-      "size_bytes": 9671,
-      "sha256": "b81d3f61f51e38eb6ed360937ee0c61d32b4730ace77a62f76ce40030258ea44"
+      "size_bytes": 11497,
+      "sha256": "0d08c2d14088f0cbbe6107130a927095e7b8994c0491c5b968f952b25bc1ecdd"
     },
     {
       "path": "reports/GITHUB_RELEASE_AUDIT.md",

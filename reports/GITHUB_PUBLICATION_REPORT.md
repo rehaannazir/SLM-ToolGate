@@ -19,8 +19,11 @@ is reported only after confirmation from Git/API responses.
   benchmark-derived `data/`, `models/`, and `results/`, public visibility
   change, and resolution of third-party paper/EDA PDF terms. These are not
   publication defects; they are preserved restrictions.
-- **Remote publication:** branch push, tag push, pull request, and GitHub
-  releases are tracked in Items 14–16 below and updated only after confirmation.
+- **Remote publication:** **completed and confirmed** — publication branch and
+  annotated tags pushed; pull request **#1** opened and left open for review;
+  GitHub releases for `v1.0.0` and `v2.0.0` created with exact titles; remote
+  `main` remains unchanged at `d83ad2d`. See Items 14–16 below and URLs in
+  “Remote confirmation”.
 
 ## 16 publication items
 
@@ -40,8 +43,8 @@ is reported only after confirmation from Git/API responses.
 | 12 | Prepare polished release notes with exact titles | **Completed** | `docs/releases/V1_RELEASE_NOTES.md` — **SLM-ToolGate V1 — Research Foundation**; `docs/releases/V2_RELEASE_NOTES.md` — **SLM-ToolGate V2 — Engineering and ToolGuard Refinement**. Both state V2 improves engineering/application over frozen research and does not add live Qwen generation or external tool execution. |
 | 13 | Re-run current validation (not reused stale results) | **Completed locally** | See “Current validation” below: 200 tests passed, 608/608 fresh inference, Streamlit smoke test, both notebooks, compilation, docs/link/screenshot/tag/secret/licensing checks. Commands were executed on the publication tree after the packaging fix and final documentation edits. |
 | 14 | Rebuild artifact manifest and verify all entries | **Completed locally** | `python scripts/build_artifact_manifest.py` rebuilt `artifacts/manifest.json` with **301 entries**; `python scripts/verify_artifacts.py` verified **301/301** entries. |
-| 15 | Push publication branch and annotated tags; create/verify PR; preserve remote `main` | **Pending remote step** | To be performed after local validation and commit; status/URLs updated after remote confirmation. |
-| 16 | Create GitHub releases with exact V1/V2 titles and verify remote | **Pending remote step** | To be performed after tags are pushed; status/URLs updated after API confirmation. Remote `main` remains at `d83ad2d` unless reviewed/merged separately. |
+| 15 | Push publication branch and annotated tags; create/verify PR; preserve remote `main` | **Completed** | Branch `release/v2.0.0-publication` pushed (publication commit `89596aa`); annotated tags `v1.0.0` (`c9a3cda`, peels to `bc5c9c1`) and `v2.0.0` (`cb840a4`, peels to `bf304f3`) pushed and verified by `git ls-remote` + API. PR **#1** open: https://github.com/rehaannazir/SLM-ToolGate/pull/1 (head → `release/v2.0.0-publication`, base → `main`). Remote `main` remains `d83ad2d`; PR not merged/force-pushed. |
+| 16 | Create GitHub releases with exact V1/V2 titles and verify remote | **Completed** | Releases created and verified via authenticated GitHub API: **SLM-ToolGate V1 — Research Foundation** (`v1.0.0`): https://github.com/rehaannazir/SLM-ToolGate/releases/tag/v1.0.0 ; **SLM-ToolGate V2 — Engineering and ToolGuard Refinement** (`v2.0.0`): https://github.com/rehaannazir/SLM-ToolGate/releases/tag/v2.0.0 . Both non-draft, non-prerelease; `v2.0.0` is latest. Remote `main` unchanged pending PR review. |
 
 ## Current validation
 
@@ -61,6 +64,27 @@ documentation updates. Results are updated in place as final checks complete:
 | `python -m compileall -q app.py src/slm_toolgate tests scripts` | **PASS** — exit 0 |
 | Docs/README/version links, ten screenshot files, tag/commit checks, large-file/secret/licensing checks | **PASS** — documented in `reports/GITHUB_RELEASE_AUDIT.md`; annotated tags distinct and peeled to expected candidates |
 | Packaging completeness | **PASS** — root `data/`, `models/`, `results/` remain ignored; `src/slm_toolgate/data/__init__.py` and `data_repository.py` are tracked on the publication branch |
+
+## Remote confirmation
+
+- Remote repository: `https://github.com/rehaannazir/SLM-ToolGate` (private;
+  default branch `main`).
+- Remote `main` after publication: `d83ad2d74927632be3ced40477b365b706aa6193`
+  (unchanged).
+- Remote publication branch: `release/v2.0.0-publication`, pushed from local
+  publication commit `89596aa`; subsequent report-only update is pushed to the
+  same branch and reflected in PR #1.
+- Remote annotated tag refs:
+  - `refs/tags/v1.0.0` → tag object `c9a3cdaab10059115d6df8a80648598adedacda1`
+    → commit `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585`.
+  - `refs/tags/v2.0.0` → tag object `cb840a46a463e064bbdb40dd44df28dfc126c7a4`
+    → commit `bf304f3459b956eddd368ab7584287604f7a1e0a`.
+- Pull request: **#1**, state `open`, URL
+  `https://github.com/rehaannazir/SLM-ToolGate/pull/1`.
+- Releases: `v1.0.0` and `v2.0.0`, both non-draft/non-prerelease; latest is
+  `v2.0.0`; titles verified with exact em dash (`U+2014`) via GitHub API.
+- Remote history integration was pushed as a new branch; no force-push and no
+  rewrite of remote `main` occurred.
 
 ## Blocked items and restrictions
 
