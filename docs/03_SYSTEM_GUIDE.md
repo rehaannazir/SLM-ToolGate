@@ -171,6 +171,8 @@ Three layers:
 | Locked-test evaluation | `results/phase4/` | Single-split descriptive evaluation |
 | Weeks 7–8 replay/comparison | `results/gate/`, `results/comparison/` | Exact replay (0 mismatches) and consolidated tables |
 | Phase 5 exploratory | `results/phase5/` | Synthetic feature-level drift, window diagnostics, blocked Llama check |
+| V3 isolated research | `results/v3/` | Stage 3 repeated-split audit (`COMPLETE`, 1,000 splits), Stage 4/5 feasibility status (`BLOCKED`, 0 predictions) |
+| V3 operational artifacts | `artifacts/model_registry/`, `adjudication/`, `reports/v3/` | Immutable frozen release registry, adjudication templates/status, V3 reports |
 
 ## 9. Limitations engineered into the product
 
@@ -178,7 +180,34 @@ Three layers:
 - No execute-tool button; decisions are labels/decisions from frozen policy.
 - Phase 5A is explicitly labeled synthetic feature-level diagnostic.
 - Phase 5C is explicitly `BLOCKED` with zero predictions.
-- Phase 3 repeated-split analysis remains deferred and is not backfilled.
-- Benchmark licensing/provenance and human label adjudication remain outstanding.
+- V3 completes the Phase 3 repeated-split audit in an isolated path
+  (`results/v3/stage3_repeated_splits/`, 1,000 splits) without modifying frozen
+  Phase 3 artifacts.
+- V3 adds local operational infrastructure (`features/`, `adapters/`,
+  `adjudication/`, `execution/`, `registry/`, `monitoring/`, `drift/`,
+  `security/`, `services/production_inference.py`). Live Qwen/Llama inference
+  and real human adjudication remain blocked by missing local weights/GPU and
+  reviewer input; they are not fabricated.
+- Benchmark licensing/provenance remains unresolved; `data/`, `models/`, and
+  `results/` stay excluded from source distribution.
+
+## 10. V3 operational modules and boundaries
+
+| Module | Responsibility | Default posture |
+|---|---|---|
+| `features/extractor.py` | Exact 18-feature extraction with per-feature statuses | 16 `COMPLETE`; 2 documented `PARTIAL` reconstructions |
+| `adapters/local_hf.py` | Local-only Transformers generation with token statistics | No weight download; raises if weights absent |
+| `adjudication/` | Templates, label validation, Cohen kappa, Krippendorff alpha | Infrastructure ready; no labels invented |
+| `execution/executor.py` | Allowlist-only pure tool execution gated by `EXECUTE` | Disabled in all shipped profiles; redacted JSONL audit |
+| `registry/model_registry.py` | Hash-verified frozen release registry | Append-only; 1 verified frozen entry |
+| `monitoring/monitoring.py` | Privacy-preserving prediction event store/summaries | No raw prompts/schemas/responses stored |
+| `drift/detector.py` | PSI, KS, missing-rate delta, schema-signature drift | Heuristic monitoring aids, no labels required |
+| `security/guards.py` | Runtime profiles, API key, rate limit, payload limits | Local-first; network/downloads disabled |
+| `services/production_inference.py` | Extraction + frozen `RiskGate` + monitoring + optional execution | Delegates to `get_risk_gate()`; blocks missing trace stats |
+
+The architecture boundary is preserved: UI modules never import `gate`,
+`joblib`, or `lightgbm`; only `services/inference_service.py` calls
+`RiskGate.from_artifacts()`, and `production_inference.py` obtains the gate via
+`inference_service.get_risk_gate()`.
 
 See [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md), [04 · Data and Features](04_DATA_AND_FEATURES.md), and [reports/FINAL_PROJECT_REPORT.md](../reports/FINAL_PROJECT_REPORT.md).

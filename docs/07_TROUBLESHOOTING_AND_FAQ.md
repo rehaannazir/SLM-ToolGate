@@ -83,7 +83,15 @@ There are none. Phase 5C is **blocked** due to CPU-only environment, no cached L
 
 ### Was the Phase 3 repeated-split 500–1,000 split experiment completed?
 
-No. It remains a documented deferred evidence gap. Phase 5B window recalibration is a separate exploratory diagnostic and does not replace it.
+Yes, in V3. The isolated Stage 3 audit ran 1,000 group-disjoint splits of the 1,216 frozen out-of-sample rows with frozen LightGBM C and Platt probabilities and fresh per-split group CRC selection. Outputs are in `results/v3/stage3_repeated_splits/` and `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`. It does not alter frozen Phase 3/4 evidence, and Phase 5B window recalibration remains a separate exploratory diagnostic.
+
+### Why are Qwen schema-drift and Llama cross-model results still blocked?
+
+The local machine has no Qwen or Llama weight files, no optimized Llama runtime, and a CPU-only torch installation. Both V3 runners perform local feasibility checks and record explicit `BLOCKED` status with zero predictions rather than fabricating outputs. See `reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md` and `reports/v3/STAGE5_LLAMA_CROSS_MODEL.md`.
+
+### Can I enter human adjudication labels in the app?
+
+Yes. Open **Research Experiments → V3 – Adjudication review**, enter your own reviewer ID, inspect the blank 40-item pilot template, and fill only rows you actually adjudicate. Nothing saves until **SAVE REVIEW**. Labels go to `adjudication/labels/<reviewer_id>.csv`; no labels are pre-filled or fabricated. Agreement can be regenerated with `python scripts/adjudication_agreement.py`.
 
 ### Can I show the raw benchmark data in a public upload?
 

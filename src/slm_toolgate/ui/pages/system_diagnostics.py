@@ -21,6 +21,8 @@ from ..cache import (
     cached_project_config,
     cached_runtime_environment_rows,
     cached_system_status,
+    cached_v3_operational_status,
+    cached_v3_research_status,
     clear_caches,
 )
 from ..components.layout import (
@@ -113,6 +115,7 @@ def render() -> None:
             "Environment & policy",
             "Full 608-row verification",
             "Documentation map",
+            "V3 operations",
         ]
     )
 
@@ -404,10 +407,80 @@ def render() -> None:
             - It does not generate new Qwen responses for arbitrary prompts or execute external tools.
             - Actual Qwen schema-drift re-inference and Llama cross-model inference were not performed.
             - Synthetic schema perturbation is feature-level only; no token/log-probability features were fabricated.
-            - Phase 3 repeated-split analysis remains deferred, and benchmark licensing/provenance and human label adjudication remain unresolved.
+            - Phase 3 repeated-split analysis is complete in V3 and isolated under results/v3/stage3_repeated_splits/.
+            - Benchmark licensing/provenance and human label adjudication results remain unresolved; adjudication infrastructure is ready but labels are not invented.
             """
         )
         st.caption(
             "No credentials, API keys, or external network calls are required by ToolGuard. "
             "All model and data artifacts are local."
+        )
+
+    # ------------------------------------------------------------------
+    # Tab 5: V3 operations
+    # ------------------------------------------------------------------
+    with tabs[4]:
+        section_header(
+            "V3 production readiness components",
+            "Local registry, runtime security profile, monitoring store, and controlled execution status.",
+        )
+        ops = cached_v3_operational_status()
+        profile = ops["runtime_profile"]
+        registry = ops["model_registry"]
+        monitoring = ops["monitoring"]
+        render_metric_grid(
+            [
+                (
+                    "Runtime profile",
+                    str(profile["name"]),
+                    "Local-first; no network or silent model download",
+                    "info",
+                ),
+                (
+                    "Model registry",
+                    f"{registry['entries_verified']} / {registry['entries_total']}",
+                    "Immutable frozen release entries verified"
+                    if registry["ok"]
+                    else "Registry verification failed",
+                    "execute" if registry["ok"] else "fail",
+                ),
+                (
+                    "Monitoring events",
+                    str(monitoring["summary"]["n_events"]),
+                    "Local JSONL event log (privacy-preserving)",
+                    "info",
+                ),
+                (
+                    "Controlled execution",
+                    "DISABLED"
+                    if not profile["allow_tool_execution"]
+                    else "ENABLED",
+                    "Allowlist-only, gated by EXECUTE decision",
+                    "neutral" if not profile["allow_tool_execution"] else "execute",
+                ),
+            ]
+        )
+        st.markdown(
+            f"**Profile description:** {profile['description']}  \n"
+            f"**API key required:** {profile['require_api_key']}  \n"
+            f"**Feature logging:** {profile['log_features']}  \n"
+            f"**Monitoring store:** `{monitoring['path']}`"
+        )
+        st.markdown("**Extraction verification status**")
+        v3_research = cached_v3_research_status()
+        st.markdown(
+            html_table(
+                ["Feature", "Verification status"],
+                [
+                    [name, status]
+                    for name, status in sorted(
+                        v3_research.get("feature_extraction_status", {}).items()
+                    )
+                ],
+                monospace_columns=[0],
+            ),
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "See reports/FINAL_V3_EXECUTION_REPORT.md and RESEARCH_COMPLETION_STATUS.md."
         )

@@ -1,0 +1,116 @@
+{
+  "registry_version": "1.0",
+  "entries": [
+    {
+      "release_id": "slm-toolgate-v2-frozen-primary",
+      "version": "2.0.0",
+      "policy_id": "group_crc_alpha_0.05",
+      "alpha": 0.05,
+      "lambda": 0.17501723653727247,
+      "created_at_utc": "2026-12-30T11:28:05Z",
+      "immutable": true,
+      "artifacts": [
+        {
+          "role": "model",
+          "path": "models/lightgbm/C_lightgbm.joblib",
+          "size_bytes": 96879,
+          "sha256": "53f178c177df94aae1e47a4bbe087394f058639d492f25e5787d8506930d88b5",
+          "expected_sha256": "53f178c177df94aae1e47a4bbe087394f058639d492f25e5787d8506930d88b5",
+          "matches_config": true
+        },
+        {
+          "role": "calibrator",
+          "path": "models/phase3/selected_calibrator.joblib",
+          "size_bytes": 1033,
+          "sha256": "922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829",
+          "expected_sha256": "922024cc6138979e9d6c06cc24cdabd288d383ccb0e0860e0d1b11749bd70829",
+          "matches_config": true
+        },
+        {
+          "role": "crc_thresholds",
+          "path": "results/phase3/crc_threshold_results.csv",
+          "size_bytes": 5650,
+          "sha256": "5768a655df58c834975ff2c0891e0a4d7616d7bfa41777c7e35ff6197e7e2426",
+          "expected_sha256": null,
+          "matches_config": true
+        },
+        {
+          "role": "feature_config",
+          "path": "configs/features.yaml",
+          "size_bytes": 2611,
+          "sha256": "a97848d675c75fd7f5c98136af370d14cb9696b7881e07196add5ed591c71081",
+          "expected_sha256": null,
+          "matches_config": true
+        },
+        {
+          "role": "model_config",
+          "path": "configs/model.yaml",
+          "size_bytes": 1471,
+          "sha256": "351fc8cb1a8f247240a73ebd5e9ccf320332589ab5fbede70f34b0aa54c7aeb7",
+          "expected_sha256": null,
+          "matches_config": true
+        },
+        {
+          "role": "crc_config",
+          "path": "configs/crc.yaml",
+          "size_bytes": 1820,
+          "sha256": "b579f64b26c1a8a7814b90c72d610e5b689d2e1ef1904b3403024e158e9bbba7",
+          "expected_sha256": null,
+          "matches_config": true
+        }
+      ],
+      "feature_schema": {
+        "feature_configuration": "C",
+        "feature_count": 18,
+        "feature_names": [
+          "prompt_token_len",
+          "gen_token_len",
+          "num_available_tools",
+          "num_pred_calls",
+          "mean_log_prob",
+          "min_token_prob",
+          "mean_entropy",
+          "max_entropy",
+          "mean_margin",
+          "name_mean_log_prob",
+          "args_mean_log_prob",
+          "name_in_schema_frac",
+          "required_coverage",
+          "unknown_param_frac",
+          "arg_grounding_frac",
+          "schema_complexity",
+          "argument_count_ratio",
+          "query_tool_cosine"
+        ],
+        "approved_missing_features": [
+          "schema_complexity",
+          "argument_count_ratio",
+          "query_tool_cosine"
+        ]
+      },
+      "extraction_status": {
+        "prompt_token_len": "COMPLETE",
+        "gen_token_len": "COMPLETE",
+        "num_available_tools": "COMPLETE",
+        "num_pred_calls": "COMPLETE",
+        "mean_log_prob": "COMPLETE",
+        "min_token_prob": "COMPLETE",
+        "mean_entropy": "COMPLETE",
+        "max_entropy": "COMPLETE",
+        "mean_margin": "COMPLETE",
+        "name_mean_log_prob": "COMPLETE",
+        "args_mean_log_prob": "COMPLETE",
+        "name_in_schema_frac": "COMPLETE",
+        "required_coverage": "COMPLETE",
+        "unknown_param_frac": "COMPLETE",
+        "arg_grounding_frac": "PARTIAL",
+        "schema_complexity": "COMPLETE",
+        "argument_count_ratio": "COMPLETE",
+        "query_tool_cosine": "PARTIAL"
+      },
+      "model_adapter_status": "BLOCKED_QWEN_WEIGHTS_MISSING_LOCALLY",
+      "notes": "Frozen research release registered read-only for V3 production packaging. No retraining, refitting, or threshold changes. Live Qwen schema-drift re-inference remains blocked because local model weights are absent."
+    }
+  ],
+  "updated_at_utc": "2026-12-30T11:28:05Z"
+}

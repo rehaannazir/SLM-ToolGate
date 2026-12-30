@@ -104,7 +104,36 @@ python scripts\run_notebooks.py
 
 ## 10. Definition of done for local release
 
-1. Full pytest suite passes (baseline 158 + new tests).
+1. Full pytest suite passes (V2 baseline 200 tests + V3 tests).
 2. `check_repository.py`, `verify_artifacts.py`, `verify_fresh_inference.py`, `smoke_test_streamlit.py`, compile/import checks, and notebook execution pass.
 3. All frozen hashes still match.
 4. Documentation links and final execution report are complete and honest about limitations.
+
+## 11. V3 reproduction and validation commands
+
+```powershell
+# Stage 3 repeated-split audit (writes only to isolated V3 paths)
+python src\run_repeated_split_analysis.py
+
+# Stage 4/5 feasibility status (honest BLOCKED when weights/GPU absent)
+python src\run_qwen_schema_drift.py
+python src\run_llama_cross_model.py
+
+# Build immutable frozen model registry
+python scripts\build_v3_registry.py
+
+# Adjudication template/register and agreement report
+python scripts\init_adjudication_templates.py
+python scripts\adjudication_agreement.py
+
+# Integrated validation (compile, imports, repo checks, registry, Stage 3,
+# adjudication, feature extractor, profiles, Docker syntax, 608-row inference)
+python scripts\validate_project.py
+```
+
+V3 validation evidence, exact pass/fail/skip counts, and blockers are recorded
+in `reports/FINAL_V3_EXECUTION_REPORT.md` and
+`reports/V3_PRODUCTION_READINESS_MATRIX.md`. Docker assets are syntax-validated;
+the image build is unverified on this host because the Docker daemon is
+unavailable. The Phase 5A non-deterministic summary exclusion note above still
+applies.

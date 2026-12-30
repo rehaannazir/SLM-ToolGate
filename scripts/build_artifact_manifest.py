@@ -81,8 +81,17 @@ def collect_manifest_entries() -> List[Dict[str, object]]:
         add(path, "weeks_7_8_comparison", "Consolidated comparison output")
     for path in _files_under("results/phase5", ["*.csv", "*.json", "*.jsonl", "*.md"]):
         add(path, "phase5_exploratory", "Phase 5 exploratory output")
+    for path in _files_under("results/v3", ["*.csv", "*.json", "*.jsonl", "*.md"]):
+        add(path, "v3_isolated_output", "Isolated V3 research or operational output")
     for path in _files_under("reports", ["*.md", "*.csv", "*.png"]):
         add(path, "report_output", "Research report, table, or figure")
+    for path in _files_under("adjudication", ["*.md", "*.csv"]):
+        add(path, "v3_adjudication", "V3 human adjudication infrastructure (no invented labels)")
+    add(
+        ROOT / "artifacts" / "model_registry" / "registry.json",
+        "v3_model_registry",
+        "Immutable hash-verified V3 model registry",
+    )
 
     # 3. Preserved reference material.
     add(
@@ -124,8 +133,12 @@ def collect_manifest_entries() -> List[Dict[str, object]]:
         "pytest.ini",
         ".gitignore",
         ".gitattributes",
+        ".dockerignore",
         ".github/workflows/python-tests.yml",
         ".streamlit/config.toml",
+        "Dockerfile",
+        "docker-compose.yml",
+        "RESEARCH_COMPLETION_STATUS.md",
     ]:
         add(ROOT / name, "repository_metadata", "Repository metadata or configuration")
 

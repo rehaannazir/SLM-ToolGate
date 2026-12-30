@@ -18,6 +18,8 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | Provision excluded data/model/result artifacts and verify hashes | [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md) |
 | Review V1/V2 history, tags, and release notes | [VERSION_HISTORY.md](../VERSION_HISTORY.md) · [CHANGELOG.md](../CHANGELOG.md) · [V1 overview](version-1/V1_OVERVIEW.md) · [V2 overview](version-2/V2_OVERVIEW.md) |
 | Read the prepared GitHub release descriptions | [V1 release notes](releases/V1_RELEASE_NOTES.md) · [V2 release notes](releases/V2_RELEASE_NOTES.md) |
+| Review V3 research completion and production readiness | [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) · [V3 readiness matrix](../reports/V3_PRODUCTION_READINESS_MATRIX.md) · [Final V3 execution report](../reports/FINAL_V3_EXECUTION_REPORT.md) |
+| Review V3 research evidence | [Repeated-split analysis](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) · [Stage 4 Qwen schema drift](../reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md) · [Stage 5 Llama cross-model](../reports/v3/STAGE5_LLAMA_CROSS_MODEL.md) · [Adjudication status](../reports/v3/ADJUDICATION_STATUS.md) |
 
 ## Project-level documents
 
@@ -40,6 +42,12 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 - [reports/FINAL_REDESIGN_EXECUTION_REPORT.md](../reports/FINAL_REDESIGN_EXECUTION_REPORT.md) — final redesign validation and delivery report.
 - [reports/GITHUB_RELEASE_AUDIT.md](../reports/GITHUB_RELEASE_AUDIT.md) — local/remote Git, content, secret, binary, and licensing release audit.
 - [reports/GITHUB_PUBLICATION_REPORT.md](../reports/GITHUB_PUBLICATION_REPORT.md) — 16-item publication checklist and completed/blocked status.
+- [reports/ADVANCEMENT_BASELINE_AUDIT.md](../reports/ADVANCEMENT_BASELINE_AUDIT.md) — V3 Stage Zero baseline, blockers, and six-status vocabulary.
+- [reports/REPEATED_SPLIT_ANALYSIS_REPORT.md](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) — V3 Stage 3 1,000-split audit.
+- [reports/V3_PRODUCTION_READINESS_MATRIX.md](../reports/V3_PRODUCTION_READINESS_MATRIX.md) — V3 production-readiness classification and blockers.
+- [reports/FINAL_V3_EXECUTION_REPORT.md](../reports/FINAL_V3_EXECUTION_REPORT.md) — V3 integrated execution and validation report.
+- [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) – six-status summary of outstanding research tasks and feature-extraction verification statuses.
+- [adjudication/README.md](../adjudication/README.md) — human adjudication workflow and rubric.
 - [docs/references/EDA_Original_Report.pdf](references/EDA_Original_Report.pdf) — preserved supplied EDA PDF.
 - [docs/screenshots/](screenshots/) — browser-captured visual QA screenshots for all destinations.
 
@@ -63,8 +71,8 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 | Model Performance | Frozen model/calibration/CRC evidence, locked-test policies, category diagnostics, and figures |
 | Dataset Explorer | Frozen cohort/split summary, category and feature exploration, approved missingness, EDA figures |
 | Methodology | Seven-stage evidence pipeline, exact 18-feature schema, calibration/CRC rule, evidence scopes, limitations |
-| Research Experiments | Weeks 7–8 replay card and Phase 5A/5B/5C exploratory diagnostics |
-| System Diagnostics | Actual artifact/dependency/config/schema/hash/manifest/runtime checks and on-demand 608-row verification |
+| Research Experiments | Weeks 7–8 replay card, Phase 5A/5B/5C exploratory diagnostics, V3 research completion status (Stage 3 complete; Stage 4/5 blocked with blockers; adjudication infrastructure status; feature extraction statuses), and V3 adjudication review tab (explicit local reviewer labels only) |
+| System Diagnostics | Actual artifact/dependency/config/schema/hash/manifest/runtime checks, on-demand 608-row verification, and V3 operations (runtime profile, registry, monitoring, controlled-execution posture) |
 
 ## Frozen policy in one line
 
@@ -118,5 +126,10 @@ reports/
   FINAL_REDESIGN_EXECUTION_REPORT.md  Final redesign validation report
   GITHUB_RELEASE_AUDIT.md         Local/remote/content/licensing audit
   GITHUB_PUBLICATION_REPORT.md    Publication status checklist
+  ADVANCEMENT_BASELINE_AUDIT.md   V3 Stage Zero baseline and blockers
+  REPEATED_SPLIT_ANALYSIS_REPORT.md  V3 Stage 3 1,000-split audit
+  V3_PRODUCTION_READINESS_MATRIX.md  V3 readiness classification
+  FINAL_V3_EXECUTION_REPORT.md    V3 integrated validation report
+  v3/                             Stage 4/5 and adjudication status reports
   phase2/, phase3/, phase4/, phase5/, figures/   Existing research outputs
 ```

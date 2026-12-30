@@ -1,0 +1,314 @@
+"""V3 controlled tool execution and audit log tests."""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+
+def _executor(tmp_path: Path, **policy_kwargs):
+    from slm_toolgate.execution import (
+        ControlledExecutor,
+        ExecutionPolicy,
+        JsonlAuditLog,
+        builtin_safe_tools,
+    )
+
+    defaults = dict(
+        enabled=True,
+        allowlist=("echo_text", "add_numbers", "risk_band"),
+        require_execute_decision=True,
+        max_calls=4,
+        timeout_seconds=1.0,
+        max_argument_bytes=4096,
+    )
+    defaults.update(policy_kwargs)
+    audit = JsonlAuditLog(tmp_path / "audit.jsonl")
+    return (
+        ControlledExecutor(builtin_safe_tools(), ExecutionPolicy(**defaults), audit_log=audit),
+        audit,
+    )
+
+
+def test_execution_disabled_by_default_rejects(tmp_path: Path) -> None:
+    from slm_toolgate.execution import ExecutionRequest
+
+    executor, audit = _executor(tmp_path, enabled=False)
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-1",
+            decision="EXECUTE",
+            calls=[{"name": "echo_text", "arguments": {"text": "hi"}}],
+        )
+    )
+    assert result.status == "REJECTED"
+    assert result.reason == "execution_disabled"
+    assert result.call_results == []
+    assert [event.event_type for event in audit.events()] == [
+        "execution_request",
+        "execution_result",
+    ]
+
+
+def test_non_execute_decision_is_never_run(tmp_path: Path) -> None:
+    from slm_toolgate.execution import ExecutionRequest
+
+    executor, audit = _executor(tmp_path)
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-2",
+            decision="ABSTAIN",
+            calls=[{"name": "echo_text", "arguments": {"text": "hi"}}],
+        )
+    )
+    assert result.status == "REJECTED"
+    assert result.reason == "gate_decision_not_execute"
+    assert result.call_results == []
+    assert all(
+        event.payload.get("status") != "EXECUTED" for event in audit.events()
+    )
+
+
+def test_allowlist_and_argument_validation(tmp_path: Path) -> None:
+    from slm_toolgate.execution import ExecutionRequest
+
+    executor, audit = _executor(
+        tmp_path, allowlist=("add_numbers",), max_calls=2, max_argument_bytes=200
+    )
+    calls = [
+        {"name": "echo_text", "arguments": {"text": "not allowed"}},
+        {"name": "add_numbers", "arguments": {"a": 2}},
+    ]
+    result = executor.execute(
+        ExecutionRequest(request_id="req-3", decision="EXECUTE", calls=calls)
+    )
+    assert result.status == "REJECTED"
+    assert [item.status for item in result.call_results] == ["REJECTED", "REJECTED"]
+    assert result.call_results[0].error == "tool_not_in_allowlist"
+    assert "missing required argument" in (result.call_results[1].error or "")
+
+    too_many = executor.execute(
+        ExecutionRequest(
+            request_id="req-4",
+            decision="EXECUTE",
+            calls=[
+                {"name": "add_numbers", "arguments": {"a": 1, "b": 2}},
+                {"name": "add_numbers", "arguments": {"a": 1, "b": 2}},
+                {"name": "add_numbers", "arguments": {"a": 1, "b": 2}},
+            ],
+        )
+    )
+    assert too_many.status == "REJECTED"
+    assert too_many.reason.startswith("max_calls_exceeded")
+
+    empty = executor.execute(
+        ExecutionRequest(request_id="req-5", decision="EXECUTE", calls=[])
+    )
+    assert empty.status == "REJECTED"
+    assert empty.reason == "no_calls"
+    assert audit.read_all()
+
+
+def test_successful_execution_and_partial_results(tmp_path: Path) -> None:
+    from slm_toolgate.execution import ExecutionRequest
+
+    executor, audit = _executor(tmp_path)
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-6",
+            decision="EXECUTE",
+            calls=[
+                {"name": "add_numbers", "arguments": {"a": 2, "b": 3.5}},
+                {"name": "risk_band", "arguments": {"probability": 0.9}},
+                {"name": "add_numbers", "arguments": {"a": "bad", "b": 1}},
+            ],
+        )
+    )
+    assert result.status == "PARTIAL"
+    assert result.call_results[0].status == "EXECUTED"
+    assert result.call_results[0].output == {"sum": 5.5}
+    assert result.call_results[1].status == "EXECUTED"
+    assert result.call_results[1].output == {"band": "high", "probability": 0.9}
+    assert result.call_results[2].status == "REJECTED"
+    assert "must be of type number" in (result.call_results[2].error or "")
+    assert result.audit_event_count == len(audit.events())
+    rows = audit.read_all()
+    assert len(rows) == len(audit.events())
+    assert rows[-1]["event_type"] == "execution_result"
+
+
+def test_argument_json_string_and_out_of_range_validation(tmp_path: Path) -> None:
+    from slm_toolgate.execution import (
+        ExecutionRequest,
+        validate_arguments,
+        builtin_safe_tools,
+    )
+
+    registry = builtin_safe_tools()
+    assert registry.names() == ["add_numbers", "echo_text", "risk_band"]
+    schema = registry.get("risk_band").parameters
+    assert validate_arguments({"probability": 0.5}, schema) == []
+    assert validate_arguments({"probability": 2.0}, schema)
+    assert validate_arguments({"probability": 0.5, "extra": 1}, schema)
+    assert validate_arguments([], schema) == ["arguments must be a JSON object"]
+
+    executor, _ = _executor(tmp_path)
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-7",
+            decision="EXECUTE",
+            calls=[
+                {"name": "add_numbers", "arguments": '{"a": 1, "b": 2}'},
+                {"name": "add_numbers", "arguments": "{not json"},
+            ],
+        )
+    )
+    assert result.call_results[0].status == "EXECUTED"
+    assert result.call_results[0].output == {"sum": 3.0}
+    assert result.call_results[1].status == "REJECTED"
+
+
+def test_timeout_and_handler_error_statuses(tmp_path: Path) -> None:
+    from slm_toolgate.execution import (
+        ControlledExecutor,
+        ExecutionPolicy,
+        ExecutionRequest,
+        JsonlAuditLog,
+        SafeToolRegistry,
+        ToolSpec,
+    )
+
+    registry = SafeToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="slow_tool",
+            description="sleep",
+            handler=lambda args: time.sleep(0.5) or {"ok": True},
+            parameters={"type": "object", "properties": {}, "required": []},
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="boom",
+            description="raise",
+            handler=lambda args: (_ for _ in ()).throw(RuntimeError("boom")),
+            parameters={"type": "object", "properties": {}, "required": []},
+        )
+    )
+    executor = ControlledExecutor(
+        registry,
+        ExecutionPolicy(
+            enabled=True,
+            allowlist=("slow_tool", "boom"),
+            timeout_seconds=0.05,
+        ),
+        audit_log=JsonlAuditLog(tmp_path / "audit.jsonl"),
+    )
+    started = time.perf_counter()
+    result = executor.execute(
+        ExecutionRequest(
+            request_id="req-8",
+            decision="EXECUTE",
+            calls=[
+                {"name": "slow_tool", "arguments": {}},
+                {"name": "boom", "arguments": {}},
+            ],
+        )
+    )
+    assert time.perf_counter() - started < 0.4
+    assert [item.status for item in result.call_results] == ["TIMEOUT", "ERROR"]
+    assert result.status == "FAILED"
+    assert "RuntimeError" in (result.call_results[1].error or "")
+
+
+def test_approval_required_tool(tmp_path: Path) -> None:
+    from slm_toolgate.execution import (
+        ControlledExecutor,
+        ExecutionPolicy,
+        ExecutionRequest,
+        JsonlAuditLog,
+        SafeToolRegistry,
+        ToolSpec,
+    )
+
+    registry = SafeToolRegistry()
+    registry.register(
+        ToolSpec(
+            name="special",
+            description="requires approval",
+            handler=lambda args: {"ok": True},
+            parameters={"type": "object", "properties": {}, "required": []},
+            requires_approval=True,
+        )
+    )
+    executor = ControlledExecutor(
+        registry,
+        ExecutionPolicy(
+            enabled=True,
+            allowlist=("special",),
+            allow_requires_approval=False,
+        ),
+        audit_log=JsonlAuditLog(tmp_path / "audit.jsonl"),
+    )
+    denied = executor.execute(
+        ExecutionRequest(
+            request_id="req-9",
+            decision="EXECUTE",
+            calls=[{"name": "special", "arguments": {}}],
+            approved=True,
+        )
+    )
+    assert denied.status == "REJECTED"
+    assert denied.call_results[0].error == "approval_required"
+
+
+def test_audit_redacts_sensitive_keys_and_truncates() -> None:
+    from slm_toolgate.execution import redact_arguments, stable_hash
+
+    payload = {
+        "api_key": "sk-secret",
+        "nested": {"password": "p", "ok": "x" * 300},
+        "items": [{"access_token": "t"}, "y" * 300],
+        "normal": 42,
+    }
+    redacted = redact_arguments(payload)
+    encoded = json.dumps(redacted)
+    assert "sk-secret" not in encoded
+    assert '"p"' not in json.dumps(redacted["nested"])
+    assert redacted["api_key"] == "[REDACTED]"
+    assert redacted["nested"]["password"] == "[REDACTED]"
+    assert redacted["items"][0]["access_token"] == "[REDACTED]"
+    assert redacted["items"][1].endswith("...[truncated]")
+    assert redacted["normal"] == 42
+    assert stable_hash({"a": 1, "b": 2}) == stable_hash({"b": 2, "a": 1})
+    assert len(stable_hash({"a": 1})) == 64
+
+
+def test_registry_duplicate_registration_and_validation(tmp_path: Path) -> None:
+    from slm_toolgate.execution import SafeToolRegistry, ToolExecutionError, ToolSpec
+
+    registry = SafeToolRegistry()
+    spec = ToolSpec(name="t", description="d", handler=lambda args: {})
+    registry.register(spec)
+    with pytest.raises(ToolExecutionError):
+        registry.register(spec)
+    with pytest.raises(ToolExecutionError):
+        registry.register(ToolSpec(name="", description="", handler=lambda args: {}))
+    with pytest.raises(ToolExecutionError):
+        registry.register(ToolSpec(name="x", description="", handler="not callable"))  # type: ignore[arg-type]
+    with pytest.raises(ToolExecutionError):
+        from slm_toolgate.execution import ControlledExecutor, ExecutionPolicy, JsonlAuditLog
+
+        ControlledExecutor(
+            registry,
+            ExecutionPolicy(enabled=True, max_calls=0),
+            audit_log=JsonlAuditLog(tmp_path / "a.jsonl"),
+        )

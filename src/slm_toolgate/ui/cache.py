@@ -280,6 +280,27 @@ def cached_documentation_catalog() -> List[List[str]]:
     return sysv.documentation_catalog()
 
 
+@st.cache_data(show_spinner=False)
+def cached_v3_research_status() -> Dict[str, Any]:
+    from ..services import v3_service
+
+    return v3_service.research_status_snapshot()
+
+
+@st.cache_data(show_spinner=False)
+def cached_v3_operational_status() -> Dict[str, Any]:
+    from ..services import v3_service
+
+    return v3_service.operational_status_snapshot()
+
+
+@st.cache_data(show_spinner=False)
+def cached_v3_adjudication_template() -> List[Dict[str, str]]:
+    from ..services import v3_service
+
+    return v3_service.adjudication_template_rows()
+
+
 @st.cache_resource(show_spinner=False)
 def cached_risk_gate():
     """Warm and return the process-cached frozen RiskGate instance."""

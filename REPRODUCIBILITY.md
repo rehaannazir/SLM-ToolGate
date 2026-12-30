@@ -159,7 +159,8 @@ No workflow was executed remotely for this local-only deliverable.
 
 - Actual Qwen schema-drift re-inference is not reproduced: no local Qwen weights and no GPU. Phase 5A carries frozen token/log-probability features unchanged and recomputes only exact schema-matching features; it is explicitly a synthetic feature-level diagnostic.
 - Llama cross-model inference is blocked locally; Phase 5C records the blocker and generates no features/predictions.
-- The Phase 3 500–1,000 repeated-split realized-risk audit was not completed and is documented as deferred, not simulated. Phase 5B window recalibration is a separate experiment and does not replace it.
+- V3 completes the Phase 3 repeated-split realized-risk audit in an isolated path: 1,000 group-disjoint splits on the 1,216 frozen out-of-sample rows using frozen Platt probabilities and frozen group CRC (`results/v3/stage3_repeated_splits/`, `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`). Phase 5B window recalibration remains a separate experiment and does not replace it.
+- V3 live Qwen schema-drift re-inference and Llama cross-model inference remain blocked locally (no local weights, CPU-only host); their runners record `BLOCKED` with zero predictions. V3 human adjudication infrastructure is implemented, but real reviewer labels/agreement remain blocked pending authorized reviewers.
 - Raw benchmark data are potentially restricted; reproducibility assumes authorized access to the supplied local files (or restoring them from the local backup).
 - The supplied EDA PDF charts are not reproduced in the report; numeric claims were extracted via PyMuPDF and cross-checked against the frozen cohort where possible.
 - No API keys or credentials are required. Do not add secrets to the repository.

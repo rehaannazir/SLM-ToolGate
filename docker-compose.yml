@@ -1,0 +1,38 @@
+# Local-only ToolGuard V3 compose profile.
+# Frozen benchmark data, models, and results are mounted read-only from the
+# authorized local checkout; they are not distributed inside the image.
+services:
+  toolguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: slm-toolgate:3.0.0-local
+    container_name: slm-toolgate-v3
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      SLM_TOOLGATE_PROFILE: local_demo
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+      - ./results:/app/results:ro
+      - ./artifacts/model_registry:/app/artifacts/model_registry:ro
+      - ./artifacts/manifest.json:/app/artifacts/manifest.json:ro
+      - slm_toolgate_monitoring:/app/artifacts/monitoring
+      - type: tmpfs
+        target: /tmp
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py", "--url", "http://127.0.0.1:8501/_stcore/health", "--timeout", "4"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  slm_toolgate_monitoring:

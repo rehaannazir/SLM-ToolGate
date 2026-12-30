@@ -3,7 +3,7 @@
 **Distribution-free conformal risk control for selective tool execution in small language model agents.**
 
 [![Python](https://img.shields.io/badge/Python-3.11%E2%80%933.13-blue.svg)](#quick-start)
-[![Release](https://img.shields.io/badge/release-v2.0.0-teal.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v3.0.0-teal.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT%20(original%20work)-green.svg)](LICENSE)
 
 SLM-ToolGate is a frozen Phase 1–5 research project with a read-only Streamlit
@@ -80,11 +80,47 @@ do not replace a deployment guarantee.
 |---|---|---|---|
 | **V1.0.0** (`v1.0.0`) | Research foundation | Frozen Phase 1–5 research, first single-file ToolGuard app, service layer, notebooks, tests, manifest, validation reports | [`V1 overview`](docs/version-1/V1_OVERVIEW.md) · [`V1 release notes`](docs/releases/V1_RELEASE_NOTES.md) |
 | **V2.0.0** (`v2.0.0`) | Engineering and ToolGuard refinement | Thin router + modular packages, seven final destinations, dark UI, label-safe explicit reveal, real diagnostics, browser QA, screenshots, expanded tests | [`V2 overview`](docs/version-2/V2_OVERVIEW.md) · [`V2 release notes`](docs/releases/V2_RELEASE_NOTES.md) |
+| **V3.0.0** (local upgrade) | Operational ML system on frozen research | Stage 3 repeated-split audit, exact/partial feature extraction, local-only HF adapter, adjudication infrastructure, controlled allowlisted execution, model registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests | [`Research completion status`](RESEARCH_COMPLETION_STATUS.md) · [`Final V3 execution report`](reports/FINAL_V3_EXECUTION_REPORT.md) |
 
 Full lineage and tag policy are in [`VERSION_HISTORY.md`](VERSION_HISTORY.md);
 release-by-release changes are in [`CHANGELOG.md`](CHANGELOG.md). V2 preserves
 all frozen research and does **not** add live Qwen generation or external tool
 execution.
+
+## V3 operational upgrade (local, frozen research preserved)
+
+V3 adds an integrated operational ML layer on top of the unchanged V2 research.
+No model, calibrator, threshold, split, label, or frozen Phase 1–4 artifact was
+retrained, refit, relabeled, or rewritten.
+
+- **Research completion:** a 1,000-split group-disjoint repeated-split audit
+  with frozen model/calibrator/group CRC (`results/v3/stage3_repeated_splits/`,
+  `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`); honest `BLOCKED` runners for
+  live Qwen schema drift and Llama cross-model inference with zero fabricated
+  predictions.
+- **Feature extraction:** exact 18-feature extractor with per-feature
+  verification status; 16 features `COMPLETE`, `arg_grounding_frac` and
+  `query_tool_cosine` documented `PARTIAL` reconstructions.
+- **Adapters and inference:** local-only Transformers adapter (no silent
+  downloads) and a production inference service that combines extraction, the
+  frozen `RiskGate`, monitoring, and optional controlled execution.
+- **Operations:** append-only frozen model registry, privacy-preserving
+  monitoring store, PSI/KS/schema-signature drift detection, allowlist-only
+  controlled tool execution with redacted audit logs, runtime security profiles,
+  request validation/rate limiting/API-key checks.
+- **Adjudication:** human review schemas, blank pilot template/register,
+  rubric, reviewer instructions, and Cohen kappa / Krippendorff alpha tooling.
+  No labels are invented; real reviewer results remain `BLOCKED`.
+- **Delivery:** `Dockerfile`, `docker-compose.yml`, `.dockerignore`,
+  `scripts/healthcheck.py`, `scripts/validate_project.py`, expanded tests, and
+  updated docs/reports.
+
+V3 remains **local-only**: it does **not** generate new Qwen responses in this
+environment (weights absent), does **not** execute external tools by default
+(controlled execution is disabled in every shipped profile), and adds no new
+web framework. See [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md)
+and [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md)
+for the six-status readiness matrix and exact validation evidence.
 
 ## V2 ToolGuard features
 
@@ -347,19 +383,24 @@ python src\run_project_pipeline.py
 python src\run_phase5_pipeline.py
 ```
 
-**Current V2 publication validation:** 200 tests passed, 8/8 repository checks,
-608/608 fresh inference records with 0 decision/probability mismatches,
-119 frozen Phase 1–4 files unchanged, Streamlit smoke test passed, both
-notebooks passed, and compile check passed. The publication documentation
-commit rebuilds the deterministic artifact manifest for the final main tree.
-Exact current counts are recorded in
+**Current V3 validation:** exact pass/fail/skip counts and complete command
+evidence are recorded in
+[`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md).
+V3 preserves the V2 validation baseline: 608/608 fresh inference records with
+0 decision/probability mismatches, 119 frozen Phase 1–4 files unchanged, and
+8/8 repository checks passing. See the final V3 report for the expanded test
+suite, manifest, Streamlit smoke, wheel build, and Docker status. The V2
+publication validation record remains in
 [`reports/GITHUB_PUBLICATION_REPORT.md`](reports/GITHUB_PUBLICATION_REPORT.md).
 
 ## Documentation index
 
 Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
 
-- [`VERSION_HISTORY.md`](VERSION_HISTORY.md) — V1/V2 lineage, tags, remote integration.
+- [`VERSION_HISTORY.md`](VERSION_HISTORY.md) – V1/V2/V3 lineage, tags, local V3 integration.
+- [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) – V3 six-status research completion summary.
+- [`reports/V3_PRODUCTION_READINESS_MATRIX.md`](reports/V3_PRODUCTION_READINESS_MATRIX.md) – V3 production-readiness classification and gates.
+- [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) – V3 integrated validation and execution report.
 - [`CHANGELOG.md`](CHANGELOG.md) — release notes by version.
 - [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) — V1 research foundation.
 - [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) — V2 engineering refinement.
@@ -397,10 +438,19 @@ Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
   log-probability features were held fixed and never fabricated. It is not
   actual Qwen re-inference.
 - **Phase 5C:** blocked locally; zero Llama predictions/features were generated.
-- **Deferred audit:** the Phase 3 repeated-split realized-risk audit remains
-  deferred; Phase 5B window diagnostics do not replace it.
+- **V3 repeated-split audit:** the Phase 3 repeated-split study is complete as
+  an isolated 1,000-split audit under `results/v3/stage3_repeated_splits/`
+  (`reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`); it does not alter frozen
+  Phase 3/4 evidence, and Phase 5B window diagnostics remain a separate
+  experiment.
+- **Live Stage 4/5 inference:** actual Qwen schema-drift re-inference and Llama
+  cross-model inference remain `BLOCKED` locally (missing local weights,
+  CPU-only host); zero predictions were fabricated.
+
 - **Provenance/labels:** upstream BFCL source JSON provenance and licensing,
-  plus full human label adjudication, remain unresolved.
+  plus real human label adjudication results, remain unresolved; adjudication
+  infrastructure and a local review UI are implemented, but no labels were
+  invented.
 - **Feature risk:** Configuration C retains schema-alignment/context features
   that may act as benchmark proxies; they are not established deployment-safe.
 

@@ -289,7 +289,7 @@ def render() -> None:
         - **No conditional-rate control:** CRC bounds joint/group loss, not the failure rate conditioned on execution; on the frozen test split that rate is 0.0686 > α.
         - **Synthetic Phase 5A drift:** The schema-drift diagnostic reuses frozen text and uncertainty features and changes only schema-matching features. It is not actual Qwen re-inference and does not fabricate token/log-probability features.
         - **No Llama result:** Phase 5C is blocked locally (no weights/runtime/GPU/Ollama); zero Llama predictions were generated.
-        - **Deferred evidence gap:** The Phase 3 repeated-split realized-risk audit was not completed; Phase 5B window diagnostics are a separate experiment and do not replace it.
-        - **Data governance:** Benchmark licensing/provenance and human label adjudication remain outstanding; see `DATA_CARD.md`.
+        - **Repeated-split audit (V3):** The Phase 3 repeated-split study is complete as an isolated 1,000-split group-disjoint audit (`results/v3/stage3_repeated_splits/`); it does not alter frozen Phase 3/4 evidence, and Phase 5B window diagnostics remain a separate experiment.
+        - **Data governance:** Benchmark licensing/provenance and human label adjudication remain outstanding; see `DATA_CARD.md` and `adjudication/`.
         """
     )

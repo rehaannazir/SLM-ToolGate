@@ -5,7 +5,59 @@ Release tags target the validated commits recorded in
 [`VERSION_HISTORY.md`](VERSION_HISTORY.md). Frozen research artifacts were never
 retrained, refit, relabeled, or overwritten.
 
-## [2.0.0] — 2026-12-30 — Engineering and ToolGuard Refinement
+## [3.0.0] – 2026-12-30 – Operational V3 Upgrade (Frozen Research Preserved)
+
+### Added
+
+- Stage 3 repeated-split analysis over 1,000 group-disjoint splits using frozen
+  Platt probabilities and frozen group CRC: `src/slm_toolgate/research/repeated_splits.py`,
+  `src/run_repeated_split_analysis.py`, isolated `results/v3/stage3_repeated_splits/`,
+  and `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`.
+- Feasibility-checked Stage 4/5 runners (`src/run_qwen_schema_drift.py`,
+  `src/run_llama_cross_model.py`, `src/slm_toolgate/research/feasibility.py`)
+  recording `BLOCKED` status with zero fabricated predictions.
+- Exact 18-feature extractor (`src/slm_toolgate/features/`) with verification
+  statuses; 16 `COMPLETE`, `arg_grounding_frac` and `query_tool_cosine` `PARTIAL`.
+- Local-only Hugging Face adapter (`src/slm_toolgate/adapters/`) with per-token
+  log-probability, entropy, and margin computation and no network downloads.
+- Human adjudication infrastructure (`src/slm_toolgate/adjudication/`,
+  `adjudication/`, helper scripts) with blank template, register, rubric,
+  validation, Cohen kappa, and Krippendorff nominal alpha.
+- Controlled allowlist-only tool execution and redacted JSONL audit logs
+  (`src/slm_toolgate/execution/`), disabled by default.
+- Immutable frozen model registry (`artifacts/model_registry/registry.json`),
+  privacy-preserving monitoring (`src/slm_toolgate/monitoring/`), and
+  PSI/KS/schema-signature drift detection (`src/slm_toolgate/drift/`).
+- Runtime security profiles, request validation, rate limiting, and API-key
+  authentication (`configs/runtime_profiles.yaml`, `src/slm_toolgate/security/`).
+- Production inference service (`src/slm_toolgate/services/production_inference.py`)
+  integrating extraction, frozen `RiskGate`, monitoring, and optional execution.
+- V3 tabs in Research Experiments and System Diagnostics within the unchanged
+  seven-page navigation.
+- Docker assets (`Dockerfile`, `docker-compose.yml`, `.dockerignore`,
+  `scripts/healthcheck.py`), `scripts/validate_project.py`, new pytest modules,
+  and V3 completion/readiness reports.
+
+### Preserved
+
+- Frozen policy unchanged: `LightGBM Configuration C` → `Platt` →
+  `group_crc_alpha_0.05`, `alpha = 0.05`, `lambda = 0.17501723653727247`;
+  execute iff calibrated `p_fail <= lambda`.
+- All 119 frozen Phase 1–4 files unchanged; no retraining, calibrator refit,
+  threshold change, split/label/result/report rewrite.
+- Source-only distribution excludes `data/`, `models/`, and `results/`.
+
+### Explicit limitations
+
+- Live Qwen schema-drift re-inference and Llama cross-model inference remain
+  `BLOCKED` (local weights absent; CPU-only host).
+- Human adjudication labels/agreement remain `BLOCKED` until real reviewers
+  label items; infrastructure is ready and tested.
+- Docker image build is unverified because the local Docker daemon is
+  unavailable; Docker assets were syntax-validated.
+- BFCL/Gorilla licensing and redistribution remain unresolved.
+
+## [2.0.0] – 2026-12-30 – Engineering and ToolGuard Refinement
 
 ### Added
 

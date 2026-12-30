@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "slm-toolgate"
-version = "2.0.0"
+version = "3.0.0"
 description = "Conformal risk control for selective tool execution in small language model agents"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -37,10 +37,19 @@ dev = [
 [tool.setuptools]
 packages = [
   "slm_toolgate",
+  "slm_toolgate.adapters",
+  "slm_toolgate.adjudication",
   "slm_toolgate.analytics",
   "slm_toolgate.config",
   "slm_toolgate.data",
   "slm_toolgate.domain",
+  "slm_toolgate.drift",
+  "slm_toolgate.execution",
+  "slm_toolgate.features",
+  "slm_toolgate.monitoring",
+  "slm_toolgate.registry",
+  "slm_toolgate.research",
+  "slm_toolgate.security",
   "slm_toolgate.services",
   "slm_toolgate.ui",
   "slm_toolgate.ui.components",

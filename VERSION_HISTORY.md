@@ -7,6 +7,7 @@ validated commits:
 |---|---|---|---|---|
 | **V1.0.0** | `v1.0.0` | `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585` (`bc5c9c1`) | Research foundation: frozen Phase 1–5 research plus the first ToolGuard application, service layer, documentation, notebooks, tests, manifest, and validation reports | [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) |
 | **V2.0.0** | `v2.0.0` | `bf304f3459b956eddd368ab7584287604f7a1e0a` (`bf304f3`) | Engineering and ToolGuard refinement: modular architecture, redesigned dark UI, label-safe interaction flow, real diagnostics, browser QA, screenshots, and expanded tests over the same frozen research | [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) |
+| **V3.0.0** | local commit (no new remote tag) | `main` after V3 local commit | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact/partial feature extraction, local-only adapter, adjudication infrastructure/UI, controlled allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release-by-release changes, and the
 prepared GitHub release descriptions in
@@ -53,6 +54,14 @@ the final tree, and the repository itself is not deleted.
 - **V2.0.0 does not add live Qwen generation or external tool execution.**
   ToolGuard still performs fresh inference only on recorded locked-test feature
   vectors through the frozen model, calibrator, and CRC threshold.
+- **V3.0.0** keeps all frozen research, model, calibrator, threshold, split,
+  label, and historical report artifacts unchanged while adding an isolated
+  operational layer. Stage 3 repeated-split analysis is complete under
+  `results/v3/stage3_repeated_splits/`; live Stage 4/5 inference and real human
+  adjudication labels remain honestly `BLOCKED`; controlled execution is
+  disabled by default; Docker image build is unverified because the local
+  Docker daemon is unavailable. V3 is a local commit only; no GitHub operations
+  were performed and existing `v1.0.0`/`v2.0.0` tags were not moved.
 
 ## Frozen invariants across both releases
 

@@ -93,6 +93,46 @@ REQUIRED_PATHS = [
     "scripts/smoke_test_streamlit.py",
     ".github/workflows/python-tests.yml",
     ".streamlit/config.toml",
+    # V3 research and operational deliverables
+    "RESEARCH_COMPLETION_STATUS.md",
+    "reports/V3_PRODUCTION_READINESS_MATRIX.md",
+    "reports/FINAL_V3_EXECUTION_REPORT.md",
+    "reports/ADVANCEMENT_BASELINE_AUDIT.md",
+    "reports/REPEATED_SPLIT_ANALYSIS_REPORT.md",
+    "reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md",
+    "reports/v3/STAGE5_LLAMA_CROSS_MODEL.md",
+    "reports/v3/ADJUDICATION_STATUS.md",
+    "configs/runtime_profiles.yaml",
+    "src/slm_toolgate/features/__init__.py",
+    "src/slm_toolgate/features/extractor.py",
+    "src/slm_toolgate/adapters/__init__.py",
+    "src/slm_toolgate/adapters/local_hf.py",
+    "src/slm_toolgate/adjudication/__init__.py",
+    "src/slm_toolgate/execution/__init__.py",
+    "src/slm_toolgate/registry/__init__.py",
+    "src/slm_toolgate/monitoring/__init__.py",
+    "src/slm_toolgate/drift/__init__.py",
+    "src/slm_toolgate/security/__init__.py",
+    "src/slm_toolgate/research/__init__.py",
+    "src/slm_toolgate/services/production_inference.py",
+    "src/slm_toolgate/services/v3_service.py",
+    "src/run_repeated_split_analysis.py",
+    "src/run_qwen_schema_drift.py",
+    "src/run_llama_cross_model.py",
+    "artifacts/model_registry/registry.json",
+    "adjudication/README.md",
+    "adjudication/REVIEW_INSTRUCTIONS.md",
+    "adjudication/RUBRIC.md",
+    "adjudication/templates/pilot_review_template.csv",
+    "adjudication/register.csv",
+    "Dockerfile",
+    "docker-compose.yml",
+    ".dockerignore",
+    "scripts/healthcheck.py",
+    "scripts/validate_project.py",
+    "scripts/build_v3_registry.py",
+    "scripts/init_adjudication_templates.py",
+    "scripts/adjudication_agreement.py",
 ]
 
 FORBIDDEN_NAMES = {
@@ -165,10 +205,22 @@ def _markdown_files_for_link_check(root: Path) -> List[Path]:
         "FINAL_REDESIGN_EXECUTION_REPORT.md",
         "GITHUB_RELEASE_AUDIT.md",
         "GITHUB_PUBLICATION_REPORT.md",
+        "ADVANCEMENT_BASELINE_AUDIT.md",
+        "REPEATED_SPLIT_ANALYSIS_REPORT.md",
+        "V3_PRODUCTION_READINESS_MATRIX.md",
+        "FINAL_V3_EXECUTION_REPORT.md",
     ):
         path = root / "reports" / name
         if path.exists():
             files.append(path)
+    for relative in ("RESEARCH_COMPLETION_STATUS.md",):
+        path = root / relative
+        if path.exists():
+            files.append(path)
+    for directory in ("reports/v3", "adjudication"):
+        target = root / directory
+        if target.exists():
+            files.extend(sorted(target.rglob("*.md")))
     return sorted(set(files))
 
 

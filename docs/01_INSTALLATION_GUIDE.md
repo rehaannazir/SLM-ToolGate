@@ -2,6 +2,8 @@
 
 This guide walks a beginner through running **ToolGuard** and the validation scripts locally on Windows, macOS, or Linux. The project is CPU-only and offline; it requires no API keys, no GPU, and no remote Git or cloud services.
 
+> **V3 local note (2026-12-30).** V3 keeps the local Streamlit workflow below unchanged and adds local operational modules plus Docker assets. The default runtime profile is `local_demo` (no API key, no network, execution disabled). For V3 validation commands see [`05_REPRODUCIBILITY_AND_TESTING.md`](05_REPRODUCIBILITY_AND_TESTING.md); Docker image build is unverified on the original workstation because its Docker daemon was unavailable.
+
 ## 1. Prerequisites
 
 | Requirement | Recommendation |

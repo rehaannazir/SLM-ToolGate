@@ -1,6 +1,7 @@
 """Research Experiments destination: Phase 5 diagnostics and offset replay."""
 from __future__ import annotations
 
+import pandas as pd
 import streamlit as st
 
 from ...utils.formatting import num, pct
@@ -9,6 +10,8 @@ from ..cache import (
     cached_offline_replay_summary,
     cached_phase5_comparison,
     cached_schema_drift_metrics,
+    cached_v3_adjudication_template,
+    cached_v3_research_status,
     cached_window_recalibration_summary,
     cached_window_threshold_stability,
 )
@@ -79,6 +82,8 @@ def render() -> None:
             "Phase 5B · Window recalibration",
             "Phase 5C · Cross-model check",
             "Consolidated comparison",
+            "V3 - Research completion",
+            "V3 - Adjudication review",
         ]
     )
 
@@ -244,3 +249,167 @@ def render() -> None:
         st.caption(
             "See `reports/phase5/PHASE5_EXECUTION_SUMMARY.md` for the full audit."
         )
+
+    # ------------------------------------------------------------------
+    # V3 research completion
+    # ------------------------------------------------------------------
+    with tabs[4]:
+        section_header(
+            "V3 research completion status",
+            "Isolated V3 artifacts: repeated-split audit, feasibility-checked runners, and adjudication infrastructure.",
+        )
+        v3 = cached_v3_research_status()
+        stage3 = v3["stage3_repeated_splits"]
+        stage4 = v3["stage4_qwen_schema_drift"]
+        stage5 = v3["stage5_llama_cross_model"]
+        st.markdown(
+            " ".join(
+                [
+                    badge(str(stage3["status"]), "pass" if stage3["status"] == "COMPLETE" else "warn"),
+                    badge(str(stage4["status"]), "warn" if stage4["status"] == "BLOCKED" else "pass"),
+                    badge(str(stage5["status"]), "warn" if stage5["status"] == "BLOCKED" else "pass"),
+                ]
+            ),
+            unsafe_allow_html=True,
+        )
+        render_metric_grid(
+            [
+                (
+                    "Stage 3 repeated splits",
+                    str(stage3["n_splits"]),
+                    "Group-disjoint splits, frozen model/calibrator",
+                    "info",
+                ),
+                (
+                    "Mean selected lambda",
+                    f"{stage3['mean_lambda']:.6f}"
+                    if stage3.get("mean_lambda") is not None
+                    else "n/a",
+                    "Fresh CRC selection per split on calibration arm",
+                    "info",
+                ),
+                (
+                    "Mean held-out coverage",
+                    f"{stage3['mean_coverage']:.4f}"
+                    if stage3.get("mean_coverage") is not None
+                    else "n/a",
+                    "Frozen primary lambda reference remains 0.175017",
+                    "execute",
+                ),
+                (
+                    "Stage 4 + 5 predictions",
+                    f"{int(stage4.get('n_predictions_generated', 0)) + int(stage5.get('n_predictions_generated', 0))}",
+                    "No fabricated live predictions; see blockers",
+                    "warn",
+                ),
+            ]
+        )
+        st.markdown(
+            f"**Stage 4 (Qwen schema drift):** {stage4['status']} - {stage4['decision']}"
+        )
+        for blocker in stage4.get("blockers", []):
+            st.markdown(f"- {blocker}")
+        st.markdown(
+            f"**Stage 5 (Llama cross-model):** {stage5['status']} - {stage5['decision']}"
+        )
+        adjudication = v3.get("adjudication", {})
+        st.markdown(
+            f"**Adjudication infrastructure:** {adjudication.get('status', 'UNKNOWN')} "
+            f"({adjudication.get('n_label_rows', 0)} human label rows; none are invented)."
+        )
+        st.markdown("**18-feature extraction status**")
+        status_rows = [
+            {"feature": name, "status": status}
+            for name, status in sorted(v3.get("feature_extraction_status", {}).items())
+        ]
+        dataframe(pd.DataFrame(status_rows), height=280)
+        st.caption(
+            "Details: reports/REPEATED_SPLIT_ANALYSIS_REPORT.md, "
+            "reports/v3/STAGE4_QWEN_SCHEMA_DRIFT.md, reports/v3/STAGE5_LLAMA_CROSS_MODEL.md, "
+            "and adjudication/."
+        )
+
+    # ------------------------------------------------------------------
+    # V3 human adjudication review
+    # ------------------------------------------------------------------
+    with tabs[5]:
+        from ...services import v3_service
+
+        section_header(
+            "V3 human adjudication review",
+            "Enter your own independent labels for the 40-item pilot template. Nothing is saved until you explicitly click SAVE REVIEW; blank rows are ignored and no labels are fabricated.",
+        )
+        st.caption(
+            "Rubric and instructions: `adjudication/RUBRIC.md` and "
+            "`adjudication/REVIEW_INSTRUCTIONS.md`. Labels are isolated under "
+            "`adjudication/labels/<reviewer_id>.csv`; frozen benchmark labels are never modified."
+        )
+        template_rows = cached_v3_adjudication_template()
+        if not template_rows:
+            render_callout(
+                "Template unavailable:",
+                "Run `python scripts/init_adjudication_templates.py` locally to generate the blank pilot template from authorized local artifacts.",
+                "warn",
+            )
+        else:
+            reviewer_id = st.text_input(
+                "Reviewer ID (required to save)",
+                key="v3_adjudication_reviewer_id",
+                help="Use your own stable reviewer identity; files are stored per reviewer.",
+            )
+            edited = st.data_editor(
+                pd.DataFrame(template_rows),
+                key="v3_adjudication_editor",
+                hide_index=True,
+                width="stretch",
+                disabled=[
+                    "item_id",
+                    "model_id",
+                    "category_short",
+                    "question_preview",
+                    "tool_names",
+                ],
+                column_config={
+                    "overall_label": st.column_config.SelectboxColumn(
+                        "overall_label",
+                        options=["", "CORRECT", "INCORRECT", "UNCERTAIN", "ABSTAIN"],
+                        help="Required for a row to be saved.",
+                    ),
+                    "schema_name_correct": st.column_config.SelectboxColumn(
+                        "schema_name_correct", options=["", "true", "false"]
+                    ),
+                    "arguments_grounded": st.column_config.SelectboxColumn(
+                        "arguments_grounded", options=["", "true", "false"]
+                    ),
+                    "is_executable": st.column_config.SelectboxColumn(
+                        "is_executable", options=["", "true", "false"]
+                    ),
+                    "confidence": st.column_config.NumberColumn(
+                        "confidence", min_value=0.0, max_value=1.0, step=0.05
+                    ),
+                    "notes": st.column_config.TextColumn("notes", max_chars=500),
+                },
+            )
+            save_clicked = st.button(
+                "SAVE REVIEW",
+                key="v3_adjudication_save_button",
+                type="primary",
+                width="stretch",
+            )
+            if save_clicked:
+                try:
+                    saved = v3_service.save_adjudication_review(
+                        reviewer_id, edited.to_dict(orient="records")
+                    )
+                    cached_v3_research_status.clear()
+                    st.success(
+                        f"Saved {saved['saved_rows']} human-labeled rows for reviewer "
+                        f"`{saved['reviewer_id']}` to `{saved['path']}`."
+                    )
+                    st.json(saved["agreement"])
+                except Exception as exc:
+                    st.error(f"Review was not saved: {type(exc).__name__}: {exc}")
+            st.caption(
+                "No reviewer labels exist until real reviewers enter them. The agreement report can "
+                "be regenerated with `python scripts/adjudication_agreement.py`."
+            )

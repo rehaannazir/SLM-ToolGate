@@ -1,0 +1,75 @@
+# V3 runtime security profiles (local-first, no cloud dependencies).
+# These profiles configure request validation, auth, monitoring, and execution
+# guardrails. They do not alter the frozen RiskGate model, calibrator, alpha, or
+# CRC threshold.
+profile_default: local_demo
+
+profiles:
+  local_demo:
+    description: Offline Streamlit demonstration and verification workflow.
+    require_api_key: false
+    allow_tool_execution: false
+    allow_model_download: false
+    allow_network: false
+    record_monitoring_events: true
+    log_features: false
+    limits:
+      max_question_chars: 100000
+      max_tools: 200
+      max_calls: 50
+      max_json_bytes: 2000000
+      max_json_depth: 30
+      max_string_length: 50000
+      rate_limit_per_minute: 600
+
+  staging_controlled:
+    description: Local pre-production service with optional execution allowlist.
+    require_api_key: true
+    allow_tool_execution: true
+    allow_model_download: false
+    allow_network: false
+    record_monitoring_events: true
+    log_features: true
+    limits:
+      max_question_chars: 50000
+      max_tools: 100
+      max_calls: 20
+      max_json_bytes: 1000000
+      max_json_depth: 24
+      max_string_length: 20000
+      rate_limit_per_minute: 120
+    execution:
+      enabled: false
+      allowlist: []
+      require_execute_decision: true
+      max_calls: 8
+      timeout_seconds: 2.0
+      max_argument_bytes: 16384
+      max_string_length: 4096
+      allow_requires_approval: false
+
+  production_restricted:
+    description: Hardened local service profile; external weights/execution remain blocked unless explicitly configured.
+    require_api_key: true
+    allow_tool_execution: false
+    allow_model_download: false
+    allow_network: false
+    record_monitoring_events: true
+    log_features: false
+    limits:
+      max_question_chars: 30000
+      max_tools: 64
+      max_calls: 10
+      max_json_bytes: 500000
+      max_json_depth: 20
+      max_string_length: 10000
+      rate_limit_per_minute: 60
+    execution:
+      enabled: false
+      allowlist: []
+      require_execute_decision: true
+      max_calls: 4
+      timeout_seconds: 1.0
+      max_argument_bytes: 8192
+      max_string_length: 2048
+      allow_requires_approval: false

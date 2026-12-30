@@ -125,9 +125,10 @@ Optional screenshots for slides: `docs/screenshots/02_risk_assessment_pre_infere
 
 - Single frozen test split is descriptive; exchangeability unproved.
 - CRC does not control conditional failure rate; Phase 5B is not a substitute guarantee.
-- Phase 3 repeated-split realized-risk audit remains deferred; not backfilled.
-- Actual Qwen schema-drift re-inference and Llama cross-model inference require external compute/weights and were not fabricated.
-- Benchmark licensing/provenance and human label adjudication remain unresolved.
+- V3 completes the Phase 3 repeated-split audit in an isolated path (`results/v3/stage3_repeated_splits/`, 1,000 group-disjoint splits); it does not alter frozen Phase 3/4 evidence and Phase 5B remains separate.
+- Actual Qwen schema-drift re-inference and Llama cross-model inference remain `BLOCKED` locally (missing weights, CPU-only host); zero predictions were fabricated.
+- V3 adds local operational infrastructure (exact/partial feature extraction, local-only adapter, controlled execution disabled by default, model registry, monitoring, drift detection, security profiles, production inference service) and a local adjudication review UI.
+- Benchmark licensing/provenance and real human label adjudication results remain unresolved; no labels were invented.
 - Conclusion: ToolGuard wraps the frozen LightGBM C → Platt → CRC gate faithfully, reproduces all 608 Phase 4 predictions with zero mismatches, and makes limitations visible.
 
 ## Backup slide candidates

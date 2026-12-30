@@ -135,7 +135,7 @@ A plain-language and technical explanation of:
 - validation contract (exact names, finite bounds, approved missingness, no label leakage);
 - calibration formula and `EXECUTE`/`ABSTAIN` rule with what CRC does and does not control;
 - evidence-scopes table;
-- explicit limitations (no new Qwen generation, no tool execution, no Llama result, synthetic drift scope, deferred repeated-split analysis, data-governance issues).
+- explicit limitations (no new Qwen generation in the UI, no tool execution by default, no Llama result, synthetic drift scope, V3 isolated repeated-split audit, partial feature reconstructions, and data-governance issues).
 
 ## 6. Research Experiments
 
@@ -145,6 +145,16 @@ Tabs for:
 - **Phase 5B · Window recalibration** — 250 deterministic windows for each of k = 50, 100, 200, 400; coverage, risk, violation rates, threshold stability; explicit finite-sample and non-guarantee warnings.
 - **Phase 5C · Cross-model check** — `BLOCKED` status, blockers, zero Llama predictions generated.
 - **Consolidated comparison** — Phase 5 comparison table.
+
+- **V3 – Research completion** — Stage 3 repeated-split summary (1,000
+  group-disjoint splits), Stage 4 Qwen schema-drift `BLOCKED` status and
+  blockers, Stage 5 Llama `BLOCKED` status, adjudication infrastructure status
+  (no invented labels), and the 18-feature extraction verification table.
+- **V3 – Adjudication review** — local review of the 40-item blank pilot
+  template with rubric/instructions, reviewer ID entry, editable label
+  columns, and explicit **SAVE REVIEW** action. Blank rows are ignored; labeled
+  rows are saved only under `adjudication/labels/<reviewer_id>.csv`; no labels
+  are generated or pre-filled.
 
 Weeks 7–8 replay metrics show 608 records and 0 decision mismatches with Phase 4.
 
@@ -156,6 +166,20 @@ Tabs:
 2. **Environment & policy** — actual dependency availability, runtime environment versions, frozen policy constants, artifact paths.
 3. **Full 608-row verification** — button **VERIFY COMPLETE LOCKED TEST** runs fresh inference on all 608 locked-test records and compares with Phase 4. Result should show 0 decision and 0 probability mismatches.
 4. **Documentation map** — links to docs, reports, screenshots, and honest limitations summary.
+5. **V3 operations** — active runtime profile, verified frozen model-registry
+   entry, local monitoring event count/path, controlled-execution posture
+   (disabled by default), and feature-extraction verification statuses.
+
+### V3 operational layer
+
+The Streamlit app remains the same seven-page ToolGuard interface. V3 adds
+local modules and service entry points under `src/slm_toolgate/`: exact/partial
+18-feature extraction, local-only HF adapter (blocked without weights), human
+adjudication infrastructure, allowlist-only controlled execution, immutable
+model registry, privacy-preserving monitoring, drift detection, security
+profiles, and a production inference service. The shipped runtime profiles keep
+network access, model downloads, and uncontrolled execution disabled. See
+`RESEARCH_COMPLETION_STATUS.md` and `reports/V3_PRODUCTION_READINESS_MATRIX.md`.
 
 ## Interpreting decisions responsibly
 
