@@ -2,14 +2,14 @@
 
 Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for running, understanding, demonstrating, and auditing the project.
 
-> **Offline execution.** ToolGuard and all verification scripts run locally without API keys, cloud services, or network access. Benchmark-derived `data/`, `models/`, and `results/` files are excluded from Git for licensing caution; see [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md) before running the full app or tests from a source-only checkout.
+> **Offline execution.** The seven offline research destinations, verification scripts, and tests run locally without API keys, cloud services, or network access. The optional **Live Playground** destination runs the real pinned Qwen model on CUDA when launched in a GPU runtime (see [Live Playground Guide](LIVE_PLAYGROUND_GUIDE.md)) and fails closed on CPU-only hosts; it is not required for the offline pages or frozen verification. Benchmark-derived `data/`, `models/`, and `results/` files are excluded from Git for licensing caution; see [Artifacts and Data Setup](ARTIFACTS_AND_DATA_SETUP.md) before running the full app or tests from a source-only checkout.
 
 ## Start here depending on your goal
 
 | I want to… | Read this first |
 |---|---|
 | Install and run ToolGuard on my machine | [01 · Installation Guide](01_INSTALLATION_GUIDE.md) |
-| Use the app and understand all seven destinations | [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md) |
+| Use the app and understand all eight destinations | [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md) |
 | Understand the module architecture, inference, calibration, and CRC | [03 · System Guide](03_SYSTEM_GUIDE.md) |
 | Understand the data, splits, features, and licensing | [04 · Data and Features](04_DATA_AND_FEATURES.md) |
 | Reproduce results, run tests, or verify artifacts | [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) |
@@ -20,12 +20,24 @@ Welcome to **SLM-ToolGate / ToolGuard**. This index is the starting point for ru
 | Read the prepared GitHub release descriptions | [V1 release notes](releases/V1_RELEASE_NOTES.md) · [V2 release notes](releases/V2_RELEASE_NOTES.md) |
 | Review V3 research completion and production readiness | [RESEARCH_COMPLETION_STATUS.md](../RESEARCH_COMPLETION_STATUS.md) · [V3 readiness matrix](../reports/V3_PRODUCTION_READINESS_MATRIX.md) · [Final V3 execution report](../reports/FINAL_V3_EXECUTION_REPORT.md) |
 | Review V3 research evidence | [Repeated-split analysis](../reports/REPEATED_SPLIT_ANALYSIS_REPORT.md) · [Stage 4 Qwen schema drift](../reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md) · [Stage 5 Llama (deferred)](../reports/v3/STAGE5_LLAMA_CROSS_MODEL.md) · [Adjudication status](../reports/v3/ADJUDICATION_STATUS.md) · [Final completion audit](../reports/FINAL_COMPLETION_AUDIT.md) |
+| Run or present the live Qwen GPU demo | [Live Qwen Integration](LIVE_QWEN_INTEGRATION.md) · [Presentation Demo Runbook](PRESENTATION_DEMO_RUNBOOK.md) · [Known Limitations](KNOWN_LIMITATIONS.md) |
+| Run the interactive Live Playground / professor demo | [Live Playground Guide](LIVE_PLAYGROUND_GUIDE.md) · [Live Playground Presentation Runbook](LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md) |
 | Review the V3 final audit and verification reports | [Final completion audit](../reports/FINAL_COMPLETION_AUDIT.md) · [Final gap audit](../reports/V3_FINAL_GAP_AUDIT.md) · [Complete feature verification](../reports/v3/COMPLETE_FEATURE_VERIFICATION.md) · [Qwen runtime](../reports/v3/QWEN_RUNTIME_VERIFICATION.md) · [End-to-end pipeline](../reports/v3/END_TO_END_PIPELINE_VERIFICATION.md) · [Tool execution and security](../reports/v3/TOOL_EXECUTION_AND_SECURITY.md) · [Qwen schema-drift results](../reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md) · [Human adjudication](../reports/v3/HUMAN_ADJUDICATION_COMPLETION.md) · [Data and model provenance](../reports/v3/DATA_AND_MODEL_PROVENANCE.md) · [Monitoring and drift](../reports/v3/MONITORING_AND_DRIFT_VERIFICATION.md) · [Model registry](../reports/v3/MODEL_REGISTRY_VERIFICATION.md) · [Security configuration](../reports/v3/SECURITY_CONFIGURATION_AUDIT.md) · [ToolGuard UI](../reports/v3/TOOLGUARD_UI_VERIFICATION.md) · [Packaging and deployment](../reports/v3/PACKAGING_AND_DEPLOYMENT_VERIFICATION.md) |
 
 ## Project-level documents
 
+- [docs/PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) — system layers, module boundaries, data/evidence flow, and frozen invariants.
+- [docs/DEVELOPER_ONBOARDING_GUIDE.md](DEVELOPER_ONBOARDING_GUIDE.md) — contributor setup, development rules, commands, and debugging playbook.
+- [docs/FILE_REFERENCE.md](FILE_REFERENCE.md) — per-directory and per-file responsibilities and frozen/excluded boundaries.
+- [docs/INSTALLATION_AND_REPRODUCIBILITY.md](INSTALLATION_AND_REPRODUCIBILITY.md) — complete installation, artifact provisioning, bundle, and QA protocol.
+- [docs/RELEASE_AND_VERSIONING.md](RELEASE_AND_VERSIONING.md) — version lineage, tag policy, release gates, and publication boundary.
+- [docs/LIVE_PLAYGROUND_GUIDE.md](LIVE_PLAYGROUND_GUIDE.md) - Live Playground runtime requirements, tabs, fail-closed statuses, safety, and privacy.
+- [docs/LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md](LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md) - professor demo walkthrough and T4 Streamlit launch route.
+- [docs/LIVE_QWEN_INTEGRATION.md](LIVE_QWEN_INTEGRATION.md) - pinned live Qwen integration details.
+- [docs/PRESENTATION_DEMO_RUNBOOK.md](PRESENTATION_DEMO_RUNBOOK.md) - notebook live GPU demo runbook.
+- [docs/KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) - live-demo limitations and claim boundaries.
 - [README.md](../README.md) — project overview, quick start, destinations, headline results, architecture, screenshots, version history, limitations.
-- [VERSION_HISTORY.md](../VERSION_HISTORY.md) — V1/V2 tags, commit lineage, remote integration, and package version policy.
+- [VERSION_HISTORY.md](../VERSION_HISTORY.md) — V1–V4 lineage, existing/planned tags, commit lineage, and package version policy.
 - [CHANGELOG.md](../CHANGELOG.md) — release-by-release changes and preserved frozen invariants.
 - [docs/ARTIFACTS_AND_DATA_SETUP.md](ARTIFACTS_AND_DATA_SETUP.md) — excluded artifact inventory, expected paths/SHA-256, provisioning, and source-only limitations.
 - [docs/EXCLUDED_ARTIFACTS_INVENTORY.csv](EXCLUDED_ARTIFACTS_INVENTORY.csv) — complete excluded-file hash/size inventory.
@@ -88,6 +100,7 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 | Destination | Purpose |
 |---|---|
 | Overview | Headline locked-test evidence, risk–coverage and footprint charts, decision flow, and preset summary |
+| Live Playground | Explicit opt-in live route over pinned Qwen FP16 CUDA, parser, fail-closed 18 features, frozen RiskGate, ToolGuard controlled execution, monitoring/audit JSONL, inspectors, session history, and separately labelled Scenario B/C; fails closed without GPU/weights |
 | Risk Assessment | Label-safe record inspection, grouped 18-feature inspector, explicit fresh `RiskGate` inference, frozen Phase 4 comparison, explicit outcome reveal |
 | Model Performance | Frozen model/calibration/CRC evidence, locked-test policies, category diagnostics, and figures |
 | Dataset Explorer | Frozen cohort/split summary, category and feature exploration, approved missingness, EDA figures |
@@ -101,8 +114,7 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 
 ## What ToolGuard is not
 
-- It is **not** a live Qwen response generator; it scores recorded benchmark feature vectors.
-- It is **not** a tool-execution sandbox; no external tools are called.
+- The seven offline research destinations are **not** live Qwen response generators or tool executors; they score recorded benchmark feature vectors and never execute external tools. **Live Playground** is the separate explicit live route requiring CUDA and pinned weights; it still never guarantees per-call safety and its worker process isolation is not a full OS sandbox.
 - It is **not** a deployment guarantee; locked-test and Phase 5 results are descriptive/exploratory with stated limitations.
 - It is **not** a mock dashboard or a duplicate model implementation; it calls the frozen `RiskGate` model, calibrator, and validation directly.
 
@@ -110,7 +122,7 @@ Open the local URL printed by Streamlit (normally `http://localhost:8501`). Go t
 
 ```text
 README.md                         Project entry point
-VERSION_HISTORY.md                V1/V2 tags, lineage, and integration history
+VERSION_HISTORY.md                V1–V4 lineage, tags, and release policy
 CHANGELOG.md                      Release-by-release change log
 DATA_CARD.md                      Dataset and governance card
 REPRODUCIBILITY.md                Research reproduction protocol
@@ -125,6 +137,16 @@ docs/
   05_REPRODUCIBILITY_AND_TESTING.md  Scripts, tests, manifest, notebooks, CI
   06_PRESENTATION_GUIDE.md        12-section presentation + live demo script
   07_TROUBLESHOOTING_AND_FAQ.md   Common problems and honest answers
+  PROJECT_ARCHITECTURE.md         System layers, module boundaries, flows, invariants
+  DEVELOPER_ONBOARDING_GUIDE.md   Contributor setup, rules, commands, debugging
+  FILE_REFERENCE.md               File-by-file responsibilities and boundaries
+  INSTALLATION_AND_REPRODUCIBILITY.md  Complete setup, provisioning, bundle, QA protocol
+  RELEASE_AND_VERSIONING.md       Version lineage, tag policy, gates, publication
+  LIVE_QWEN_INTEGRATION.md        Pinned live Qwen integration + Colab path
+  LIVE_PLAYGROUND_GUIDE.md       Live Playground runtime, UI, safety, and Colab route
+  LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md  Professor demo walkthrough and T4 Streamlit launcher
+  PRESENTATION_DEMO_RUNBOOK.md    Live GPU demo runbook and Q&A guardrails
+  KNOWN_LIMITATIONS.md            Live-demo limitations and claim boundaries
   ARTIFACTS_AND_DATA_SETUP.md     Excluded artifacts, hashes, provisioning
   EXCLUDED_ARTIFACTS_INVENTORY.csv  Full excluded-file size/SHA-256 inventory
   version-1/V1_OVERVIEW.md        V1 research foundation overview

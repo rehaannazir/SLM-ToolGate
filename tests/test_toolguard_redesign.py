@@ -55,6 +55,7 @@ def test_01_target_architecture_and_reexport_shims_preserve_old_imports() -> Non
     from slm_toolgate.ui.components import features, figures, layout, result
     from slm_toolgate.ui.pages import (
         dataset_explorer,
+        live_playground,
         methodology,
         model_performance,
         overview,
@@ -87,6 +88,7 @@ def test_01_target_architecture_and_reexport_shims_preserve_old_imports() -> Non
         layout,
         result,
         dataset_explorer,
+        live_playground,
         methodology,
         model_performance,
         overview,
@@ -102,11 +104,12 @@ def test_01_target_architecture_and_reexport_shims_preserve_old_imports() -> Non
     assert check_ui_architecture_boundary(ROOT)["ok"] is True
 
 
-def test_02_navigation_has_exact_seven_destinations_in_order() -> None:
+def test_02_navigation_has_exact_eight_destinations_in_order() -> None:
     from slm_toolgate.ui import navigation
 
     expected = [
         "Overview",
+        "Live Playground",
         "Risk Assessment",
         "Model Performance",
         "Dataset Explorer",
@@ -118,7 +121,7 @@ def test_02_navigation_has_exact_seven_destinations_in_order() -> None:
     flattened = [page for _, pages in navigation.NAV_GROUPS for page in pages]
     assert flattened == expected
     assert set(navigation.PAGE_KEYS) == set(expected)
-    assert len(set(navigation.PAGE_KEYS.values())) == 7
+    assert len(set(navigation.PAGE_KEYS.values())) == 8
 
 
 # ---------------------------------------------------------------------------

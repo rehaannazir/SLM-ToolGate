@@ -87,7 +87,8 @@ Residual caveat: Configuration C retains schema-alignment/context features that 
 - **Risk Assessment:** selects a real locked-test record, displays public fields and the grouped 18-feature vector, hides labels and outcomes until after fresh inference, then reveals the recorded truth only after the explicit **REVEAL RECORDED OUTCOME** action.
 - **Dataset Explorer:** read-only summaries, filters, and existing EDA figures.
 - **Model Performance / Research Experiments:** reads frozen result tables; never recomputes labels or changes splits.
-- **No new inference on raw text:** ToolGuard does not call Qwen or derive new features from arbitrary prompts.
+- **No new inference on raw text in the offline pages:** the seven offline research destinations do not call Qwen or derive new features from arbitrary prompts.
+- **Live Playground (explicit opt-in live route):** sends arbitrary user text through the pinned Qwen adapter on CUDA FP16 (no CPU fallback), extracts the same frozen 18 Configuration C features fail-closed, calls the unchanged frozen `RiskGate`, and may execute allowlisted pure tools only on `EXECUTE`. It fails closed without GPU/pinned weights and never alters recorded data or frozen splits.
 
 ## 9. Related documents
 

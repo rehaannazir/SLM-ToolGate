@@ -1,7 +1,7 @@
 # Reproducibility Guide
 
 **Project:** SLM-ToolGate / ToolGuard  \
-**Mode:** Local-only, CPU-only, offline. No GitHub authentication, remote Git operation, cloud service, or network access is required.
+**Mode:** Local-only, CPU-only, offline for the seven offline research destinations, frozen research verification, and validation scripts. No GitHub authentication, remote Git operation, cloud service, or network access is required for those paths. The optional eighth **Live Playground** route and GPU notebooks 03/04 require CUDA and pinned local model weights; they fail closed on CPU-only hosts.
 
 ## 1. Environment
 
@@ -17,7 +17,7 @@
 streamlit run app.py
 ```
 
-The app performs fresh inference on recorded benchmark feature vectors through the existing `src/gate/risk_gate.py` `RiskGate.evaluate()`. It does not call Qwen, generate new responses for arbitrary prompts, or execute external tools. See `docs/01_INSTALLATION_GUIDE.md` and `docs/02_TOOLGUARD_USER_GUIDE.md`.
+The seven offline destinations perform fresh inference on recorded benchmark feature vectors through the existing `src/gate/risk_gate.py` `RiskGate.evaluate()`. They do not call Qwen, generate new responses for arbitrary prompts, or execute external tools. The separate **Live Playground** destination is an explicit opt-in live route using the pinned `Qwen/Qwen2.5-3B-Instruct` adapter on CUDA FP16 (no CPU fallback); it fails closed on CPU-only hosts, requires explicit model loading, and is not a per-call safety guarantee. See `docs/01_INSTALLATION_GUIDE.md`, `docs/02_TOOLGUARD_USER_GUIDE.md`, and `docs/LIVE_PLAYGROUND_GUIDE.md`.
 
 ## 3. Commands
 
@@ -31,7 +31,8 @@ python scripts\check_repository.py           # structure, links, frameworks, con
 python scripts\verify_artifacts.py           # SHA-256 + size for every artifacts/manifest.json entry
 python scripts\verify_fresh_inference.py     # fresh RiskGate inference on all 608 locked-test rows
 python scripts\smoke_test_streamlit.py       # real headless Streamlit server + HTTP health check
-python scripts\run_notebooks.py              # execute both notebooks in temporary copies
+python scripts\run_notebooks.py              # execute offline notebooks 01/02 in temporary copies
+                                              # (--include-live adds GPU notebooks 03/04 only in a GPU runtime)
 python -m compileall -q app.py src\slm_toolgate scripts
 ```
 
@@ -118,7 +119,7 @@ Any mismatch aborts generation. No script retrains models, refits calibrators, c
 - `scripts/verify_fresh_inference.py` runs fresh inference through `RiskGate.evaluate()` for all 608 locked-test records and compares raw probability, calibrated probability (tolerance `1e-6`; observed exact match), and decision with `results/phase4/test_evaluation_predictions.csv`.
 - The same verification is available in the app under **System Diagnostics → Full 608-row verification** via **VERIFY COMPLETE LOCKED TEST**.
 - Verified presets: `java_10` EXECUTE (raw 0.150114, calibrated 0.067227, `y_loss = 0`); `java_14` ABSTAIN (calibrated 0.346912, `y_loss = 1`); `live_multiple_226-100-0` ABSTAIN (calibrated 0.321954, `y_loss = 1`, approved structural missingness imputed). Ground truth is displayed only after a separate explicit **REVEAL RECORDED OUTCOME** action.
-- Latest local validation results are recorded in `reports/FINAL_REDESIGN_EXECUTION_REPORT.md`; the prior restructuring report remains at `reports/FINAL_EXECUTION_REPORT.md`.
+- Earlier validation history remains in `reports/FINAL_REDESIGN_EXECUTION_REPORT.md` and `reports/FINAL_EXECUTION_REPORT.md`; V3 evidence is in `reports/FINAL_COMPLETION_AUDIT.md` and `reports/FINAL_V3_EXECUTION_REPORT.md`. V4 release-candidate scope, validation gates, and current evidence are summarized in `docs/RELEASE_AND_VERSIONING.md`.
 
 ## 8. Expected evidence scopes and outputs
 
@@ -142,8 +143,10 @@ python scripts\run_notebooks.py
 
 - `notebooks/01_toolguard_walkthrough.ipynb` — services, config/integrity, presets, fresh inference vs frozen Phase 4, full 608-row verification.
 - `notebooks/02_evaluation_evidence_review.ipynb` — read-only review of model selection, calibration, locked-test policy metrics, Phase 5A/5B, replay, and blocked Phase 5C.
+- `notebooks/03_SLM-ToolGate_Qwen25_3B_Runtime_Preflight.ipynb` — GPU runtime preflight plus one pinned Qwen smoke generation; no RiskGate/tool execution.
+- `notebooks/04_SLM-ToolGate_Live_Qwen_Demo.ipynb` — GPU live demo with mutually exclusive Route A (Streamlit server owns Qwen) / Route B (notebook kernel owns Qwen) paths, scenarios A/B/C, and evidence export.
 
-Both notebooks are shipped executed (stored outputs) and are re-executed in temporary copies by the script so the repository notebooks are not mutated.
+Notebooks 01/02 are shipped executed (stored outputs) and are re-executed in temporary copies by `scripts\run_notebooks.py` so the repository notebooks are not mutated. By default the runner executes only these offline notebooks; notebooks 03/04 require CUDA and pinned weights and are included only with `--include-live` in a GPU runtime.
 
 ## 10. CI (GitHub Actions workflow file)
 
@@ -160,7 +163,8 @@ No workflow was executed remotely for this local-only deliverable.
 - Actual Qwen schema-drift re-inference is not reproduced: no local Qwen weights and no GPU. Phase 5A carries frozen token/log-probability features unchanged and recomputes only exact schema-matching features; it is explicitly a synthetic feature-level diagnostic.
 - Llama cross-model inference is blocked locally; Phase 5C records the blocker and generates no features/predictions.
 - V3 completes the Phase 3 repeated-split realized-risk audit in an isolated path: 1,000 group-disjoint splits on the 1,216 frozen out-of-sample rows using frozen Platt probabilities and frozen group CRC (`results/v3/stage3_repeated_splits/`, `reports/REPEATED_SPLIT_ANALYSIS_REPORT.md`). Phase 5B window recalibration remains a separate experiment and does not replace it.
-- V3 live Qwen schema-drift re-inference remains `BLOCKED` locally (no local Qwen weight files, CPU-only host) with zero predictions; Stage 5 Llama cross-model is `DEFERRED ? Single-model research scope selected for this release.` with zero predictions and no Llama code. V3 human adjudication infrastructure is implemented, but real reviewer labels/agreement remain `BLOCKED` pending authorized reviewers. All 18 Configuration C feature definitions are `COMPLETE` and verified against the frozen raw master (exact V5.2 notebook provenance; see `reports/v3/COMPLETE_FEATURE_VERIFICATION.md`). The final audit evidence is in `reports/FINAL_COMPLETION_AUDIT.md`.
+- V3 live Qwen schema-drift re-inference remains `BLOCKED` locally (no local Qwen weight files, CPU-only host) with zero predictions; Stage 5 Llama cross-model is `DEFERRED — Single-model research scope selected for this release.` with zero predictions and no Llama code. V3 human adjudication infrastructure is implemented, but real reviewer labels/agreement remain `BLOCKED` pending authorized reviewers. All 18 Configuration C feature definitions are `COMPLETE` and verified against the frozen raw master (exact V5.2 notebook provenance; see `reports/v3/COMPLETE_FEATURE_VERIFICATION.md`). The final audit evidence is in `reports/FINAL_COMPLETION_AUDIT.md`.
+- V4 **Live Playground** and GPU notebooks 03/04 add an explicit opt-in live path but do not change the local CPU-only boundary: the local workstation has no CUDA GPU or pinned Qwen weights, so live Playground inference fails closed there. Local tests use deterministic fake tensors; the archived T4 evidence under `results/live_demo/` is for notebook Route B only (`live-demo-A-797c3fe80d`). Browser Colab iframe rendering and live GPU Playground execution were not independently verified in this workspace. Controlled execution uses a fresh worker subprocess with bounded timeout/output; that is process isolation, not a full OS/container sandbox, and shipped runtime profiles remain execution-disabled. Do not treat the release candidate as a production certification or a per-call safety guarantee.
 - Raw benchmark data are potentially restricted; reproducibility assumes authorized access to the supplied local files (or restoring them from the local backup).
 - The supplied EDA PDF charts are not reproduced in the report; numeric claims were extracted via PyMuPDF and cross-checked against the frozen cohort where possible.
 - No API keys or credentials are required. Do not add secrets to the repository.

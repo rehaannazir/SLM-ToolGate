@@ -1,6 +1,11 @@
-# Research Completion Status (V3)
+# Research Completion Status (V3 Historical + V4 Release-Candidate Addendum)
 
-**Date:** 2026-12-30  
+**V3 baseline date:** 2026-12-30
+**V4 addendum date:** 2027-01-02
+
+> **Historic snapshot notice.** Sections 1–5 preserve the V3 research-completion
+> status as recorded on 2026-12-30. Section 6 adds the V4 release-candidate
+> addendum without rewriting V3 history, statuses, or evidence tables.
 **Baseline:** V3 operational layer on top of frozen research baseline `fad7af7bc45f4e706cb68dbd7a31405ec09ca2bd`  
 **Sprint start commit:** `575d001fbf2782ceb24ea47f5643133d26cf763e`  
 **Frozen policy (unchanged):** `LightGBM Configuration C` → `Platt` →
@@ -51,7 +56,7 @@ Historic statuses inside frozen V1/V2 artifacts are preserved and not rewritten.
 | Production inference service | `COMPLETE` (local integration; live Qwen path blocked) | `src/slm_toolgate/services/production_inference.py` composes extraction, the frozen `RiskGate` (via `get_risk_gate()`), monitoring, security, and optional execution. Fully traced live requests whose extraction supplies all 18 `COMPLETE` features now complete through the frozen gate; any non-`COMPLETE` status still fails closed (`partial_or_unverified_features_blocked`) with no score, monitoring event, or execution. Precomputed frozen-vector replay remains exact (608/608). |
 | Streamlit ToolGuard V3 upgrades | `COMPLETE` | Existing seven-page navigation and labels preserved. Added **V3 — Research completion** and **V3 — Adjudication review** tabs in Research Experiments and **V3 operations** tab in System Diagnostics; Stage 5 `DEFERRED` and blocked Qwen status honestly displayed. |
 | Docker packaging | `PARTIAL` | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, and `scripts/healthcheck.py` are present and syntax/structure validated. Image build is unverified because the local Docker daemon is unavailable; `scripts/validate_project.py` reports `SYNTAX_VALIDATED_BUILD_UNVERIFIED`. |
-| Python packaging and local validation | `COMPLETE` | Package version `3.0.0`; all V3 packages listed in `pyproject.toml`; compile, import, repository, manifest, frozen-integrity, fresh 608-row inference, wheel build/clean-install, Streamlit smoke, notebook, and full pytest results are recorded in [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) and [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md). |
+| Python packaging and local validation | `COMPLETE` | V3 package version `3.0.0` (historical; V4 candidate metadata is `4.0.0rc1` / `4.0.0-rc.1`); all V3 packages listed in `pyproject.toml`; compile, import, repository, manifest, frozen-integrity, fresh 608-row inference, wheel build/clean-install, Streamlit smoke, notebook, and full pytest results are recorded in [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) and [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md). |
 | Benchmark/data licensing and public redistribution | `BLOCKED` | Upstream BFCL/Gorilla provenance and third-party reference PDF terms remain unresolved. `data/`, `models/`, and `results/` remain excluded from Git; no public redistribution or remote/GitHub operation was performed. |
 
 ## 2. Feature extraction verification status (18 features)
@@ -122,3 +127,52 @@ calibrator was refit, and no frozen threshold, split, or label was changed.
 | **ACADEMIC RESEARCH PROJECT COMPLETE** | **YES (`COMPLETE`)** for in-scope deliverables: frozen Phase 1–5 research preserved, Stage 3 repeated-split audit `COMPLETE`, exact 18-feature extractor all `COMPLETE`, operational V3 engineering and verification completed; external-resource-dependent live Qwen run (`BLOCKED`), human labels (`BLOCKED`), and out-of-scope Llama work (`DEFERRED`) are documented with zero fabricated outputs. |
 | **LIVE QWEN TOOL-GATE SYSTEM VERIFIED** | **NO (`BLOCKED`)**: 0 live Qwen predictions; no local Qwen weight files; CPU-only host; Stage 4 not executed. Synthetic-trace contract tests are not live Qwen verification. |
 | **PRODUCTION READY** | **NO**: local validation passes, but live Qwen runtime, human adjudication labels, Docker build/run, licensing clearance, load testing, and production operations remain open. |
+
+## 6. V4 release-candidate addendum (2027-01-02)
+
+**Candidate identity:** `v4.0.0-rc.1` / Python package `4.0.0rc1`. Tags
+`v3.0.0` (historical, at `48d17d4`) and `v4.0.0-rc.1` are planned in the release
+proposal and must not be created before owner approval.
+
+**What V4 adds (without changing frozen research):**
+
+- **Eight Streamlit destinations:** the seven offline research pages remain
+  offline/no-Qwen/no-tool-execution; a new explicit opt-in **Live Playground**
+  destination routes arbitrary text through the pinned `Qwen/Qwen2.5-3B-Instruct`
+  adapter (FP16 CUDA, no CPU fallback), strict V5.2 parser, fail-closed 18-feature
+  extractor, unchanged frozen `RiskGate`, allowlist/argument policy, controlled
+  worker-subprocess execution only on `EXECUTE`, monitoring, and JSONL audit.
+- **Live demo tooling:** notebooks 03 (GPU preflight) and 04 (live GPU demo with
+  mutually exclusive Route A Streamlit / Route B notebook paths), bundle builder,
+  launcher, diagnostics, and honest `--status-only` probe.
+- **Documentation and reproducibility:** five required engineering/release docs
+  (`PROJECT_ARCHITECTURE`, `DEVELOPER_ONBOARDING_GUIDE`, `FILE_REFERENCE`,
+  `INSTALLATION_AND_REPRODUCIBILITY`, `RELEASE_AND_VERSIONING`), updated index,
+  README, CHANGELOG, VERSION_HISTORY, reproducibility/reference guides, encoding
+  and stale-scope repairs, offline-default notebook runner, and refreshed
+  excluded inventory/deterministic manifest.
+
+**Status boundaries kept honest:**
+
+- **Local offline validation:** at the release candidate, 294 tests pass, 8/8
+  repository checks pass, 11/11 integrated validation checks pass, 608/608 fresh
+  frozen inference records match with 0 mismatches, and all 119 frozen Phase 1–4
+  files remain unchanged.
+- **Live Qwen demo evidence:** the archived T4 run under `results/live_demo/`
+  (`live-demo-A-797c3fe80d`) is notebook/kernel Route B only and is explicitly
+  labelled as such. Local CPU checks and deterministic fake-tensor tests do not
+  prove live Qwen inference. Browser Colab iframe rendering and live GPU Live
+  Playground execution were not independently verified in this workspace; that
+  boundary, together with unresolved upstream licensing and external EDA PDF
+  terms, is why the candidate is `v4.0.0-rc.1` rather than `v4.0.0`.
+- **Unchanged V3 blockers/scope:** Stage 4 Qwen schema-drift re-inference remains
+  `BLOCKED` locally with 0 predictions; Stage 5 Llama remains `DEFERRED` with
+  0 predictions; human adjudication labels remain `BLOCKED`; Docker image build
+  remains unverified; CRC still does not control conditional failure rate and
+  gives no per-call safety guarantee; worker process isolation is not an OS
+  sandbox.
+
+**Cross-references:** [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md),
+[`docs/LIVE_PLAYGROUND_GUIDE.md`](docs/LIVE_PLAYGROUND_GUIDE.md),
+[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md), [`CHANGELOG.md`](CHANGELOG.md),
+and [`VERSION_HISTORY.md`](VERSION_HISTORY.md).

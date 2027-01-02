@@ -7,22 +7,32 @@ are excluded from Git for licensing and provenance caution.
 
 ## 1. What is excluded from Git
 
-The local snapshot checked in this repository contains 215 excluded files under
-`data/`, `models/`, and `results/` (approximately 170 MB; 162 MiB), in addition
-to local caches and the external backup archive. They are listed in full with
-paths, sizes, and SHA-256 values in
+The current local snapshot (2027-01-02) contains 237 deterministic excluded files
+under `data/`, `models/`, and `results/` (171,739,802 bytes; approximately
+163.78 MiB), in addition to local caches, the external backup archive, and the
+host-specific `schema_drift_summary.json`. They are listed in full with paths,
+sizes, and SHA-256 values in
 [`EXCLUDED_ARTIFACTS_INVENTORY.csv`](EXCLUDED_ARTIFACTS_INVENTORY.csv).
 
 | Directory | Excluded files | Size | Contents |
 |---|---:|---:|---|
 | `data/` | 74 | 144,371,787 bytes | Raw BFCL-derived Qwen run files, audit/interim/processed cohorts, splits, and derived tables |
 | `models/` | 13 | 18,265,112 bytes | Frozen LightGBM, Random Forest, Logistic Regression, and Phase 3 calibrator joblib artifacts |
-| `results/` | 128 | 7,526,990 bytes | Frozen Phase 2–5 outputs, manifests, replays, comparison tables, figures data, and validation outputs |
-| **Total** | **215** | **170,163,889 bytes** | All excluded from Git pending verified upstream permission |
+| `results/` | 150 | 9,102,903 bytes | Frozen Phase 2–5 outputs, manifests, replays, comparison tables, figures data, validation outputs, `results/v3/`, and local `results/live_demo/` evidence/bundles |
+| **Total** | **237** | **171,739,802 bytes** | All excluded from Git pending verified upstream permission |
+
+The inventory includes every deterministic file under those directories,
+including the archived local live-demo evidence and bundle archives. Python
+caches (`__pycache__`, `*.pyc`) and the non-deterministic
+`results/phase5/schema_drift/schema_drift_summary.json` are intentionally omitted
+from the inventory because their bytes are host/test-run dependent (that summary
+is also excluded from `artifacts/manifest.json`).
 
 Also excluded from Git: Python caches, virtual environments, editor/OS files,
-local logs/temp files, `.env`/secret files, `*.zip` archives, and local backup
-archives. None of those excluded caches or secrets are required to run the app.
+local logs/temp files, `.env`/secret files, all `*.zip` archives, and local
+backup archives. None of those excluded caches or secrets are required to run
+the app, and the archived `results/live_demo/live_demo_bundle.zip` and
+`presentation_bundle.zip` must not be overwritten.
 
 ## 2. Key required paths and SHA-256 values
 
@@ -111,6 +121,10 @@ python scripts/smoke_test_streamlit.py
 python scripts/run_notebooks.py
 ```
 
+`scripts/run_notebooks.py` executes offline notebooks 01/02 by default;
+notebooks 03/04 require CUDA and pinned weights and are opted into only with
+`--include-live` in a provisioned GPU runtime.
+
 ### Verify inventory hashes before running
 
 ```powershell
@@ -129,6 +143,8 @@ sys.exit(1 if missing or mismatched else 0)
 '@ | python -
 ```
 
+Expected output for the current snapshot: `checked=237 missing=0 mismatched=0`.
+
 ## 5. What works without excluded artifacts
 
 | Command/workflow | Source-only checkout |
@@ -138,7 +154,7 @@ sys.exit(1 if missing or mismatched else 0)
 | `python scripts/verify_artifacts.py` | **Fails** with missing manifest entries — expected and not disguised as success |
 | `python scripts/verify_fresh_inference.py` | **Fails** without frozen data/model/results |
 | `python scripts/run_tests.py` | Full research/artifact-dependent suite cannot be claimed; many tests require local artifacts |
-| `streamlit run app.py` | App starts only far enough to report missing artifacts; Risk Assessment/Overview data unavailable |
+| `streamlit run app.py` | App starts only far enough to report missing artifacts; offline pages are unavailable and Live Playground fails closed because frozen gate inputs/pinned weights are absent |
 | GitHub Actions workflow | Runs lightweight checks and explicitly reports artifact-dependent checks as **not run** when artifacts are absent |
 
 ## 6. Licensing and provenance caution

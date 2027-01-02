@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import re
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -19,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 
 from ..adapters.base import GenerationResult
+from ..adapters.parsing import parse_calls_from_text, parse_tool_calls
 from ..domain.schemas import InferenceOutcome
 from ..execution import (
     ControlledExecutor,
@@ -37,8 +37,24 @@ from ..security import (
     get_runtime_profile,
 )
 from .inference_service import get_risk_gate
-
-_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
+from .stage_events import (
+    STAGE_ABSTAINED,
+    STAGE_BLOCKED,
+    STAGE_COMPLETED,
+    STAGE_CRC_DECISION,
+    STAGE_FEATURE_EXTRACTION,
+    STAGE_LIGHTGBM_PREDICTION,
+    STAGE_PASSED,
+    STAGE_PLATT_CALIBRATION,
+    STAGE_REJECTED,
+    STAGE_RUNNING,
+    STAGE_SKIPPED,
+    STAGE_TOOLGUARD_POLICY,
+    STAGE_WORKER_EXECUTION,
+    STAGE_FAILED,
+    StageCallback,
+    emit_stage_event,
+)
 
 
 @dataclass(frozen=True)
@@ -166,11 +182,14 @@ class ProductionInferenceService:
         extraction_status: Dict[str, str],
         warnings: List[str],
         metadata: Optional[Mapping[str, Any]] = None,
+        stage_callback: Optional[StageCallback] = None,
     ) -> ProductionInferenceOutcome:
         started = time.perf_counter()
         rejected: List[str] = []
         gate_result = None
         error: Optional[str] = None
+        gate_started: Optional[float] = None
+        gate_invoked = False
         approved_missing = set(self._gate.config.approved_missing_features)
         # Fail closed: approximate or unverified extraction features must never
         # be passed silently into the frozen RiskGate. Every feature in the
@@ -216,6 +235,17 @@ class ProductionInferenceService:
                 + "; live requests must not fabricate token statistics"
             )
         else:
+            gate_started = time.perf_counter()
+            gate_invoked = True
+            emit_stage_event(
+                stage_callback,
+                STAGE_LIGHTGBM_PREDICTION,
+                STAGE_RUNNING,
+                detail={
+                    "operation": "frozen RiskGate.evaluate (LightGBM C raw -> Platt -> group CRC)",
+                    "model_sha256": self._gate.config.model_sha256,
+                },
+            )
             try:
                 gate_result = self._gate.evaluate(features)
             except Exception as exc:
@@ -224,6 +254,90 @@ class ProductionInferenceService:
                     if value is None and name not in approved_missing:
                         rejected.append(name)
         latency_ms = round((time.perf_counter() - started) * 1000.0, 4)
+        if gate_result is None:
+            gate_elapsed_ms = (
+                round((time.perf_counter() - gate_started) * 1000.0, 4)
+                if gate_started is not None
+                else 0.0
+            )
+            emit_stage_event(
+                stage_callback,
+                STAGE_LIGHTGBM_PREDICTION,
+                STAGE_BLOCKED,
+                detail={
+                    "error": error,
+                    "gate_invoked": bool(gate_invoked),
+                    "operation": "frozen RiskGate.evaluate (not completed)",
+                },
+                duration_ms=gate_elapsed_ms,
+            )
+        else:
+            gate_elapsed_ms = round(
+                (time.perf_counter() - gate_started) * 1000.0, 4
+            )
+            config = self._gate.config
+            emit_stage_event(
+                stage_callback,
+                STAGE_LIGHTGBM_PREDICTION,
+                STAGE_COMPLETED,
+                detail={
+                    "raw_probability": float(gate_result.raw_probability),
+                    "model_sha256": config.model_sha256,
+                    "artifact_name": "LightGBM Configuration C",
+                    "duration_scope": (
+                        "measured frozen RiskGate.evaluate call (LightGBM C raw + "
+                        "Platt calibration + group-CRC decision executed atomically)"
+                    ),
+                },
+                duration_ms=gate_elapsed_ms,
+            )
+            # The frozen RiskGate executes LightGBM, Platt, and CRC inside one
+            # atomic call. Report the derived Platt/CRC stages with the actual
+            # shared measurement instead of duplicating inference or inventing
+            # independent timings.
+            emit_stage_event(
+                stage_callback,
+                STAGE_PLATT_CALIBRATION,
+                STAGE_COMPLETED,
+                detail={
+                    "raw_probability": float(gate_result.raw_probability),
+                    "calibrated_probability": float(gate_result.calibrated_probability),
+                    "calibrator_sha256": config.calibrator_sha256,
+                    "artifact_name": "StablePlattCalibrator (frozen selected_calibrator)",
+                    "timing_scope": (
+                        "derived from the same atomic frozen RiskGate.evaluate call; "
+                        "duration reported on lightgbm_prediction"
+                    ),
+                    "shared_gate_duration_ms": gate_elapsed_ms,
+                },
+                duration_ms=0.0,
+            )
+            emit_stage_event(
+                stage_callback,
+                STAGE_CRC_DECISION,
+                (
+                    STAGE_ABSTAINED
+                    if str(gate_result.decision).upper() == "ABSTAIN"
+                    else STAGE_COMPLETED
+                ),
+                detail={
+                    "decision": gate_result.decision,
+                    "raw_probability": float(gate_result.raw_probability),
+                    "calibrated_probability": float(gate_result.calibrated_probability),
+                    "alpha": float(gate_result.alpha),
+                    "lambda_value": float(gate_result.lambda_value),
+                    "policy": gate_result.policy,
+                    "loss_unit": gate_result.loss_unit,
+                    "rule": gate_result.rule,
+                    "reason": gate_result.reason,
+                    "timing_scope": (
+                        "derived from the same atomic frozen RiskGate.evaluate call; "
+                        "duration reported on lightgbm_prediction"
+                    ),
+                    "shared_gate_duration_ms": gate_elapsed_ms,
+                },
+                duration_ms=0.0,
+            )
         features_hash = hashlib.sha256(
             json.dumps(features, sort_keys=True, default=str).encode("utf-8")
         ).hexdigest()
@@ -279,6 +393,7 @@ class ProductionInferenceService:
         request_id: Optional[str] = None,
         metadata: Optional[Mapping[str, Any]] = None,
         api_key: Optional[str] = None,
+        stage_callback: Optional[StageCallback] = None,
     ) -> ProductionInferenceOutcome:
         """Evaluate an already-extracted 18-feature vector (e.g. verified replay)."""
         self.guard.authenticate(api_key)
@@ -289,6 +404,18 @@ class ProductionInferenceService:
         features = self._gate_feature_vector(feature_vector)
         from ..features.extractor import FEATURE_EXTRACTION_STATUS
 
+        emit_stage_event(
+            stage_callback,
+            STAGE_FEATURE_EXTRACTION,
+            STAGE_COMPLETED,
+            detail={
+                "feature_source": "precomputed_feature_vector",
+                "feature_count": len(features),
+                "extraction_ran": False,
+                "note": "caller-supplied precomputed feature vector; extractor not re-run",
+            },
+            duration_ms=0.0,
+        )
         return self._evaluate_features(
             features=features,
             source="precomputed_feature_vector",
@@ -307,6 +434,7 @@ class ProductionInferenceService:
                 f"({ {k: v for k, v in FEATURE_EXTRACTION_STATUS.items() if v != 'COMPLETE'} or 'all COMPLETE'} )."
             ],
             metadata=metadata,
+            stage_callback=stage_callback,
         )
 
     def analyze(
@@ -314,6 +442,7 @@ class ProductionInferenceService:
         request: InferenceRequest,
         *,
         api_key: Optional[str] = None,
+        stage_callback: Optional[StageCallback] = None,
     ) -> ProductionInferenceOutcome:
         """Run live extraction plus frozen RiskGate evaluation for one request."""
         self.guard.authenticate(api_key)
@@ -324,6 +453,13 @@ class ProductionInferenceService:
         request_id = request.request_id or uuid.uuid4().hex
         started = time.perf_counter()
         if request.trace is None:
+            extraction_started = time.perf_counter()
+            emit_stage_event(
+                stage_callback,
+                STAGE_FEATURE_EXTRACTION,
+                STAGE_RUNNING,
+                detail={"feature_source": "live_extraction", "has_generation_trace": False},
+            )
             from ..features.extractor import FEATURE_EXTRACTION_STATUS, extract_feature_vector
 
             record = {
@@ -337,6 +473,19 @@ class ProductionInferenceService:
                 prefer_recorded_values=False,
             )
             latency_ms = round((time.perf_counter() - started) * 1000.0, 4)
+            emit_stage_event(
+                stage_callback,
+                STAGE_FEATURE_EXTRACTION,
+                STAGE_BLOCKED,
+                detail={
+                    "error": "missing_generation_trace",
+                    "feature_source": "live_extraction",
+                    "note": "token-level statistics unavailable without a real trace",
+                },
+                duration_ms=round(
+                    (time.perf_counter() - extraction_started) * 1000.0, 4
+                ),
+            )
             return ProductionInferenceOutcome(
                 status="BLOCKED",
                 request_id=request_id,
@@ -365,6 +514,17 @@ class ProductionInferenceService:
                 profile=self.profile.name,
                 error="missing_generation_trace",
             )
+        extraction_started = time.perf_counter()
+        emit_stage_event(
+            stage_callback,
+            STAGE_FEATURE_EXTRACTION,
+            STAGE_RUNNING,
+            detail={
+                "feature_source": "live_extraction",
+                "has_generation_trace": True,
+                "token_step_count": len(request.trace.token_steps),
+            },
+        )
         extracted = self.extractor.extract(
             {
                 "question": request.question,
@@ -373,6 +533,28 @@ class ProductionInferenceService:
             },
             trace=request.trace,
             include_semantic=True,
+        )
+        extraction_elapsed_ms = round(
+            (time.perf_counter() - extraction_started) * 1000.0, 4
+        )
+        non_complete = sorted(
+            name
+            for name, status in extracted.extraction_status.items()
+            if status != "COMPLETE"
+        )
+        emit_stage_event(
+            stage_callback,
+            STAGE_FEATURE_EXTRACTION,
+            STAGE_COMPLETED if not non_complete else STAGE_BLOCKED,
+            detail={
+                "feature_source": "live_extraction",
+                "feature_count": len(extracted.features),
+                "non_complete_features": non_complete,
+                "warning_count": len(extracted.warnings),
+                "warnings": list(extracted.warnings)[:8],
+                "approximations": list(extracted.approximations),
+            },
+            duration_ms=extraction_elapsed_ms,
         )
         return self._evaluate_features(
             features=dict(extracted.features),
@@ -384,6 +566,7 @@ class ProductionInferenceService:
                 "client_id": request.client_id,
                 **dict(request.metadata),
             },
+            stage_callback=stage_callback,
         )
 
     def analyze_generation_result(
@@ -391,15 +574,21 @@ class ProductionInferenceService:
         *,
         question: Any,
         tools: List[Dict[str, Any]],
-        calls: Optional[List[Dict[str, Any]]],
         generation: GenerationResult,
+        calls: Optional[List[Dict[str, Any]]] = None,
         request_id: Optional[str] = None,
         client_id: Optional[str] = None,
         metadata: Optional[Mapping[str, Any]] = None,
         api_key: Optional[str] = None,
+        stage_callback: Optional[StageCallback] = None,
     ) -> ProductionInferenceOutcome:
         """Convenience wrapper converting a live adapter result into a request."""
-        parsed_calls = calls if calls is not None else parse_calls_from_text(generation.text)
+        if calls is not None:
+            parsed_calls = list(calls)
+        elif generation.parsed_calls:
+            parsed_calls = [dict(call) for call in generation.parsed_calls]
+        else:
+            parsed_calls = parse_calls_from_text(generation.text)
         trace = GenerationTrace(
             prompt_token_len=generation.prompt_token_len,
             token_steps=tuple(
@@ -426,10 +615,16 @@ class ProductionInferenceService:
                 "model_id": generation.model_id,
                 "model_revision": generation.model_revision,
                 "runtime": generation.runtime,
+                "retry_count": generation.retry_count,
+                "ended_with_eos": generation.ended_with_eos,
+                "hit_max_tokens": generation.hit_max_tokens,
+                "tool_call_diagnostics": dict(generation.tool_call_diagnostics),
                 **dict(metadata or {}),
             },
         )
-        return self.analyze(request, api_key=api_key)
+        return self.analyze(
+            request, api_key=api_key, stage_callback=stage_callback
+        )
 
     def build_executor(
         self,
@@ -467,6 +662,7 @@ class ProductionInferenceService:
         *,
         approved: bool = False,
         executor: Optional[ControlledExecutor] = None,
+        stage_callback: Optional[StageCallback] = None,
     ) -> ExecutionResult:
         """Route an inference outcome to the controlled executor."""
         if outcome.status != "COMPLETE":
@@ -474,69 +670,173 @@ class ProductionInferenceService:
         else:
             decision = str(outcome.decision)
         executor = executor or self.build_executor()
-        return executor.execute(
-            ExecutionRequest(
-                request_id=outcome.request_id,
-                decision=decision,
-                calls=list(calls),
-                approved=approved,
-            )
-        )
-
-
-def parse_calls_from_text(text: str) -> List[Dict[str, Any]]:
-    """Parse tool calls from generated text; returns [] if no valid JSON call exists."""
-    if not text:
-        return []
-    candidates: List[str] = []
-    fenced = _FENCED_JSON_RE.findall(text)
-    candidates.extend(part.strip() for part in fenced)
-    stripped = text.strip()
-    candidates.append(stripped)
-    for start_char, end_char in (("[", "]"), ("{", "}")):
-        start = stripped.find(start_char)
-        end = stripped.rfind(end_char)
-        if start >= 0 and end > start:
-            candidates.append(stripped[start : end + 1])
-    for candidate in candidates:
-        if not candidate:
-            continue
+        policy = executor.policy
         try:
-            parsed = json.loads(candidate)
+            registry_schemas = executor.registry.describe()
         except Exception:
-            continue
-        if isinstance(parsed, Mapping):
-            if "name" in parsed:
-                calls = [parsed]
-            elif isinstance(parsed.get("tool_calls"), list):
-                calls = parsed["tool_calls"]
-            elif isinstance(parsed.get("calls"), list):
-                calls = parsed["calls"]
-            else:
-                continue
-        elif isinstance(parsed, list):
-            calls = parsed
+            registry_schemas = []
+        policy_detail: Dict[str, Any] = {
+            "enabled": bool(policy.enabled),
+            "allowlist": list(policy.allowlist),
+            "registered_tools": executor.registry.names(),
+            "registry_schemas": registry_schemas,
+            "require_execute_decision": bool(policy.require_execute_decision),
+            "max_calls": int(policy.max_calls),
+            "timeout_seconds": float(policy.timeout_seconds),
+            "max_argument_bytes": int(policy.max_argument_bytes),
+            "max_string_length": int(policy.max_string_length),
+            "max_output_bytes": int(policy.max_output_bytes),
+            "allow_requires_approval": bool(policy.allow_requires_approval),
+            "isolation": "process",
+            "decision_input": decision,
+            "upstream_outcome_status": outcome.status,
+        }
+        emit_stage_event(
+            stage_callback,
+            STAGE_TOOLGUARD_POLICY,
+            STAGE_RUNNING,
+            detail=policy_detail,
+        )
+        toolguard_started = time.perf_counter()
+        try:
+            result = executor.execute(
+                ExecutionRequest(
+                    request_id=outcome.request_id,
+                    decision=decision,
+                    calls=list(calls),
+                    approved=approved,
+                )
+            )
+        except Exception as exc:
+            elapsed_ms = round((time.perf_counter() - toolguard_started) * 1000.0, 4)
+            emit_stage_event(
+                stage_callback,
+                STAGE_TOOLGUARD_POLICY,
+                STAGE_FAILED,
+                detail={
+                    **policy_detail,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "duration_scope": "ControlledExecutor.execute",
+                },
+                duration_ms=elapsed_ms,
+            )
+            emit_stage_event(
+                stage_callback,
+                STAGE_WORKER_EXECUTION,
+                STAGE_SKIPPED,
+                detail={"reason": "ToolGuard policy stage raised an exception"},
+                duration_ms=0.0,
+            )
+            raise
+        elapsed_ms = round((time.perf_counter() - toolguard_started) * 1000.0, 4)
+        call_results = [item.as_dict() for item in result.call_results]
+        worker_statuses = {"EXECUTED", "TIMEOUT", "ERROR"}
+        reached_worker = [
+            item for item in call_results if item.get("status") in worker_statuses
+        ]
+        rejected_calls = [
+            item for item in call_results if item.get("status") == "REJECTED"
+        ]
+        worker_failed = any(
+            item.get("status") in {"TIMEOUT", "ERROR"} for item in reached_worker
+        )
+        if outcome.status != "COMPLETE":
+            toolguard_status = STAGE_BLOCKED
+        elif result.status == "REJECTED" or rejected_calls or not reached_worker:
+            toolguard_status = STAGE_REJECTED
         else:
-            continue
-        clean: List[Dict[str, Any]] = []
-        for call in calls:
-            if not isinstance(call, Mapping):
-                continue
-            name = call.get("name")
-            if name is None and isinstance(call.get("function"), Mapping):
-                name = call["function"].get("name")
-                arguments = call["function"].get("arguments", {})
+            toolguard_status = STAGE_PASSED
+        call_summary = [
+            {
+                "index": item.get("index"),
+                "tool_name": item.get("tool_name"),
+                "status": item.get("status"),
+                "error": item.get("error"),
+                "output": item.get("output"),
+                "duration_ms": item.get("duration_ms"),
+            }
+            for item in call_results
+        ]
+        emit_stage_event(
+            stage_callback,
+            STAGE_TOOLGUARD_POLICY,
+            toolguard_status,
+            detail={
+                **policy_detail,
+                "result_status": result.status,
+                "result_reason": result.reason,
+                "call_results": call_summary,
+                "worker_launched": bool(reached_worker),
+                "duration_scope": (
+                    "ControlledExecutor.execute (policy checks + allowlisted "
+                    "isolated worker subprocess when reached)"
+                ),
+            },
+            duration_ms=elapsed_ms,
+        )
+        if not reached_worker:
+            if outcome.status != "COMPLETE":
+                reason = (
+                    "Upstream pipeline blocked; no tool call reached ToolGuard "
+                    "allowlist/worker execution (executor rejected request)."
+                )
+            elif decision != "EXECUTE":
+                reason = (
+                    "Gate decision was not EXECUTE; worker process was not launched."
+                )
+            elif not call_results:
+                reason = "No parsed tool calls; worker process was not launched."
             else:
-                arguments = call.get("arguments", {})
-            if isinstance(arguments, str):
-                try:
-                    arguments = json.loads(arguments)
-                except Exception:
-                    arguments = {}
-            if not isinstance(arguments, Mapping):
-                arguments = {}
-            if name:
-                clean.append({"name": str(name), "arguments": dict(arguments)})
-        if clean:
-            return clean
-    return []
+                reason = (
+                    "All calls rejected by ToolGuard policy/allowlist/argument "
+                    "validation; worker process was not launched."
+                )
+            emit_stage_event(
+                stage_callback,
+                STAGE_WORKER_EXECUTION,
+                STAGE_SKIPPED,
+                detail={
+                    "reason": reason,
+                    "isolation": "process",
+                    "call_results": call_summary,
+                },
+                duration_ms=0.0,
+            )
+        else:
+            worker_status = STAGE_FAILED if worker_failed else STAGE_PASSED
+            worker_duration_ms = round(
+                sum(float(item.get("duration_ms") or 0.0) for item in reached_worker),
+                4,
+            )
+            emit_stage_event(
+                stage_callback,
+                STAGE_WORKER_EXECUTION,
+                worker_status,
+                detail={
+                    "isolation": "process",
+                    "isolation_note": (
+                        "Each allowed call runs in a fresh killable worker subprocess "
+                        "with bounded timeout and output; process isolation, not a full "
+                        "OS sandbox."
+                    ),
+                    "worker_duration_scope": "sum of measured per-call worker durations",
+                    "timeout_seconds": float(policy.timeout_seconds),
+                    "max_output_bytes": int(policy.max_output_bytes),
+                    "call_results": call_summary,
+                    "return_codes_note": (
+                        "Executor reports failed worker return codes as ERROR with "
+                        "worker_exit_<code> detail in the call error field."
+                    ),
+                },
+                duration_ms=worker_duration_ms,
+            )
+        return result
+
+
+__all__ = [
+    "InferenceRequest",
+    "ProductionInferenceOutcome",
+    "ProductionInferenceService",
+    "parse_calls_from_text",
+    "parse_tool_calls",
+]

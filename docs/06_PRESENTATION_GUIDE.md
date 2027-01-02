@@ -19,7 +19,7 @@ Never claim CRC controls the conditional failure rate. Never present Phase 5A as
 **Message:** Selective tool execution for small language model agents: predict failure risk, calibrate the probability, and apply a frozen conformal risk control threshold.
 
 - Show title, frozen policy line: `LightGBM C → Platt → group CRC`, `alpha = 0.05`, `lambda = 0.17501723653727247`; execute iff calibrated `p_fail <= lambda`.
-- State local demo scope: recorded benchmark feature vectors only; no new Qwen generation; no tool execution.
+- State local demo scope: the seven offline research pages evaluate recorded benchmark feature vectors only; they do not generate new Qwen responses or execute tools. The eighth **Live Playground** page is an explicit opt-in live route over pinned Qwen FP16 CUDA, frozen RiskGate, and controlled allowlisted execution; it fails closed on CPU-only hosts. Do not claim live Playground browser/GPU execution unless actually observed and recorded.
 - Optional visual: ToolGuard **Overview** screenshot (`docs/screenshots/01_overview.png`) or live app.
 
 ## 2. Problem and motivation
@@ -110,6 +110,8 @@ Suggested demo sequence (2–3 minutes):
 
 Optional screenshots for slides: `docs/screenshots/02_risk_assessment_pre_inference.png`, `03_risk_assessment_execute.png`, `04_risk_assessment_abstain.png`, `05_risk_assessment_revealed.png`, `10_system_diagnostics.png`, `09_research_experiments.png`.
 
+**Optional Live Playground segment (only in a provisioned GPU runtime):** open the eighth destination, confirm fail-closed status, click **LOAD PINNED QWEN MODEL**, run a query, and show the six tabs. State honestly that local CPU/Playground server checks do not prove browser iframe rendering or live GPU Playground execution; the archived T4 evidence under `results/live_demo/` is for the notebook kernel Route B path only. Never substitute a different model, quantized checkpoint, or CPU fallback, and never run Route A and Route B simultaneously on one GPU runtime. See `LIVE_PLAYGROUND_GUIDE.md` and `LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md`.
+
 ## 11. Robustness and stress diagnostics (Phase 5)
 
 **Message:** Exploratory diagnostics show schema drift can hurt; small-window CRC is unstable; Llama check is blocked.
@@ -129,7 +131,7 @@ Optional screenshots for slides: `docs/screenshots/02_risk_assessment_pre_infere
 - Actual Qwen schema-drift re-inference remains `BLOCKED` locally (missing Qwen weights, CPU-only host; 0 live predictions); Llama cross-model inference is `DEFERRED` for this single-model release; zero predictions were fabricated.
 - V3 adds local operational infrastructure (exact 18-feature extraction all `COMPLETE`, single-model local-only Qwen adapter, process-isolated controlled execution disabled by default, model registry, monitoring, drift detection, security profiles, production inference service) and a local adjudication review UI.
 - Benchmark licensing/provenance and real human label adjudication results remain unresolved; no labels were invented.
-- Conclusion: ToolGuard wraps the frozen LightGBM C → Platt → CRC gate faithfully, reproduces all 608 Phase 4 predictions with zero mismatches, and makes limitations visible.
+- Conclusion: ToolGuard wraps the frozen LightGBM C → Platt → CRC gate faithfully, reproduces all 608 Phase 4 predictions with zero mismatches, and makes limitations visible. The V4 release candidate adds an explicit opt-in Live Playground route while retaining the offline evidence boundary and honest GPU/browser verification limits.
 
 ## Backup slide candidates
 

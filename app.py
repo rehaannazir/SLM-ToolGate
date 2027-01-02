@@ -6,8 +6,12 @@ Run with:
 Thin application router. All ML policy behavior lives in the frozen
 ``src/gate`` package; ToolGuard only presents frozen evidence and delegates
 fresh inference to ``RiskGate.from_artifacts()`` / ``RiskGate.evaluate()``.
-This app is a local, read-only demonstration layer: it does not call Qwen,
-generate new model responses, execute external tools, or access the network.
+The seven research destinations are local and read-only over frozen evidence.
+The separate **Live Playground** destination is the explicit live route: it
+loads the pinned Qwen adapter on CUDA via the cached production service and
+may execute allowlisted tools only through the controlled executor. It fails
+closed when CUDA or pinned weights are unavailable and never accesses the
+network or credentials.
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ if str(SRC) not in sys.path:
 
 from slm_toolgate.ui.navigation import (  # noqa: E402
     PAGE_DATASET_EXPLORER,
+    PAGE_LIVE_PLAYGROUND,
     PAGE_METHODOLOGY,
     PAGE_MODEL_PERFORMANCE,
     PAGE_OVERVIEW,
@@ -33,6 +38,7 @@ from slm_toolgate.ui.navigation import (  # noqa: E402
 )
 from slm_toolgate.ui.pages import (  # noqa: E402
     dataset_explorer,
+    live_playground,
     methodology,
     model_performance,
     overview,
@@ -52,6 +58,7 @@ st.set_page_config(
 
 PAGE_RENDERERS = {
     PAGE_OVERVIEW: overview.render,
+    PAGE_LIVE_PLAYGROUND: live_playground.render,
     PAGE_RISK_ASSESSMENT: risk_assessment.render,
     PAGE_MODEL_PERFORMANCE: model_performance.render,
     PAGE_DATASET_EXPLORER: dataset_explorer.render,

@@ -13,6 +13,7 @@ from .state import (
 )
 
 PAGE_OVERVIEW = "Overview"
+PAGE_LIVE_PLAYGROUND = "Live Playground"
 PAGE_RISK_ASSESSMENT = "Risk Assessment"
 PAGE_MODEL_PERFORMANCE = "Model Performance"
 PAGE_DATASET_EXPLORER = "Dataset Explorer"
@@ -22,6 +23,7 @@ PAGE_SYSTEM_DIAGNOSTICS = "System Diagnostics"
 
 PAGES: List[str] = [
     PAGE_OVERVIEW,
+    PAGE_LIVE_PLAYGROUND,
     PAGE_RISK_ASSESSMENT,
     PAGE_MODEL_PERFORMANCE,
     PAGE_DATASET_EXPLORER,
@@ -35,6 +37,7 @@ NAV_GROUPS: List[Tuple[str, List[str]]] = [
         "Workspace",
         [
             PAGE_OVERVIEW,
+            PAGE_LIVE_PLAYGROUND,
             PAGE_RISK_ASSESSMENT,
             PAGE_MODEL_PERFORMANCE,
             PAGE_DATASET_EXPLORER,
@@ -55,6 +58,7 @@ NAV_GROUPS: List[Tuple[str, List[str]]] = [
 
 PAGE_KEYS: Dict[str, str] = {
     PAGE_OVERVIEW: "overview",
+    PAGE_LIVE_PLAYGROUND: "live_playground",
     PAGE_RISK_ASSESSMENT: "risk_assessment",
     PAGE_MODEL_PERFORMANCE: "model_performance",
     PAGE_DATASET_EXPLORER: "dataset_explorer",
@@ -125,9 +129,12 @@ def render_sidebar() -> str:
               <span class="{dot_class}"></span><span>{status_text}</span>
             </div>
             <div class="tg-sidebar-footer">
-              Offline, read-only research demo.<br/>
-              Fresh inference runs on recorded benchmark feature vectors only;
-              no external tool execution and no new Qwen generation.
+              Offline research pages are read-only and never generate Qwen
+              responses or execute tools.<br/>
+              Live Playground is the explicit opt-in live route: pinned FP16
+              CUDA Qwen, frozen RiskGate, allowlisted process-isolated tools.
+              It fails closed without a compatible GPU and requires an explicit
+              model-load action.
             </div>
             """,
             unsafe_allow_html=True,

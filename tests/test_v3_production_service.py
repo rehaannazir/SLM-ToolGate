@@ -459,7 +459,7 @@ def test_packaging_metadata_includes_all_v3_packages() -> None:
     import tomllib
 
     payload = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert payload["project"]["version"] == "3.0.0"
+    assert payload["project"]["version"] == "4.0.0rc1"
     packages = set(payload["tool"]["setuptools"]["packages"])
     required = {
         "slm_toolgate.adapters",
@@ -476,4 +476,4 @@ def test_packaging_metadata_includes_all_v3_packages() -> None:
     }
     assert required.issubset(packages)
     project = yaml.safe_load((ROOT / "configs" / "project.yaml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "3.0.0"
+    assert project["project"]["version"] == "4.0.0-rc.1"

@@ -32,6 +32,7 @@ pytestmark = pytest.mark.skipif(
 
 PAGES = [
     "Overview",
+    "Live Playground",
     "Risk Assessment",
     "Model Performance",
     "Dataset Explorer",
@@ -90,13 +91,14 @@ def _button(app, label: str):
     return matches[0]
 
 
-def test_01_all_seven_pages_render_without_exception_and_have_new_names() -> None:
+def test_01_all_eight_pages_render_without_exception_and_have_new_names() -> None:
     app = _new_app()
     assert len(app.exception) == 0, [str(e.value) for e in app.exception]
     assert [button.label for button in app.sidebar.button] == PAGES
     assert len(app.radio) == 0
     title_by_page = {
         "Overview": "ToolGuard",
+        "Live Playground": "Live Playground",
         "Risk Assessment": "Risk Assessment",
         "Model Performance": "Model Performance",
         "Dataset Explorer": "Dataset Explorer",

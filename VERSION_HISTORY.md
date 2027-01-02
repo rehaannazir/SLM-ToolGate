@@ -1,18 +1,24 @@
 # Version History
 
-SLM-ToolGate is published with two annotated release tags on distinct,
-validated commits:
+SLM-ToolGate currently has two published annotated release tags on distinct,
+validated commits (`v1.0.0`, `v2.0.0`). The V4 release proposal assigns the
+missing historical `v3.0.0` tag to the recorded V3 finalization commit and a
+new `v4.0.0-rc.1` tag to the V4 release-candidate commit; neither new tag exists
+until the owner approves publication with `APPROVE GIT RELEASE`.
 
 | Release | Tag | Tag target | Role | Detailed overview |
 |---|---|---|---|---|
-| **V1.0.0** | `v1.0.0` | `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585` (`bc5c9c1`) | Research foundation: frozen Phase 1–5 research plus the first ToolGuard application, service layer, documentation, notebooks, tests, manifest, and validation reports | [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) |
-| **V2.0.0** | `v2.0.0` | `bf304f3459b956eddd368ab7584287604f7a1e0a` (`bf304f3`) | Engineering and ToolGuard refinement: modular architecture, redesigned dark UI, label-safe interaction flow, real diagnostics, browser QA, screenshots, and expanded tests over the same frozen research | [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) |
-| **V3.0.0** | local commits (no new remote tag) | `86b4e96` plus final audit and single-model Qwen finalization commits on `main` | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact 18-feature extraction (all 18 `COMPLETE` after recovering original V5.2 notebook formulas), single-model Qwen local-only adapter, adjudication infrastructure/UI, process-isolated allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests; final sprint added `DEFERRED` Llama scope, process-isolated handler execution with bounded output, fail-closed all-`COMPLETE` gate preservation, full-row feature verification, and all final verification reports | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V1.0.0** | `v1.0.0` (existing) | `bc5c9c16f7808bcfe73b635e3f5c89f0fcbce585` (`bc5c9c1`) | Research foundation: frozen Phase 1–5 research plus the first ToolGuard application, service layer, documentation, notebooks, tests, manifest, and validation reports | [`docs/version-1/V1_OVERVIEW.md`](docs/version-1/V1_OVERVIEW.md) |
+| **V2.0.0** | `v2.0.0` (existing) | `bf304f3459b956eddd368ab7584287604f7a1e0a` (`bf304f3`) | Engineering and ToolGuard refinement: modular architecture, redesigned dark UI, label-safe interaction flow, real diagnostics, browser QA, screenshots, and expanded tests over the same frozen research | [`docs/version-2/V2_OVERVIEW.md`](docs/version-2/V2_OVERVIEW.md) |
+| **V3.0.0** | `v3.0.0` (planned historical annotated tag; not yet created) | `48d17d47fcef351d758a9a781644022bc8672427` (`48d17d4`, V3 finalization commit) | Operational ML system on unchanged frozen research: Stage 3 repeated-split audit, exact 18-feature extraction (all 18 `COMPLETE` after recovering original V5.2 notebook formulas), single-model Qwen local-only adapter, adjudication infrastructure/UI, process-isolated allowlisted execution, immutable registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests; final sprint added `DEFERRED` Llama scope, process-isolated handler execution with bounded output, fail-closed all-`COMPLETE` gate preservation, full-row feature verification, and all final verification reports | [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) · [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) · [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V4.0.0-rc.1** (release candidate) | `v4.0.0-rc.1` (planned annotated tag; not yet created; requires owner approval) | Planned V4 release-candidate commit after the documentation/QA audit | Eighth Streamlit destination **Live Playground** (explicit opt-in pinned Qwen FP16 CUDA route, fail-closed), Colab launcher/diagnostics, notebooks 03/04, live-demo CLI/bundles, five new engineering/release docs, encoding/consistency repairs, offline-by-default notebook runner, refreshed inventory/manifest | [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md) · [`docs/LIVE_PLAYGROUND_GUIDE.md`](docs/LIVE_PLAYGROUND_GUIDE.md) |
 
-See [`CHANGELOG.md`](CHANGELOG.md) for release-by-release changes, and the
+See [`CHANGELOG.md`](CHANGELOG.md) for release-by-release changes, the
 prepared GitHub release descriptions in
 [`docs/releases/V1_RELEASE_NOTES.md`](docs/releases/V1_RELEASE_NOTES.md) and
-[`docs/releases/V2_RELEASE_NOTES.md`](docs/releases/V2_RELEASE_NOTES.md).
+[`docs/releases/V2_RELEASE_NOTES.md`](docs/releases/V2_RELEASE_NOTES.md), and
+[`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md) for the V4
+candidate rationale and release gates.
 
 ## Commit lineage and default-branch replacement
 
@@ -26,7 +32,9 @@ Local source lineage:
                         └── 4a75967  chore: publish complete SLM-ToolGate V2 project architecture
                                └── fad7af7  docs: record verified direct main replacement and remote state
                                       └── 86b4e96  release: implement SLM-ToolGate V3 operational ML system
-                                             └── final audit commit  Fix V3 gaps, add verification reports and manifest
+                                             └── 575d001  fix: finalize V3 audit with fail-closed feature gating and verification reports
+                                                    └── 48d17d4  release: finalize single-model Qwen SLM-ToolGate V3  [v3.0.0 planned historical tag]
+                                                           └── release-candidate commit  Live Playground + docs audit + QA  [v4.0.0-rc.1 planned tag]
 ```
 
 The previous GitHub `main` branch had an **unrelated** two-commit history:
@@ -83,8 +91,20 @@ the final tree, and the repository itself is not deleted.
   mandated `reports/v3/*` verification reports. Live Qwen inference remains
   `BLOCKED` with 0 predictions; Docker build remains unverified; human
   adjudication remains `BLOCKED`.
+- **V4.0.0-rc.1** adds the explicit opt-in Live Playground destination and GPU
+  notebooks 03/04 without changing the seven offline destinations or any frozen
+  research artifact. It adds pinned Qwen FP16 CUDA loading (no CPU fallback),
+  strict V5.2 parsing, fail-closed 18-feature extraction, frozen RiskGate,
+  allowlisted process-isolated execution only on `EXECUTE`, monitoring/audit
+  JSONL, live-demo bundle/launcher/diagnostics tooling, the five required
+  engineering/release documents, encoding/consistency repairs, offline-default
+  notebook execution, and refreshed inventory/manifest metadata. The candidate
+  remains `rc.1` because browser Colab/live GPU Playground execution was not
+  independently verified here (archived T4 evidence is notebook Route B only)
+  and third-party licensing/provenance plus external EDA PDF terms remain
+  unresolved. New tags are not created before owner approval.
 
-## Frozen invariants across both releases
+## Frozen invariants across all releases
 
 - Primary policy: `LightGBM Configuration C` → `Platt` → `group_crc_alpha_0.05`.
 - `alpha = 0.05`; `lambda = 0.17501723653727247`; loss unit
@@ -97,20 +117,30 @@ the final tree, and the repository itself is not deleted.
 
 ## Publication metadata and tag policy
 
-The annotated tags target the validated candidate commits listed above; neither
-tag is moved after creation. Documentation-only publication files, including
-this history, release notes, audit reports, and the upgraded README, are added
-in the publication commit after the V2 candidate and do not change the frozen
-research state. The publication commit also updates package/project metadata to
-`2.0.0` for the current `main` line and fixes a packaging omission found during
-the final Git audit: the V2 candidate's unanchored `data/` ignore rule had also
-hidden `src/slm_toolgate/data/`. The publication commit anchors the ignore rules
-to `/data/`, `/models/`, `/results/` and adds
+Existing annotated tags `v1.0.0` and `v2.0.0` target the validated commits listed
+above and are never moved, deleted, or rewritten. The V4 release proposal will,
+only after owner approval (`APPROVE GIT RELEASE`), create the missing historical
+annotated tag `v3.0.0` at `48d17d47fcef351d758a9a781644022bc8672427` and the
+annotated tag `v4.0.0-rc.1` at the new V4 release-candidate commit, then push the
+approved default branch and tags without force-pushing. Package metadata mapping
+for the candidate is Python/PEP 440 `4.0.0rc1` in `pyproject.toml`, display
+version `4.0.0-rc.1` in `configs/project.yaml`, and tag `v4.0.0-rc.1`.
+
+Historical publication metadata: the V2 publication commit added the
+V1/V2 documentation, release audit, and packaging fix after the V2 candidate and
+did not change the frozen research state. It anchored the ignore rules to
+`/data/`, `/models/`, `/results/` and added
 `src/slm_toolgate/data/__init__.py` and
-`src/slm_toolgate/data/data_repository.py`. No frozen research artifact is
-added or changed. The V2 tag itself remains the validated engineering candidate
-described in [`reports/GITHUB_RELEASE_AUDIT.md`](reports/GITHUB_RELEASE_AUDIT.md);
-use `main` for the complete runnable source line.
+`src/slm_toolgate/data/data_repository.py`. The V2 tag itself remains the
+validated engineering candidate described in
+[`reports/GITHUB_RELEASE_AUDIT.md`](reports/GITHUB_RELEASE_AUDIT.md); use
+`main` for the complete runnable source line. No frozen research artifact was
+ever added or changed.
+
+The complete release-candidate rationale, gates, exclusions, and publication
+procedure are in [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md).
+Do not stage, commit, tag, push, or create a GitHub release before owner
+approval.
 
 ## Related documents
 
@@ -118,5 +148,6 @@ use `main` for the complete runnable source line.
 - [`CHANGELOG.md`](CHANGELOG.md) — release notes by version.
 - [`docs/ARTIFACTS_AND_DATA_SETUP.md`](docs/ARTIFACTS_AND_DATA_SETUP.md) — excluded artifacts and setup.
 - [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md) — full documentation map.
+- [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md) — V4 release-candidate gates, tag policy, and publication procedure.
 - [`reports/GITHUB_RELEASE_AUDIT.md`](reports/GITHUB_RELEASE_AUDIT.md) — local/remote Git and content audit.
 - [`reports/GITHUB_PUBLICATION_REPORT.md`](reports/GITHUB_PUBLICATION_REPORT.md) — publication checklist and status.

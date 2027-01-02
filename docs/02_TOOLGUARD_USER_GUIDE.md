@@ -8,13 +8,15 @@ ToolGuard is the local Streamlit application for **SLM-ToolGate**. It demonstrat
 streamlit run app.py
 ```
 
-> **Fundamental scope:** ToolGuard performs fresh inference on **recorded benchmark feature vectors**. It does not generate new Qwen responses for arbitrary prompts and does not execute external tools. It is a transparent evaluation/demo interface over the frozen model, calibrator, and CRC policy.
+> **Fundamental scope:** the seven offline research destinations of ToolGuard perform fresh inference on **recorded benchmark feature vectors** and are a transparent evaluation/demo interface over the frozen model, calibrator, and CRC policy; they do not generate new Qwen responses for arbitrary prompts and do not execute external tools.
+>
+> The eighth destination, **Live Playground**, is the separate explicit live route. It sends arbitrary user text to the real pinned local Qwen adapter on CUDA FP16 (no CPU fallback), then runs the strict parser, fail-closed 18-feature extractor, unchanged frozen RiskGate, ToolGuard policy/allowlist, controlled worker execution only on `EXECUTE`, monitoring, and JSONL audit. It fails closed without a compatible GPU and pinned weights, and requires an explicit **LOAD PINNED QWEN MODEL** action. See [Live Playground Guide](LIVE_PLAYGROUND_GUIDE.md).
 
 ## Sidebar
 
-The custom sidebar shell groups the seven destinations under **Workspace**, **Research**, and **System**:
+The custom sidebar shell groups the eight destinations under **Workspace**, **Research**, and **System**:
 
-- **Workspace:** Overview, Risk Assessment, Model Performance, Dataset Explorer
+- **Workspace:** Overview, Live Playground, Risk Assessment, Model Performance, Dataset Explorer
 - **Research:** Methodology, Research Experiments
 - **System:** System Diagnostics
 
@@ -38,7 +40,53 @@ What you see:
 
 Use it as the landing page for demos and presentations.
 
-## 2. Risk Assessment
+## 2. Live Playground
+
+This is the only live route in the app. It uses arbitrary user text (not a
+hard-coded scenario) and delegates to the existing production services.
+
+1. On first visit the banner is derived from real checks and normally reads
+   `MODEL NOT LOADED` on a healthy GPU (it never shows `SYSTEM READY` just
+   because the page loaded). CPU-only hosts show `GPU UNAVAILABLE` and
+   `LIVE INFERENCE BLOCKED — CUDA UNAVAILABLE`; no CPU fallback exists.
+2. Click **LOAD PINNED QWEN MODEL** to load `Qwen/Qwen2.5-3B-Instruct`
+   revision `aa8e72537993ba99e69dfaafa59ed015b17504d1` in FP16 on CUDA. The
+   Streamlit server process owns one cached runtime (`st.cache_resource`); do
+   not run a second Qwen instance in another process.
+3. Leave the explicit allowlisted execution toggle enabled for the demo
+   (`default_execution_policy()`: allowlist `add_numbers`, `echo_text`,
+   `risk_band`; shipped runtime profiles stay execution-disabled). Unchecking
+   it produces `EXECUTION DISABLED` while still allowing generation/scoring.
+4. Enter any query, for example `Please add 17 and 25 using the add_numbers
+   tool.`, and click **RUN LIVE INFERENCE**.
+5. Inspect the six tabs:
+   - **Live Inference** — final report distinguishing model prediction, CRC
+     decision, ToolGuard rejection, and worker result; session history/counts
+     (EXECUTE, ABSTAIN, ToolGuard rejections, failed executions, live runs).
+   - **Pipeline Inspector** — ordered stages with actual statuses, timestamps,
+     durations, and stop-on-failure behavior; exact query, pinned model/revision
+     /device/dtype, raw response, parsed calls, token counts, finish reason,
+     EOS flags, retry count, token-stat source, and parser/schema diagnostics.
+   - **Risk Analysis** — full 18-feature table (values, extraction statuses,
+     completeness, bounds, out-of-range flags); LightGBM raw probability;
+     Platt raw → calibrated probability; separate `alpha = 0.05` and
+     `lambda = 0.17501723653727247`; calibration/decision gauge; CRC caveat.
+   - **Execution & Security** — ToolGuard authorization, registered tools,
+     allowlist, per-call argument validation, policy limits, final status;
+     isolated worker handler/args/duration/return code/output/error/timeout,
+     process-isolation note (not a full OS sandbox), and no arbitrary code
+     execution.
+   - **Audit & Monitoring** — actual monitoring and audit JSONL events read back
+     for the latest request ID.
+   - **Recorded Scenarios** — separate manual Scenario B security test
+     (`SECURITY TEST — NOT LIVE QWEN INFERENCE`) and frozen Scenario C
+     benchmark replay (`FROZEN BENCHMARK REPLAY — NOT LIVE QWEN INFERENCE`);
+     neither consumes Qwen generation nor overwrites live records/history.
+
+See [Live Playground Guide](LIVE_PLAYGROUND_GUIDE.md) and
+[Live Playground Presentation Runbook](LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md).
+
+## 3. Risk Assessment
 
 This is the main interactive destination.
 
@@ -92,7 +140,7 @@ This is the main interactive destination.
 - The outcome panel is descriptive: one executed failure is possible even when overall joint risk is controlled; one abstention of a successful call is a coverage cost.
 - CRC does **not** guarantee a low conditional failure rate among executed calls.
 
-## 3. Model Performance
+## 4. Model Performance
 
 Tabs:
 
@@ -114,7 +162,7 @@ Tabs:
 
 Remember: training CV, calibration-stage CRC, locked-test evaluation, and Phase 5 diagnostics are distinct evidence scopes.
 
-## 4. Dataset Explorer
+## 5. Dataset Explorer
 
 Tabs:
 
@@ -125,7 +173,7 @@ Tabs:
 
 The explorer is read-only. It never edits the frozen cohort or split.
 
-## 5. Methodology
+## 6. Methodology
 
 A plain-language and technical explanation of:
 
@@ -135,9 +183,9 @@ A plain-language and technical explanation of:
 - validation contract (exact names, finite bounds, approved missingness, no label leakage);
 - calibration formula and `EXECUTE`/`ABSTAIN` rule with what CRC does and does not control;
 - evidence-scopes table;
-- explicit limitations (no new Qwen generation in the UI, no tool execution by default, Stage 5 Llama deferred for single-model scope, synthetic drift scope, V3 isolated repeated-split audit, trace-aggregate verification boundary, and data-governance issues).
+- explicit limitations (offline destinations do not generate new Qwen responses or execute tools; Live Playground is the explicit opt-in live route requiring CUDA/pinned weights; shipped execution profiles remain execution-disabled; Stage 5 Llama deferred for single-model scope; synthetic drift scope; V3 isolated repeated-split audit; trace-aggregate verification boundary; and data-governance issues).
 
-## 6. Research Experiments
+## 7. Research Experiments
 
 Tabs for:
 
@@ -158,7 +206,7 @@ Tabs for:
 
 Weeks 7–8 replay metrics show 608 records and 0 decision mismatches with Phase 4.
 
-## 7. System Diagnostics
+## 8. System Diagnostics
 
 Tabs:
 
@@ -172,7 +220,7 @@ Tabs:
 
 ### V3 operational layer
 
-The Streamlit app remains the same seven-page ToolGuard interface. V3 adds
+The Streamlit app retains the seven offline research destinations and adds the explicit **Live Playground** destination (eight total). V3 adds
 local modules and service entry points under `src/slm_toolgate/`: exact
 18-feature extraction, local-only HF adapter (blocked without weights), human
 adjudication infrastructure, allowlist-only controlled execution, immutable

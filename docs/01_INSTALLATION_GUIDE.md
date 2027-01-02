@@ -1,8 +1,8 @@
 # 01 · Installation Guide
 
-This guide walks a beginner through running **ToolGuard** and the validation scripts locally on Windows, macOS, or Linux. The project is CPU-only and offline; it requires no API keys, no GPU, and no remote Git or cloud services.
+This guide walks a beginner through running **ToolGuard** and the validation scripts locally on Windows, macOS, or Linux. The seven offline research destinations and all verification scripts are CPU-only and offline; they require no API keys, no GPU, and no remote Git or cloud services.
 
-> **V3 local note (2026-12-30).** V3 keeps the local Streamlit workflow below unchanged and adds local operational modules plus Docker assets. The default runtime profile is `local_demo` (no API key, no network, execution disabled). For V3 validation commands see [`05_REPRODUCIBILITY_AND_TESTING.md`](05_REPRODUCIBILITY_AND_TESTING.md); Docker image build is unverified on the original workstation because its Docker daemon was unavailable.
+> **V4 release-candidate note (2027-01-02).** The local Streamlit workflow below now includes eight destinations: the seven offline research pages plus the explicit opt-in **Live Playground** route. Live Playground requires a compatible CUDA GPU (>= 10 GB VRAM), pinned local `Qwen/Qwen2.5-3B-Instruct` weights, and explicit model-load confirmation; it fails closed on CPU-only hosts and has no CPU fallback. The default runtime profile remains `local_demo` (no API key, no network, execution disabled in shipped profiles). See [`LIVE_PLAYGROUND_GUIDE.md`](LIVE_PLAYGROUND_GUIDE.md) and [`INSTALLATION_AND_REPRODUCIBILITY.md`](INSTALLATION_AND_REPRODUCIBILITY.md). Docker image build remains unverified on this workstation because no Docker daemon is available.
 
 ## 1. Prerequisites
 
@@ -10,7 +10,7 @@ This guide walks a beginner through running **ToolGuard** and the validation scr
 |---|---|
 | Python | 3.11–3.13; project validated locally with Python 3.13 |
 | Operating system | Tested on Windows PowerShell; Python commands are portable |
-| Disk | Enough local space for the supplied project directory (~174 MB) |
+| Disk | Enough space for the source tree plus authorized excluded artifacts (~164 MiB excluded locally); optional GPU live mode needs >= 12 GB free disk |
 | Browser | Any modern browser for the Streamlit UI |
 | Network | Not required at runtime after dependencies are installed |
 
@@ -101,7 +101,7 @@ Streamlit prints a local URL, normally `http://localhost:8501`. Open it in your 
 ## 7. First successful run checklist
 
 1. The app opens on **Overview** without an error banner.
-2. The sidebar shows all seven ToolGuard destinations: Overview, Risk Assessment, Model Performance, Dataset Explorer, Methodology, Research Experiments, System Diagnostics.
+2. The sidebar shows all eight ToolGuard destinations: Overview, Live Playground, Risk Assessment, Model Performance, Dataset Explorer, Methodology, Research Experiments, System Diagnostics. On a CPU-only host, Live Playground must show `GPU UNAVAILABLE` / `LIVE INFERENCE BLOCKED` and never load a CPU fallback model.
 3. Go to **Risk Assessment** and click the verified preset `Load EXECUTE · java_10`.
 4. The selected record is `java_10`; its label is **not** visible yet (`Ground truth hidden until inference`).
 5. Click **RUN RISK ASSESSMENT**. You should see:
@@ -122,7 +122,12 @@ python scripts\smoke_test_streamlit.py
 python scripts\run_notebooks.py
 ```
 
-See [05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) for details and expected runtimes.
+`scripts/run_notebooks.py` executes only the offline notebooks 01/02 by
+default. Notebooks 03/04 require a CUDA GPU with pinned weights and are included
+only with `--include-live` in a suitable GPU runtime. See
+[05 · Reproducibility and Testing](05_REPRODUCIBILITY_AND_TESTING.md) and
+[Installation and Reproducibility](INSTALLATION_AND_REPRODUCIBILITY.md) for
+details and expected runtimes.
 
 ## 9. Data/licensing caution
 

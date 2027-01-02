@@ -8,7 +8,7 @@ This guide explains how ToolGuard is put together, how a prediction flows end-to
 2. **Frozen artifacts stay frozen.** Original Phase 1–5 files remain in their existing paths. Application code reads them; nothing is moved, retrained, refit, re-split, or overwritten.
 3. **Transparent evidence scopes.** Training CV, calibration-partition CRC, locked-test evaluation, Weeks 7–8 replay, and Phase 5 exploratory diagnostics remain separated in the UI and docs.
 4. **Honest limitations.** No fabricated Qwen schema-drift re-inference, no simulated Llama predictions, no deployment guarantee claims.
-5. **Local and offline.** No GitHub/remote operations, no external API calls, no secret storage, no tool execution.
+5. **Local and offline by default.** No GitHub/remote operations, no external API calls, and no secret storage. The seven offline destinations never generate Qwen responses or execute tools. The eighth destination, **Live Playground**, is an explicit opt-in live route requiring a CUDA GPU and pinned local weights; it fails closed otherwise and only executes allowlisted pure handlers after an `EXECUTE` decision.
 6. **Modular presentation.** A thin router (`app.py`) dispatches to page modules; reusable UI components, caching, state, analytics, and a service layer keep concerns separated.
 
 ## 2. Module architecture
@@ -17,12 +17,16 @@ This guide explains how ToolGuard is put together, how a prediction flows end-to
 flowchart TD
     APP[app.py thin router] --> NAV[ui/navigation.py sidebar shell]
     NAV --> STATE[ui/state.py label-safe state]
-    NAV --> PAGES[ui/pages/* seven destinations]
+    NAV --> PAGES[ui/pages/* eight destinations]
     PAGES --> COMP[ui/components/* layout, features, figures, result]
-    PAGES --> CACHE[ui/cache.py cached read-only services]
+    PAGES --> CACHE[ui/cache.py cached read-only services + single Playground runtime]
     PAGES --> THEME[ui/theme.py palette + CSS]
     CACHE --> SVC[services/* dataset, evaluation, integrity, system]
     CACHE --> INF[services/inference_service.py]
+    CACHE --> LIVE[services/live_playground.py + stage_events.py]
+    LIVE --> PROD[services/production_inference.py]
+    PROD --> INF
+    PROD --> EXEC[execution/* + monitoring/* + audit]
     STATE --> REPO[data/data_repository.py reveal_ground_truth]
     INF --> VEC[get_feature_vector: exact 18 features]
     INF --> GATECFG[config/settings.py]
@@ -39,9 +43,9 @@ Streamlit presentation layer
   app.py                          thin router: theme, session state, sidebar, page dispatch
   src/slm_toolgate/ui/
     theme.py                      palette constants, global CSS, status tones
-    navigation.py                 seven exact destinations, grouped sidebar buttons
+    navigation.py                 eight exact destinations, grouped sidebar buttons
     state.py                      page/record/inference/reveal/verification state transitions
-    cache.py                      Streamlit cached config, data, metrics, figures, RiskGate resources
+    cache.py                      Streamlit cached config/data/metrics/figures, RiskGate resources, and the single Playground runtime
     components/
       layout.py                   escaped HTML/CSS helpers: headers, cards, tables, callouts, badges
       features.py                 grouped exact-18 feature inspector
@@ -49,6 +53,7 @@ Streamlit presentation layer
       result.py                   decision panel, probability gauge, decision tones
     pages/
       overview.py                 headline evidence, risk-coverage, decision flow, presets
+      live_playground.py          explicit opt-in live route UI, six tabs, session history, Scenario B/C panels
       risk_assessment.py          label-safe record inspection, explicit inference, explicit reveal
       model_performance.py        frozen evaluation and selection evidence
       dataset_explorer.py         frozen cohort, categories, features, missingness, EDA
@@ -176,8 +181,16 @@ Three layers:
 
 ## 9. Limitations engineered into the product
 
-- No free-text prompt box that pretends to call Qwen; only recorded locked-test records can be evaluated.
-- No execute-tool button; decisions are labels/decisions from frozen policy.
+- The seven offline research destinations have no free-text Qwen prompt box and
+  no tool-execution button; they evaluate recorded locked-test feature vectors
+  and display decisions only.
+- **Live Playground** is the explicit opt-in exception: it provides a free-text
+  query form and an execution toggle for allowlisted pure tools, but requires a
+  compatible CUDA GPU and pinned local weights, fails closed otherwise, runs
+  only after explicit **LOAD PINNED QWEN MODEL**, and executes only after the
+  frozen `RiskGate` returns `EXECUTE` and ToolGuard validation passes. Shipped
+  runtime profiles remain execution-disabled, and worker process isolation is
+  not a full OS/container sandbox.
 - Phase 5A is explicitly labeled synthetic feature-level diagnostic.
 - Phase 5C is explicitly `BLOCKED` with zero predictions; V3 Stage 5 Llama is
   `DEFERRED — Single-model research scope selected for this release.` with zero
@@ -188,9 +201,11 @@ Three layers:
 - V3 adds local operational infrastructure (`features/`, `adapters/`,
   `adjudication/`, `execution/`, `registry/`, `monitoring/`, `drift/`,
   `security/`, `services/production_inference.py`). All 18 feature definitions
-  are `COMPLETE`. Live Qwen inference remains blocked by missing local weights
-  and CPU-only host; real human adjudication remains blocked by reviewer input;
-  neither is fabricated.
+  are `COMPLETE`. The local validation workstation is CPU-only and lacks pinned
+  Qwen weights, so the offline/v3 live path remains blocked there rather than
+  fabricating predictions; the explicit Live Playground route and GPU notebooks
+  are available for a properly provisioned CUDA runtime. Real human adjudication
+  remains blocked by reviewer input.
 - Benchmark licensing/provenance remains unresolved; `data/`, `models/`, and
   `results/` stay excluded from source distribution.
 
@@ -199,18 +214,25 @@ Three layers:
 | Module | Responsibility | Default posture |
 |---|---|---|
 | `features/extractor.py` | Exact 18-feature extraction with per-feature statuses | All 18 `COMPLETE` (exact V5.2 notebook provenance for `arg_grounding_frac` and `query_tool_cosine`); fail-closed gate preserved |
-| `adapters/local_hf.py` | Local-only Transformers generation with token statistics | No weight download; raises if weights absent |
+| `adapters/local_hf.py` | Local-only pinned Qwen generation with token statistics | CUDA FP16 only, no CPU fallback, no silent weight download; fails closed if weights/CUDA absent |
+| `adapters/parsing.py` | Strict V5.2 `<tool_call>` parser, coercion, malformed diagnostics, span/token helpers | Used by both live routes; malformed arguments handled fail-closed |
 | `adjudication/` | Templates, label validation, Cohen kappa, Krippendorff alpha | Infrastructure ready; no labels invented |
-| `execution/executor.py` + `worker.py` | Allowlist-only pure tool execution gated by `EXECUTE`, process-isolated worker, bounded output | Disabled in all shipped profiles; redacted JSONL audit with `isolation=process` |
+| `execution/executor.py` + `worker.py` + `audit.py` | Allowlist-only pure tool execution gated by `EXECUTE`, fresh worker subprocess, bounded output, redacted JSONL audit | Disabled in all shipped profiles; redacted audit with `isolation=process`; not an OS sandbox |
 | `registry/model_registry.py` | Hash-verified frozen release registry | Append-only; 1 verified frozen entry |
 | `monitoring/monitoring.py` | Privacy-preserving prediction event store/summaries | No raw prompts/schemas/responses stored |
 | `drift/detector.py` | PSI, KS, missing-rate delta, schema-signature drift | Heuristic monitoring aids, no labels required |
 | `security/guards.py` | Runtime profiles, API key, rate limit, payload limits | Local-first; network/downloads disabled |
-| `services/production_inference.py` | Extraction + frozen `RiskGate` + monitoring + optional execution | Delegates to `get_risk_gate()`; blocks missing trace stats |
+| `services/production_inference.py` | Extraction + frozen `RiskGate` + monitoring + optional execution | Delegates to `get_risk_gate()`; blocks any non-`COMPLETE` feature and missing trace stats |
+| `services/live_playground.py` + `stage_events.py` | Streamlit-independent Live Playground pipeline orchestration, stage events, evidence/audit reads | Requires loaded pinned runtime; fails closed on CPU/weights absence |
+| `services/live_demo.py` | Notebook/CLI live demo orchestration and scenarios A/B/C | Scenario B manual security test and frozen replay C are explicitly labelled non-live |
+| `ui/pages/live_playground.py` | Live Playground page UI and six tabs | Explicit **LOAD PINNED QWEN MODEL** action; no model load on page render |
 
 The architecture boundary is preserved: UI modules never import `gate`,
 `joblib`, or `lightgbm`; only `services/inference_service.py` calls
-`RiskGate.from_artifacts()`, and `production_inference.py` obtains the gate via
-`inference_service.get_risk_gate()`.
+`RiskGate.from_artifacts()`, and `production_inference.py` (including the Live
+Playground path) obtains the gate via `inference_service.get_risk_gate()`.
+`ui/cache.py` owns at most one cached Playground runtime per Streamlit server
+process; Route A (Streamlit server) and Route B (notebook kernel) must never own
+Qwen simultaneously in one GPU runtime.
 
 See [02 · ToolGuard User Guide](02_TOOLGUARD_USER_GUIDE.md), [04 · Data and Features](04_DATA_AND_FEATURES.md), and [reports/FINAL_PROJECT_REPORT.md](../reports/FINAL_PROJECT_REPORT.md).

@@ -307,6 +307,40 @@ def cached_risk_gate():
     return inf.get_risk_gate()
 
 
+# ---------------------------------------------------------------------------
+# Live Playground (one cached pinned Qwen runtime per Streamlit server)
+# ---------------------------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def cached_live_playground_runtime():
+    """Return the single process-wide Playground runtime.
+
+    ``st.cache_resource`` keeps one local Qwen adapter + production service +
+    MiniLM embedder per Streamlit server process so navigating between pages or
+    rerunning the form never loads a duplicate model instance. The adapter is
+    built lazily and only loads the pinned FP16 CUDA weights on explicit user
+    action, with no CPU fallback.
+    """
+    from ..services import live_playground as lp
+
+    return lp.build_playground_runtime()
+
+
+@st.cache_resource(show_spinner=False)
+def cached_live_playground_metadata() -> Dict[str, Any]:
+    """Expose read-only frozen gate/registry/policy metadata to the UI."""
+    from ..services import live_playground as lp
+
+    return lp.playground_metadata()
+
+
+@st.cache_data(ttl=10, show_spinner=False)
+def cached_live_playground_probe() -> Dict[str, Any]:
+    """Honest runtime probe (CUDA/GPU, pinned weights, MiniLM, frozen gate)."""
+    from ..services import live_playground as lp
+
+    return lp.probe_playground_environment()
+
+
 def clear_caches() -> None:
     """Clear Streamlit and process caches (for explicit reload/testing)."""
     st.cache_data.clear()

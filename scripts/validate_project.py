@@ -292,7 +292,8 @@ def check_packaging_metadata() -> tuple[bool, Any]:
         "slm_toolgate.research",
         "slm_toolgate.security",
     }
-    ok = project.get("version") == "3.0.0" and required.issubset(set(packages))
+    allowed_versions = {"4.0.0rc1", "4.0.0-rc.1", "4.0.0"}
+    ok = project.get("version") in allowed_versions and required.issubset(set(packages))
     return bool(ok), {"version": project.get("version"), "package_count": len(packages)}
 
 
@@ -317,7 +318,7 @@ def main() -> int:
     docker.setdefault("detail", docker.get("status", ""))
     if args.docker_build and docker["daemon_reachable"]:
         process = subprocess.run(
-            [docker["docker_cli"], "build", "-t", "slm-toolgate:3.0.0-local", str(ROOT)],
+            [docker["docker_cli"], "build", "-t", "slm-toolgate:4.0.0rc1-local", str(ROOT)],
             capture_output=True,
             text=True,
             timeout=900,

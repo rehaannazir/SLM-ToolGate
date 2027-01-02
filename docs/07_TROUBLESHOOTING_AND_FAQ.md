@@ -57,11 +57,15 @@ To make the live demo an honest evaluation. `get_public_record()` excludes label
 
 ### Why can't I type an arbitrary prompt?
 
-ToolGuard evaluates **recorded benchmark feature vectors** from the locked test. It does not call Qwen, parse new text, or generate new features. Arbitrary prompt evaluation would require the model runtime and feature-extraction pipeline, which are outside this local deliverable.
+The seven **offline research destinations** evaluate recorded benchmark feature vectors from the locked test; they do not call Qwen, parse new text, or generate new features. To type arbitrary text, use the eighth destination, **Live Playground**, which is an explicit opt-in live route requiring a CUDA GPU with pinned local Qwen/MiniLM weights and an explicit **LOAD PINNED QWEN MODEL** action. It fails closed on CPU-only hosts and has no CPU fallback. See [Live Playground Guide](LIVE_PLAYGROUND_GUIDE.md).
 
 ### Does ToolGuard execute tools?
 
-No. `EXECUTE` and `ABSTAIN` are policy decisions displayed for a recorded call. No external tool, shell action, or network call is triggered.
+The seven **offline research destinations** do not: `EXECUTE` and `ABSTAIN` are policy decisions displayed for a recorded call, and no external tool, shell action, or network call is triggered. **Live Playground** has an explicit execution toggle and can run only allowlisted pure handlers in a fresh worker subprocess after the frozen `RiskGate` returns `EXECUTE` and ToolGuard validation passes. It never runs arbitrary code, shipped runtime profiles remain execution-disabled, and process isolation is not a full OS/container sandbox. It is not a per-call safety guarantee.
+
+### Is the archived T4 evidence also evidence for Live Playground?
+
+No. The archived `results/live_demo/` evidence and the `957e6243...`-hash archive are from notebook/kernel Route B (`live-demo-A-797c3fe80d`) only. Local checks validate the Playground server, UI wiring, and deterministic test-adapter paths; browser Colab iframe rendering and live GPU Playground execution were not independently verified in this workspace. Record fresh evidence before claiming Playground GPU success.
 
 ## Evidence and scope questions
 
@@ -87,7 +91,7 @@ Yes, in V3. The isolated Stage 3 audit ran 1,000 group-disjoint splits of the 1,
 
 ### Why are Qwen schema-drift results still blocked, and what about Llama?
 
-The local machine has no Qwen weight files (tokenizer/config only, 0 weight bytes) and a CPU-only torch installation, so Stage 4 live Qwen schema-drift re-inference records `BLOCKED` with zero predictions rather than fabricating outputs. Stage 5 Llama cross-model inference is `DEFERRED — Single-model research scope selected for this release.` with zero predictions. See `reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md` and `reports/v3/STAGE5_LLAMA_CROSS_MODEL.md`.
+The local machine has no Qwen weight files (tokenizer/config only, 0 weight bytes) and a CPU-only torch installation, so Stage 4 live Qwen schema-drift re-inference records `BLOCKED` with zero predictions rather than fabricating outputs. Stage 5 Llama cross-model inference is `DEFERRED — Single-model research scope selected for this release.` with zero predictions. The separate Live Playground/GPU notebooks 03/04 live demo path is not the Stage 4 schema-drift experiment; its archived T4 evidence is Route B notebook-only and does not rewrite the Stage 4 `BLOCKED` status. See `reports/v3/QWEN_SCHEMA_DRIFT_RESULTS.md` and `reports/v3/STAGE5_LLAMA_CROSS_MODEL.md`.
 
 ### Can I enter human adjudication labels in the app?
 
@@ -122,6 +126,10 @@ Check that dependencies include `nbformat`, `nbclient`, `nbconvert` (in `require
 python scripts\run_notebooks.py
 ```
 
+By default this executes only offline notebooks 01/02. Notebooks 03/04 require
+CUDA and pinned weights; include them only in a provisioned GPU runtime with
+`--include-live` (do not run them on a CPU-only host).
+
 ### Windows encoding issues
 
 Set UTF-8 before running:
@@ -146,4 +154,4 @@ python scripts\run_tests.py
 python scripts\smoke_test_streamlit.py
 ```
 
-The final local validation record is in [reports/FINAL_EXECUTION_REPORT.md](../reports/FINAL_EXECUTION_REPORT.md).
+The V3 historical validation record is in [reports/FINAL_V3_EXECUTION_REPORT.md](../reports/FINAL_V3_EXECUTION_REPORT.md) and [reports/FINAL_COMPLETION_AUDIT.md](../reports/FINAL_COMPLETION_AUDIT.md); the V4 release-candidate gates and current verification boundary are in [Release and Versioning](RELEASE_AND_VERSIONING.md).

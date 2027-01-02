@@ -5,6 +5,105 @@ Release tags target the validated commits recorded in
 [`VERSION_HISTORY.md`](VERSION_HISTORY.md). Frozen research artifacts were never
 retrained, refit, relabeled, or overwritten.
 
+## [4.0.0-rc.1] – 2027-01-02 – Live Playground + Release Documentation Audit
+
+### Added
+
+- **Live Playground** (eighth Streamlit destination) in
+  `src/slm_toolgate/ui/pages/live_playground.py`, with Streamlit-independent
+  orchestration in `services/live_playground.py` and `services/stage_events.py`.
+  It accepts arbitrary text, loads pinned `Qwen/Qwen2.5-3B-Instruct` revision
+  `aa8e72537993ba99e69dfaafa59ed015b17504d1` in FP16 on CUDA only (no CPU
+  fallback), parses with the strict V5.2 parser (`adapters/parsing.py`),
+  extracts all 18 frozen features fail-closed, calls the unchanged frozen
+  `RiskGate`, enforces ToolGuard allowlist/argument policy, can execute
+  allowlisted pure handlers in a fresh worker subprocess only on `EXECUTE`, and
+  writes real monitoring/JSONL audit events. It fails closed without CUDA/pinned
+  weights and requires explicit **LOAD PINNED QWEN MODEL** confirmation.
+- Six Playground result tabs, session history/counts, and separately labelled
+  Scenario B manual security test and Scenario C frozen benchmark replay.
+- Live demo tooling: `services/live_demo.py`, `scripts/run_live_demo.py`,
+  `scripts/build_live_demo_bundle.py`, `scripts/launch_live_playground_colab.py`,
+  `scripts/diagnose_live_playground.py`, and notebooks
+  `03_SLM-ToolGate_Qwen25_3B_Runtime_Preflight.ipynb` and
+  `04_SLM-ToolGate_Live_Qwen_Demo.ipynb` (Route A Streamlit server and Route B
+  notebook kernel, mutually exclusive in one GPU runtime).
+- Required project documentation: `docs/PROJECT_ARCHITECTURE.md`,
+  `docs/DEVELOPER_ONBOARDING_GUIDE.md`, `docs/FILE_REFERENCE.md`,
+  `docs/INSTALLATION_AND_REPRODUCIBILITY.md`, and
+  `docs/RELEASE_AND_VERSIONING.md`, plus live-demo guides and known-limitations
+  documents registered in `docs/00_DOCUMENTATION_INDEX.md` and repository checks.
+- Focused deterministic live/Playground tests in
+  `tests/test_live_playground.py` and `tests/test_live_qwen_integration.py`.
+  Local validation at the release candidate: **294 passing tests**, 8/8
+  repository checks, 11/11 integrated validation checks, 608/608 fresh frozen
+  inference records with 0 mismatches, and 119 frozen Phase 1–4 files unchanged.
+
+### Changed
+
+- Version metadata aligned to release candidate: Python package version
+  `4.0.0rc1` in `pyproject.toml`, display/config version `4.0.0-rc.1` in
+  `configs/project.yaml`, and validation/test expectations updated accordingly.
+- `scripts/run_notebooks.py` executes offline notebooks 01/02 by default;
+  `--include-live` opts into GPU notebooks 03/04 in a provisioned GPU runtime.
+- Refreshed `docs/EXCLUDED_ARTIFACTS_INVENTORY.csv` to 237 deterministic local
+  files (171,739,802 bytes: data 74, models 13, results 150), including
+  `results/v3/` and `results/live_demo/` evidence while excluding Python caches
+  and the host-specific `schema_drift_summary.json`; docs now match the inventory.
+- Updated README, documentation index, installation/system/presentation/FAQ
+  guides, presentation runbook, reproducibility guides, `VERSION_HISTORY.md`,
+  `RESEARCH_COMPLETION_STATUS.md`, and `REPRODUCIBILITY.md` for eight
+  destinations, the V4 candidate, and honest live/offline boundaries.
+- Rebuilt only the non-frozen deterministic `artifacts/manifest.json` after
+  intentional tracked edits.
+
+### Fixed
+
+- Corrupted separator glyphs in documentation (`?` replaced with proper
+  punctuation/labels).
+- Stale statements that all Streamlit pages are offline/no-Qwen/no-tool-execution
+  now distinguish the seven offline destinations from the explicit Live
+  Playground route.
+- Streamlit Playground launch/load robustness: launcher uses
+  `--server.enableCORS false --server.enableXsrfProtection false
+  --server.enableWebsocketCompression false`, replaces only a verified stale
+  project Streamlit process on the requested port, notebook bundle cell
+  auto-detects and re-extracts a stale tree against the newest bundle manifest,
+  and the Playground load action uses a visible `st.status` with visible failure
+  and a single cached runtime.
+- Archive/inventory consistency: archived `results/live_demo/live_demo_bundle.zip`
+  and preserved `presentation_bundle.zip` remain untouched and explicitly
+  inventoried as local-only evidence.
+
+### Preserved
+
+- Frozen policy unchanged: `LightGBM Configuration C` → `Platt` →
+  `group_crc_alpha_0.05`, `alpha = 0.05`,
+  `lambda = 0.17501723653727247`; execute iff calibrated `p_fail <= lambda`.
+- All 119 frozen Phase 1–4 files unchanged; no retraining, calibrator refit,
+  threshold/split/label/feature change, or rewrite of original metrics,
+  predictions, historical V1/V2/V3 release artifacts, or `results/live_demo/`
+  evidence.
+- `data/`, `models/`, `results/`, `*.zip`, and local IDE metadata
+  (`notebooks/SLM-ToolGate.code-workspace`) remain excluded from Git.
+
+### Explicit limitations
+
+- Local CPU checks and deterministic fake-tensor tests do not prove live Qwen
+  inference. The archived T4 evidence under `results/live_demo/` is for notebook
+  Route B (`live-demo-A-797c3fe80d`) only; browser Colab iframe rendering and
+  live GPU Playground execution were not independently verified in this
+  workspace. This is why the tag candidate is `v4.0.0-rc.1`.
+- Worker process isolation is not a full OS/container sandbox; CRC does not
+  control the conditional failure rate among executed calls and provides no
+  per-call safety guarantee.
+- Docker image build remains unverified because no Docker daemon is reachable;
+  only Docker asset syntax is validated.
+- Upstream BFCL/Gorilla licensing, human label adjudication, and the external
+  `docs/references/EDA_Original_Report.pdf` terms remain unresolved.
+- Historical `v3.0.0` and new `v4.0.0-rc.1` tags are not created until the owner
+  approves the release proposal; existing `v1.0.0`/`v2.0.0` tags are untouched.
+
 ## [3.0.0] – 2026-12-30 – Operational V3 Upgrade (Frozen Research Preserved)
 
 ### Added

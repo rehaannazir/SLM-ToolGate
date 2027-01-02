@@ -40,6 +40,11 @@ class GenerationResult:
     runtime: str
     finish_reason: str = "stop"
     hit_max_tokens: bool = False
+    retry_count: int = 0
+    ended_with_eos: bool = False
+    tool_call_diagnostics: Dict[str, Any] = field(default_factory=dict)
+    parsed_calls: Tuple[Dict[str, Any], ...] = ()
+    generated_token_ids: Tuple[int, ...] = ()
 
     def metadata(self) -> Dict[str, Any]:
         return {
@@ -50,6 +55,10 @@ class GenerationResult:
             "gen_token_len": self.gen_token_len,
             "finish_reason": self.finish_reason,
             "hit_max_tokens": self.hit_max_tokens,
+            "retry_count": self.retry_count,
+            "ended_with_eos": self.ended_with_eos,
+            "tool_call_diagnostics": dict(self.tool_call_diagnostics),
+            "n_parsed_calls": len(self.parsed_calls),
         }
 
 

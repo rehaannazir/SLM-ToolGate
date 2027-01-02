@@ -11,6 +11,14 @@ import nbformat
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parents[1]
+OFFLINE_NOTEBOOKS = (
+    "01_toolguard_walkthrough.ipynb",
+    "02_evaluation_evidence_review.ipynb",
+)
+LIVE_NOTEBOOKS = (
+    "03_SLM-ToolGate_Qwen25_3B_Runtime_Preflight.ipynb",
+    "04_SLM-ToolGate_Live_Qwen_Demo.ipynb",
+)
 
 
 def main() -> int:
@@ -21,10 +29,23 @@ def main() -> int:
         default=240,
         help="Per-cell execution timeout in seconds",
     )
+    parser.add_argument(
+        "--include-live",
+        action="store_true",
+        help=(
+            "Also execute GPU notebooks 03/04. Requires CUDA and pinned weights; "
+            "do not use on a CPU-only host."
+        ),
+    )
     args = parser.parse_args()
-    notebook_paths = sorted((ROOT / "notebooks").glob("*.ipynb"))
+    selected_names = OFFLINE_NOTEBOOKS + (LIVE_NOTEBOOKS if args.include_live else ())
+    notebook_paths = [
+        ROOT / "notebooks" / name
+        for name in selected_names
+        if (ROOT / "notebooks" / name).exists()
+    ]
     if not notebook_paths:
-        print("[FAIL] No notebooks found under notebooks/")
+        print("[FAIL] No configured notebooks found under notebooks/")
         return 1
     failed = 0
     with tempfile.TemporaryDirectory(prefix="slm_toolgate_nb_") as temp_dir:

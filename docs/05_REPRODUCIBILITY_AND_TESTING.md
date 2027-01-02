@@ -23,7 +23,7 @@ See [01 · Installation Guide](01_INSTALLATION_GUIDE.md) for virtual environment
 | `python scripts\verify_artifacts.py` | Every entry in `artifacts/manifest.json` matches SHA-256 and size |
 | `python scripts\verify_fresh_inference.py` | Fresh RiskGate inference on all 608 locked-test records vs frozen Phase 4 (expects 0 mismatches) |
 | `python scripts\smoke_test_streamlit.py` | Starts real Streamlit server headless, checks `/_stcore/health = ok` and root HTTP 200, then stops it |
-| `python scripts\run_notebooks.py` | Executes both notebooks with `nbclient` and confirms no cell errors |
+| `python scripts\run_notebooks.py` | Executes offline notebooks 01/02 in temporary copies with `nbclient` and confirms no cell errors (`--include-live` opts into GPU notebooks 03/04) |
 | `python -m compileall -q app.py src\slm_toolgate scripts` | Syntax/compile check |
 
 ## 3. Manifest workflow
@@ -81,12 +81,19 @@ ToolGuard validation does **not** require re-running Phase 5 generation; it read
 
 - `notebooks/01_toolguard_walkthrough.ipynb` — loads services, verifies config/integrity, demonstrates one fresh inference and compares it with frozen Phase 4.
 - `notebooks/02_evaluation_evidence_review.ipynb` — reviews model/calibration/CRC/locked-test/Phase 5 summary tables without modifying artifacts.
+- `notebooks/03_SLM-ToolGate_Qwen25_3B_Runtime_Preflight.ipynb` — GPU runtime preflight plus one pinned Qwen smoke generation; no RiskGate scoring or tool execution.
+- `notebooks/04_SLM-ToolGate_Live_Qwen_Demo.ipynb` — GPU end-to-end live demo with mutually exclusive Route A (Streamlit Playground server owns Qwen) and Route B (notebook kernel owns Qwen) paths, scenarios A/B/C, and evidence export.
 
-Execute and validate with:
+Execute and validate the offline notebooks with:
 
 ```powershell
 python scripts\run_notebooks.py
 ```
+
+Notebooks 03/04 require CUDA and pinned weights, so they are not executed by
+default on the CPU host. On a provisioned GPU runtime, run
+`python scripts\run_notebooks.py --include-live` only for a preflight/demo
+session that is explicitly intended to load the pinned model.
 
 ## 8. CI workflow (honest scope)
 
@@ -104,10 +111,15 @@ python scripts\run_notebooks.py
 
 ## 10. Definition of done for local release
 
-1. Full pytest suite passes (V2 baseline 200 tests + V3 tests).
-2. `check_repository.py`, `verify_artifacts.py`, `verify_fresh_inference.py`, `smoke_test_streamlit.py`, compile/import checks, and notebook execution pass.
-3. All frozen hashes still match.
-4. Documentation links and final execution report are complete and honest about limitations.
+1. Full pytest suite passes (294 tests at the V4 release candidate: research
+   phase tests, ToolGuard app/service/architecture/static tests, V3 operational
+   tests, and deterministic live/Playground integration tests).
+2. `check_repository.py`, `verify_artifacts.py`, `verify_fresh_inference.py`,
+   `smoke_test_streamlit.py`, `validate_project.py`, compile/import checks, and
+   offline notebook execution pass.
+3. All frozen hashes still match (119 frozen Phase 1–4 files unchanged).
+4. Documentation links, index, release metadata, and validation evidence are
+   complete and honest about local, GPU, browser, and licensing boundaries.
 
 ## 11. V3 reproduction and validation commands
 
@@ -141,3 +153,17 @@ and `reports/V3_PRODUCTION_READINESS_MATRIX.md`. Docker assets are
 syntax-validated; the image build is unverified on this host because the Docker
 daemon is unavailable. The Phase 5A non-deterministic summary exclusion note
 above still applies.
+
+## 12. V4 live/Playground validation boundary
+
+The V4 release candidate adds deterministic local tests for the live parser,
+adapter contracts, feature/gate/execution/audit pipeline, Playground orchestration
+and UI wiring, launcher flags, and server diagnostics. Those tests use fake
+model/tokenizer tensors where applicable and do not prove live Qwen inference.
+The archived T4 evidence under `results/live_demo/` is for notebook/kernel
+Route B only (`live-demo-A-797c3fe80d`); browser Colab iframe rendering and live
+GPU Playground execution were not independently verified in this workspace. See
+[`LIVE_PLAYGROUND_GUIDE.md`](LIVE_PLAYGROUND_GUIDE.md) and
+[`RELEASE_AND_VERSIONING.md`](RELEASE_AND_VERSIONING.md) for the exact boundary.
+Always build any new source bundle to a new path; do not overwrite the archived
+`results/live_demo/live_demo_bundle.zip` or `presentation_bundle.zip`.

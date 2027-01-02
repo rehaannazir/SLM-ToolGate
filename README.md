@@ -3,20 +3,29 @@
 **Distribution-free conformal risk control for selective tool execution in small language model agents.**
 
 [![Python](https://img.shields.io/badge/Python-3.11%E2%80%933.13-blue.svg)](#quick-start)
-[![Release](https://img.shields.io/badge/release-v3.0.0-teal.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v4.0.0--rc.1-teal.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT%20(original%20work)-green.svg)](LICENSE)
 
-SLM-ToolGate is a frozen Phase 1–5 research project with a read-only Streamlit
-application, **ToolGuard**, for offline risk assessment of recorded tool calls.
-Given an 18-feature vector from the locked test split, ToolGuard estimates
-tool-call failure risk with a frozen **LightGBM Configuration C** model, maps
-the raw score to a calibrated failure probability with a frozen **Platt**
-calibrator, and applies a frozen **group conformal risk control (CRC)** threshold
-to decide `EXECUTE` or `ABSTAIN`.
+SLM-ToolGate is a frozen Phase 1–5 research project with a local Streamlit
+application, **ToolGuard**, for risk assessment of recorded tool calls and an
+explicit opt-in **Live Playground** route. Given an 18-feature vector from the
+locked test split, ToolGuard estimates tool-call failure risk with a frozen
+**LightGBM Configuration C** model, maps the raw score to a calibrated failure
+probability with a frozen **Platt** calibrator, and applies a frozen **group
+conformal risk control (CRC)** threshold to decide `EXECUTE` or `ABSTAIN`.
 
-> **Scope.** ToolGuard performs fresh inference on **recorded benchmark feature
-> vectors** from the locked test split. It does **not** generate new Qwen responses for arbitrary prompts and does **not** execute external tools.
-> The project is offline and requires no API keys, cloud service, or GPU.
+> **Scope.** Each of the seven offline research destinations of ToolGuard performs fresh inference on **recorded benchmark feature
+> vectors** from the locked test split. Each offline destination does **not** generate new Qwen responses for arbitrary prompts and does **not** execute external tools.
+> Those offline pages require no API keys, cloud service, or GPU.
+>
+> The eighth destination, **Live Playground**, is a separate explicit live route:
+> it loads the pinned `Qwen/Qwen2.5-3B-Instruct` model FP16 on CUDA (no CPU
+> fallback), extracts the 18 frozen features, calls the unchanged frozen
+> RiskGate, enforces ToolGuard allowlist/argument policy, may run allowlisted
+> pure tools in a fresh worker subprocess only on `EXECUTE`, and writes real
+> monitoring/JSONL audit events. It fails closed on CPU-only hosts, requires an
+> explicit **LOAD PINNED QWEN MODEL** click, and is not a per-call safety
+> guarantee. See [`docs/LIVE_PLAYGROUND_GUIDE.md`](docs/LIVE_PLAYGROUND_GUIDE.md).
 
 **Frozen primary policy:** `LightGBM C` → `Platt` → `group_crc_alpha_0.05`
 on `group_id_near_0.9` groups, `alpha = 0.05`,
@@ -80,14 +89,48 @@ do not replace a deployment guarantee.
 |---|---|---|---|
 | **V1.0.0** (`v1.0.0`) | Research foundation | Frozen Phase 1–5 research, first single-file ToolGuard app, service layer, notebooks, tests, manifest, validation reports | [`V1 overview`](docs/version-1/V1_OVERVIEW.md) · [`V1 release notes`](docs/releases/V1_RELEASE_NOTES.md) |
 | **V2.0.0** (`v2.0.0`) | Engineering and ToolGuard refinement | Thin router + modular packages, seven final destinations, dark UI, label-safe explicit reveal, real diagnostics, browser QA, screenshots, expanded tests | [`V2 overview`](docs/version-2/V2_OVERVIEW.md) · [`V2 release notes`](docs/releases/V2_RELEASE_NOTES.md) |
-| **V3.0.0** (local upgrade) | Operational ML system on frozen research | Stage 3 repeated-split audit, exact 18-feature extraction (all 18 `COMPLETE`), local-only Qwen adapter, adjudication infrastructure, process-isolated allowlisted execution, model registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests | [`Research completion status`](RESEARCH_COMPLETION_STATUS.md) · [`Final V3 execution report`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V3.0.0** (historical commit `48d17d4`; annotated tag planned) | Operational ML system on frozen research | Stage 3 repeated-split audit, exact 18-feature extraction (all 18 `COMPLETE`), local-only Qwen adapter, adjudication infrastructure, process-isolated allowlisted execution, model registry, monitoring, drift detection, security profiles, production inference service, Docker assets, expanded tests | [`Research completion status`](RESEARCH_COMPLETION_STATUS.md) · [`Final V3 execution report`](reports/FINAL_V3_EXECUTION_REPORT.md) |
+| **V4.0.0-rc.1** (release candidate; tag pending owner approval) | Live Playground + release documentation audit | Eighth Streamlit destination for the explicit opt-in live Qwen route (pinned FP16 CUDA, fail-closed), Colab launcher/diagnostics, notebooks 03/04, live-demo CLI/bundles, five new engineering/release docs, encoding and consistency repairs, expanded tests | [`Release and versioning`](docs/RELEASE_AND_VERSIONING.md) · [`Live Playground guide`](docs/LIVE_PLAYGROUND_GUIDE.md) |
 
 Full lineage and tag policy are in [`VERSION_HISTORY.md`](VERSION_HISTORY.md);
 release-by-release changes are in [`CHANGELOG.md`](CHANGELOG.md). V2 preserves
 all frozen research and does **not** add live Qwen generation or external tool
-execution.
+execution. V4 adds an explicit opt-in Live Playground route while keeping the
+seven offline destinations offline and all frozen research unchanged.
 
-## V3 operational upgrade (local, frozen research preserved)
+## V4 release candidate: Live Playground and release audit
+
+V4 adds an explicit live path without changing any frozen model, calibrator,
+threshold, split, label, feature definition, or original result:
+
+- **Eighth Streamlit destination, Live Playground.** Accepts arbitrary user
+  text, loads the pinned `Qwen/Qwen2.5-3B-Instruct` FP16 model on CUDA only
+  (no CPU fallback), parses with the strict V5.2 parser, extracts all 18 frozen
+  features fail-closed, calls the unchanged frozen `RiskGate`, enforces the
+  ToolGuard allowlist/argument policy, can execute allowlisted pure handlers in
+  a fresh worker process only on `EXECUTE`, and writes real monitoring/JSONL
+  audit events. It fails closed on CPU-only hosts and requires explicit
+  **LOAD PINNED QWEN MODEL** confirmation.
+- **Live demo tooling.** Notebooks 03 (GPU runtime preflight) and 04 (live GPU
+  demo with mutually exclusive Route A Streamlit / Route B notebook paths),
+  bundle builder, Colab launcher, diagnostics, and a `--status-only` readiness
+  probe. See [`docs/LIVE_PLAYGROUND_GUIDE.md`](docs/LIVE_PLAYGROUND_GUIDE.md),
+  [`docs/LIVE_QWEN_INTEGRATION.md`](docs/LIVE_QWEN_INTEGRATION.md), and
+  [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md).
+- **Documentation and reproducibility repair.** Added the Developer Onboarding
+  Guide, Project Architecture, File Reference, Installation and Reproducibility
+  guide, and Release and Versioning guide; fixed encoding artifacts and stale
+  scope statements; made `scripts/run_notebooks.py` execute offline notebooks
+  01/02 by default (`--include-live` opts into GPU notebooks 03/04); refreshed
+  the excluded-artifact inventory and deterministic manifest.
+- **Verification boundary.** Local CPU checks and deterministic fake-tensor
+  tests do not prove live Qwen inference. The archived T4 evidence under
+  `results/live_demo/` is for the notebook/kernel Route B path only. Browser
+  Colab iframe rendering and live GPU Playground inference were not
+  independently verified in this workspace; the candidate designation
+  `v4.0.0-rc.1` records that boundary honestly.
+
+## V3 operational upgrade (historical, frozen research preserved)
 
 V3 adds an integrated operational ML layer on top of the unchanged V2 research.
 No model, calibrator, threshold, split, label, or frozen Phase 1–4 artifact was
@@ -122,10 +165,13 @@ retrained, refit, relabeled, or rewritten.
   `scripts/healthcheck.py`, `scripts/validate_project.py`, expanded tests, and
   updated docs/reports.
 
-V3 remains **local-only**: it does **not** generate new Qwen responses in this
-environment (weights absent), does **not** execute external tools by default
-(controlled execution is disabled in every shipped profile), and adds no new
-web framework. See [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md)
+V3 remains **local-only by default**: the offline research pages do not generate
+live Qwen responses in this CPU environment (pinned weights absent), and
+controlled execution is disabled in every shipped runtime profile. The
+separate **Live Playground** destination is an explicit opt-in live route
+using the same production services; it fails closed on CPU-only hosts, has
+its own explicit Playground execution toggle, and changes no shipped profile.
+No new web framework or second inference stack was added. See [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md)
 and [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md)
 for the six-status readiness matrix and exact validation evidence. Final
 evidence is in [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md),
@@ -160,12 +206,16 @@ verification reports under [`reports/v3/`](reports/v3/).
 ```mermaid
 flowchart TD
     A[app.py thin router] --> B[ui/navigation.py sidebar shell]
-    B --> C[ui/pages/* seven destinations]
+    B --> C[ui/pages/* eight destinations]
     C --> D[ui/components/* layout, features, figures, result]
-    C --> E[ui/cache.py cached read-only services]
+    C --> E[ui/cache.py cached read-only services + single Playground runtime]
     C --> F[ui/state.py label-safe session transitions]
     E --> G[services/* dataset, evaluation, integrity, system]
     E --> H[services/inference_service.py]
+    E --> P[services/live_playground.py + stage_events.py]
+    P --> Q[pinned LocalHFAdapter + ProductionInferenceService]
+    Q --> H
+    Q --> R[ControlledExecutor + MonitoringStore + JsonlAuditLog]
     F --> I[data/data_repository.py reveal_ground_truth]
     H --> J[exact 18-feature vector]
     H --> K[gate/RiskGate.from_artifacts]
@@ -181,6 +231,7 @@ flowchart TD
 | Destination | What it shows |
 |---|---|
 | **Overview** | Locked-test results, risk–coverage and decision-footprint charts, frozen policy, decision flow, evidence-scope warning, verified preset summary |
+| **Live Playground** | Explicit opt-in live route: real pinned Qwen FP16 CUDA generation from arbitrary user text, strict parser, fail-closed 18-feature extraction, frozen LightGBM/Platt/CRC RiskGate, ToolGuard controlled execution, monitoring/audit JSONL, full inspectors, session history, and separately labelled Scenario B manual security test and Scenario C frozen benchmark replay; fails closed without CUDA/pinned weights |
 | **Risk Assessment** | Record selection, label-safe context, grouped 18-feature Configuration C inspector, explicit fresh `RiskGate` inference, frozen Phase 4 comparison, explicit outcome reveal |
 | **Model Performance** | Frozen model/calibration comparison tables and charts, selected policy metrics, category diagnostics, evidence-scope captions |
 | **Dataset Explorer** | Cohort/split summaries, category explorer, approved structural missingness, feature summaries, provenance/licensing callout, EDA figures |
@@ -335,8 +386,9 @@ SLM-ToolGate/
 ## Artifacts, data, and licensing
 
 - **Excluded by design:** `data/` (74 files), `models/` (13 files), and
-  `results/` (128 files) are intentionally ignored by Git. The complete
-  excluded inventory with sizes and SHA-256 hashes is
+  `results/` (150 deterministic files) are intentionally ignored by Git (237
+  files / 171,739,802 bytes total). The complete excluded inventory with sizes
+  and SHA-256 hashes is
   [`docs/EXCLUDED_ARTIFACTS_INVENTORY.csv`](docs/EXCLUDED_ARTIFACTS_INVENTORY.csv);
   provisioning and verification steps are in
   [`docs/ARTIFACTS_AND_DATA_SETUP.md`](docs/ARTIFACTS_AND_DATA_SETUP.md).
@@ -377,7 +429,8 @@ python scripts\verify_fresh_inference.py
 # Real headless Streamlit server health check
 python scripts\smoke_test_streamlit.py
 
-# Execute both ToolGuard notebooks in temporary copies
+# Execute offline ToolGuard notebooks 01/02 in temporary copies
+# (add --include-live only in a GPU runtime for notebooks 03/04)
 python scripts\run_notebooks.py
 
 # Compile check
@@ -393,22 +446,31 @@ python src\run_project_pipeline.py
 python src\run_phase5_pipeline.py
 ```
 
-**Current V3 validation:** exact pass/fail/skip counts and complete command
-evidence are recorded in
-[`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md).
-V3 preserves the V2 validation baseline: 608/608 fresh inference records with
-0 decision/probability mismatches, 119 frozen Phase 1–4 files unchanged, and
-8/8 repository checks passing. See the final V3 report for the expanded test
-suite, manifest, Streamlit smoke, wheel build, and Docker status. The V2
-publication validation record remains in
+**Current V4 release-candidate validation (2027-01-02):** local QA passed
+**294 tests**; **8/8 repository checks** (structure, forbidden-framework,
+documentation links, secret check, UI architecture boundary, config consistency,
+119 frozen Phase 1–4 files, and **408/408 manifest entries**); **11/11 integrated
+validation checks** (compile/imports, registry, Stage 3, adjudication
+infrastructure, feature extractor, runtime profiles, Docker asset syntax with
+image build unverified on this host, packaging metadata, and **608/608 fresh
+inference records with 0 decision/probability mismatches**); and **237/237
+excluded-inventory entries** checked with 0 missing/mismatched (171,739,802
+bytes). Offline notebooks 01/02 executed with 0 errors; notebooks 03/04 passed
+JSON/AST validation without GPU execution; Streamlit health smoke passed; the
+secret scan returned 0 hits; and `git diff --check` is clean. V3 validation
+evidence remains preserved in
+[`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md)
+and [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md).
+The V2 publication validation record remains in
 [`reports/GITHUB_PUBLICATION_REPORT.md`](reports/GITHUB_PUBLICATION_REPORT.md).
+The frozen baseline and archived live-demo bundle hashes remain unchanged.
 
 ## Documentation index
 
 Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
 
-- [`VERSION_HISTORY.md`](VERSION_HISTORY.md) – V1/V2/V3 lineage, tags, local V3 integration.
-- [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) – V3 six-status research completion summary.
+- [`VERSION_HISTORY.md`](VERSION_HISTORY.md) – V1–V4 lineage, existing/planned tags, package version policy.
+- [`RESEARCH_COMPLETION_STATUS.md`](RESEARCH_COMPLETION_STATUS.md) – V3 six-status research completion summary plus V4 addendum.
 - [`reports/V3_PRODUCTION_READINESS_MATRIX.md`](reports/V3_PRODUCTION_READINESS_MATRIX.md) – V3 production-readiness classification and gates.
 - [`reports/FINAL_COMPLETION_AUDIT.md`](reports/FINAL_COMPLETION_AUDIT.md) – final completion audit with measured QA evidence and classifications.
 - [`reports/FINAL_V3_EXECUTION_REPORT.md`](reports/FINAL_V3_EXECUTION_REPORT.md) – V3 integrated validation and execution report.
@@ -426,6 +488,16 @@ Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
 - [`docs/05_REPRODUCIBILITY_AND_TESTING.md`](docs/05_REPRODUCIBILITY_AND_TESTING.md) — validation scripts, manifest, notebooks, CI.
 - [`docs/06_PRESENTATION_GUIDE.md`](docs/06_PRESENTATION_GUIDE.md) — 12-section presentation and demo script.
 - [`docs/07_TROUBLESHOOTING_AND_FAQ.md`](docs/07_TROUBLESHOOTING_AND_FAQ.md) — common errors and honest scope answers.
+- [`docs/PROJECT_ARCHITECTURE.md`](docs/PROJECT_ARCHITECTURE.md) — system layers, module boundaries, data/evidence flow, invariants.
+- [`docs/DEVELOPER_ONBOARDING_GUIDE.md`](docs/DEVELOPER_ONBOARDING_GUIDE.md) — contributor setup, rules, commands, debugging.
+- [`docs/FILE_REFERENCE.md`](docs/FILE_REFERENCE.md) — per-directory and per-file responsibilities.
+- [`docs/INSTALLATION_AND_REPRODUCIBILITY.md`](docs/INSTALLATION_AND_REPRODUCIBILITY.md) — complete installation, artifact provisioning, bundle, and QA protocol.
+- [`docs/RELEASE_AND_VERSIONING.md`](docs/RELEASE_AND_VERSIONING.md) — version lineage, tag policy, release gates, publication boundary.
+- [`docs/LIVE_PLAYGROUND_GUIDE.md`](docs/LIVE_PLAYGROUND_GUIDE.md) - Live Playground runtime requirements, tabs, fail-closed statuses, safety and privacy.
+- [`docs/LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md`](docs/LIVE_PLAYGROUND_PRESENTATION_RUNBOOK.md) - professor demo walkthrough and T4 Streamlit launch route.
+- [`docs/LIVE_QWEN_INTEGRATION.md`](docs/LIVE_QWEN_INTEGRATION.md) - pinned live Qwen integration details.
+- [`docs/PRESENTATION_DEMO_RUNBOOK.md`](docs/PRESENTATION_DEMO_RUNBOOK.md) - notebook live GPU demo runbook.
+- [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) - live-demo limitations and claim boundaries.
 - [`DATA_CARD.md`](DATA_CARD.md) — dataset composition, provenance, licensing, labels, splits.
 - [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) — frozen commands, seeds, hashes, deterministic protocol.
 - [`reports/GITHUB_RELEASE_AUDIT.md`](reports/GITHUB_RELEASE_AUDIT.md) — Git/remote/content/secret/licensing release audit.
@@ -438,9 +510,15 @@ Start at [`docs/00_DOCUMENTATION_INDEX.md`](docs/00_DOCUMENTATION_INDEX.md).
 
 ## Known limitations and non-claims
 
-- **Not a live SLM or tool executor:** ToolGuard does not generate new Qwen
-  responses for arbitrary prompts and does not execute external tools; it
-  scores recorded benchmark feature vectors.
+- **Offline research pages are not a live SLM or tool executor:** they score
+  recorded benchmark feature vectors and do not generate new Qwen responses or
+  execute tools. **Live Playground** is the explicit live route over the real
+  pinned Qwen adapter, frozen RiskGate, and controlled executor; it requires a
+  compatible CUDA GPU with pinned weights and fails closed otherwise. Its
+  process isolation is not a full OS sandbox, and at the time of this writing
+  the new Streamlit Playground browser/GPU route has not been independently
+  executed and archived here (the archived T4 evidence is for the notebook
+  kernel path only).
 - **Single frozen split:** locked-test results are descriptive on one split.
   Exchangeability and deployment safety are not proved.
 - **CRC scope:** group CRC controls expected bounded joint/group-level
@@ -472,9 +550,9 @@ This repository accompanies the project report
 [`reports/FINAL_PROJECT_REPORT.md`](reports/FINAL_PROJECT_REPORT.md) and the
 frozen policy identifier `group_crc_alpha_0.05`. Project metadata is in
 [`pyproject.toml`](pyproject.toml). If you cite or share this work, reference
-**SLM-ToolGate / ToolGuard**, the exact release tag (`v1.0.0` or `v2.0.0`), and
-the frozen report; do not redistribute restricted benchmark-derived artifacts
-alongside it.
+**SLM-ToolGate / ToolGuard**, the exact release tag (`v1.0.0`, `v2.0.0`,
+`v3.0.0`, or `v4.0.0-rc.1` once tags are published), and the frozen report; do
+not redistribute restricted benchmark-derived artifacts alongside it.
 
 Original code, documentation, and original figures are available under the
 [MIT License](LICENSE). Third-party benchmark-derived data and artifacts are
