@@ -449,7 +449,7 @@ python src\run_phase5_pipeline.py
 **Current V4 release-candidate validation (2027-01-02):** local QA passed
 **294 tests**; **8/8 repository checks** (structure, forbidden-framework,
 documentation links, secret check, UI architecture boundary, config consistency,
-119 frozen Phase 1–4 files, and **408/408 manifest entries**); **11/11 integrated
+119 frozen Phase 1–4 files, and **409/409 manifest entries** on the current branch, 408 on the tagged release commit); **11/11 integrated
 validation checks** (compile/imports, registry, Stage 3, adjudication
 infrastructure, feature extractor, runtime profiles, Docker asset syntax with
 image build unverified on this host, packaging metadata, and **608/608 fresh

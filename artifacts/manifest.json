@@ -1,9 +1,9 @@
 {
   "manifest_version": "1.0",
   "project": "SLM-ToolGate / ToolGuard",
-  "generated_at_utc": "2027-01-02T09:25:56Z",
+  "generated_at_utc": "2027-01-02T09:40:03Z",
   "hash_algorithm": "sha256",
-  "entry_count": 408,
+  "entry_count": 409,
   "categories": [
     "application",
     "application_code",
@@ -101,8 +101,8 @@
       "category": "repository_metadata",
       "description": "Repository metadata or configuration",
       "frozen": false,
-      "size_bytes": 35739,
-      "sha256": "a339a4824ad158403d4d604a40641e6a08a600e3813fa6c95392f8426d56ec0b"
+      "size_bytes": 35795,
+      "sha256": "8f9849fed6b3e9067313095f6473111abeb97eee5d7d616334f064d2263eb074"
     },
     {
       "path": "REPRODUCIBILITY.md",
@@ -437,8 +437,8 @@
       "category": "documentation",
       "description": "Project documentation or artifact inventory",
       "frozen": false,
-      "size_bytes": 10444,
-      "sha256": "bcfd7cbd54d815ee760c036729523db573bfa657c952b2ae6ebaaace90548cc5"
+      "size_bytes": 10555,
+      "sha256": "79cb9f294dd54d7d89dda34f36111aa50a32116dc75a64635b7e604e1320931d"
     },
     {
       "path": "docs/references/EDA_Extracted_Text.txt",
@@ -711,6 +711,14 @@
       "frozen": false,
       "size_bytes": 5424,
       "sha256": "11625cedfbfb21f750508e413067bef8e46374907c49ca8ec9e5e8634ab9a19f"
+    },
+    {
+      "path": "reports/FINAL_PROJECT_HANDOVER.md",
+      "category": "report_output",
+      "description": "Research report, table, or figure",
+      "frozen": false,
+      "size_bytes": 8717,
+      "sha256": "3217d3413b0d45dfeb71332f610b53a4b44c68b5c25bf6b001e8bbcfb2cf67f7"
     },
     {
       "path": "reports/FINAL_PROJECT_REPORT.md",

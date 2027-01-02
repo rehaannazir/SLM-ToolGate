@@ -120,7 +120,9 @@ local and are not committed.
    manifest verification.
 3. `scripts/validate_project.py`: 11/11 checks; Docker remains honestly
    `SYNTAX_VALIDATED_BUILD_UNVERIFIED` if no daemon.
-4. `scripts/verify_artifacts.py`: all 408 manifest entries match.
+4. `scripts/verify_artifacts.py`: all manifest entries match (408 on the tagged
+   release commit; 409 on the current branch including the post-publication
+   handover report).
 5. `scripts/verify_fresh_inference.py`: 608/608 records, 0 mismatches.
 6. Focused live/Playground tests pass (38 tests across
    `tests/test_live_playground.py` and `tests/test_live_qwen_integration.py`).
